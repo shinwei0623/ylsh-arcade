@@ -1,8 +1,8 @@
-// Eight hand-keyed exposures per action. Bake each cast member into a 4-row atlas once.
+// Eight hand-keyed exposures per action. Bake each cast member into a 5-row atlas once.
 const ink='#3b2726',skin='#ffcca0',paper='#fff3cf',gold='#ffbe44',hair='#49302b';
 const colors=['#ef9031','#bd92c2','#338a83','#d65841','#ea8597','#e8a53c','#e58153','#8d985a'];
 const bank=[];
-const beats=[[0,1,2,2,1,0,-1,-1],[0,-2,1,5,8,7,4,1],[0,-3,-5,5,10,9,4,0],[0,1,3,6,8,7,4,2]];
+const beats=[[0,1,2,2,1,0,-1,-1],[0,-2,1,5,8,7,4,1],[0,-3,-5,5,10,9,4,0],[0,1,3,6,8,7,4,2],[0,-2,1,5,8,8,5,2]];
 // Poses are offsets of the two wrists relative to the shoulders.
 const moves=[
  [[-17,12,17,10],[-16,10,38,-16],[-24,-8,32,-25],[-18,19,8,-20]],
@@ -14,6 +14,8 @@ const moves=[
  [[-14,13,17,13],[-1,10,31,10],[-18,3,19,3],[-12,21,18,21]],
  [[-20,13,21,10],[-27,-2,17,-9],[-28,-12,28,-24],[-18,19,20,21]]
 ];
+// Fifth row: point, cue, strum, cue headphones, wave, pass tray, serve, signal.
+const handoffs=[[-14,2,40,-9],[-21,-14,29,3],[1,17,36,-12],[-18,-18,35,0],[-24,-8,28,-20],[3,3,38,3],[0,8,36,8],[-19,14,33,-19]];
 function cel(c,i,s,f){
  c.save();c.translate(64,99);c.lineJoin=c.lineCap='round';
  const paint=(col,w=2.7)=>{c.fillStyle=col;c.fill();if(w){c.strokeStyle=ink;c.lineWidth=w;c.stroke()}};
@@ -23,7 +25,7 @@ function cel(c,i,s,f){
  const poly=(col,...p)=>{path(p);c.closePath();paint(col,2)};
  const line=(col,w,...p)=>{path(p);c.strokeStyle=col;c.lineWidth=w;c.stroke()};
  const limb=(col,w,...p)=>{line(ink,w+5,...p);line(col,w,...p)};
- const tired=s===3,up=s===2,active=s===1,q=beats[s][f],k=q/(up?10:8),color=colors[i],wave=[0,2,4,2,0,-2,-4,-2][f];
+ const tired=s===3,up=s===2,active=s===1||s===4,q=beats[s][f],k=q/(up?10:8),color=colors[i],wave=[0,2,4,2,0,-2,-4,-2][f];
  const leap=up?Math.max(0,q)*[1.1,.6,1.35,.9,1.25,.65,.55,1.45][i]:0;
  const run=i===7&&active,step=run?wave*2:active?Math.max(0,k)*6:up?k*5:0;
  const waist=tired?3+k*3:up?-Math.min(0,q):active?-k*2:-q*.7;
@@ -40,7 +42,7 @@ function cel(c,i,s,f){
  poly(paper,-8,-8,8,-8,1,4);
  if(i===6)box(-12,2,25,19,3,paper);
  if([0,1,3,7].includes(i)){line(ink,1.8,-8,-5,0,9,9,-5);box(-4,8,9,7,1,paper,1)}
- let [l,b,r,h]=moves[i][0],target=moves[i][s];
+ let [l,b,r,h]=moves[i][0],target=s===4?handoffs[i]:moves[i][s];
  [l,b,r,h]=[l,b,r,h].map((v,j)=>v+(target[j]-v)*k);
  if(!s){if(i===0)h-=8+wave*2;if(i===1)b+=wave;if(i===2)b-=wave*1.5;if(i===3)h+=wave;if(i===4)b+=wave*.6;if(i===5)b=h=15-q;if(i===6)l+=wave*.7;if(i===7)h+=wave*2}
  if(active&&i===2)b+=wave*1.7;
@@ -83,8 +85,8 @@ function cel(c,i,s,f){
  c.restore()
 }
 export function sheet(i){
- if(!bank[i]){const a=document.createElement('canvas');a.width=1024;a.height=512;
- const c=a.getContext('2d');for(let s=0;s<4;s++)for(let f=0;f<8;f++){c.save();c.translate(f*128,s*128+12);cel(c,i,s,f);c.restore()}bank[i]=a}
+ if(!bank[i]){const a=document.createElement('canvas');a.width=1024;a.height=640;
+ const c=a.getContext('2d');for(let s=0;s<5;s++)for(let f=0;f<8;f++){c.save();c.translate(f*128,s*128+12);cel(c,i,s,f);c.restore()}bank[i]=a}
  return bank[i]
 }
 export function actor(c,i,s,f,x,y,size){c.drawImage(sheet(i),128*(f%8),128*s,128,128,x-size/2,y-size*0.9,size,size)}

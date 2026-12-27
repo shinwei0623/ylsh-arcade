@@ -1,10 +1,11 @@
-import {guide,carePanel,status} from './care.js';
+import {combo,handbook} from './bonds.js';
+import {guide,carePanel,status} from './care.js?v=17';
 import {venue} from './routes.js';
 import {UNITS,TYPES,LEVELS,CHAPTERS,MAPS,guideFor,phaseName} from './data.js';
-import {actor} from './actors.js';
-import {Game,multiplier} from './engine.js?v=16';
-import {drawMap} from './render.js?v=16';
-import {scene,moment} from './moments.js?v=16';
+import {actor} from './actors.js?v=17';
+import {Game,multiplier} from './engine.js?v=17';
+import {drawMap} from './render.js?v=17';
+import {scene,moment} from './moments.js?v=17';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const soundtrack=new Audio('soundtrack.mp3');soundtrack.loop=true;soundtrack.volume=.24;
@@ -55,7 +56,7 @@ $('practiceBtn').onclick=()=>{practice=!practice;renderHome();$('chapters').scro
 function help(){
  const was=g?.state;if(was==='running')g.state='paused';
  const cards=UNITS.map(u=>`<div class="guideunit"><strong style="color:${u.color}">${u.icon} ${u.name}</strong><p>${u.roles}</p><p>${u.desc}。擅長：${u.match.map(t=>TYPES[t].name).join('、')}。</p></div>`).join('');
- modal(`<h2>服事大作戰・玩法手冊</h2><button class="ghost" id="jumpCare">疲勞與輪班說明 ↓</button><p>這是一場不對人作戰的塔防：地圖上的移動圖標是待解決的突發事件，目標是讓聚會安穩運作。</p><p>第 5 關起，點地圖入口數字可追蹤路線，再點一次取消。所有出口共用聚會秩序。</p><p>金框事件每波首次化解多得 12 資源。圈號代表集中湧入的入口。地圖下方是同工的玩笑話，引號內為聖經和合本節錄。</p><ol><li>點地圖 ＋ 再選同工，選人時暫停計時。主力事件 ×1.9、副專長 ×1.6、綜合突發 ×0.77，其餘事件前四關 ×0.55、之後 ×0.36。</li><li>開始一波，隊伍會自動處理範圍內的事件。成功化解可取得資源；未處理的事件會消耗聚會秩序。</li><li>點現有小隊即可升級（最高 Lv.3）、調度或撤回。各關人力上限不同；每波之間可補強，機動支援可減輕疲勞。</li><li>戶外天候會加速鄰近隊伍疲勞；進階場館技術故障會降低附近未受控台支援的小隊效率。全場協調能暫時強化、延緩事件並恢復部分秩序。通關依剩餘秩序獲得 1–3 星。</li><li>戰役模式逐關解鎖；自由演練可直接試玩所有場景，不計入通關紀錄。</li></ol>${guide}<h3>真實服事分工</h3><p>依照服事項目整理成 7 支核心團隊與 1 支遊戲擴充機動支援。服事表中也包含人力調度、家庭服事頻率、家庭愛宴與臨時異動原則。遊戲的點數、疲勞及輪替是抽象機制，不代表實際排班。</p><div class="guidegrid">${cards}</div><h3>存檔</h3><p>關卡星等及解鎖進度保存在此瀏覽器。未同步其他手機或電腦。</p><button class="primary" id="guideOK">了解</button>`,()=>{if(g&&was==='running'&&g.state==='paused')g.state='running'});$('guideOK').onclick=dismiss;$('jumpCare').onclick=()=>document.querySelector('.careguide').scrollIntoView();
+ modal(`<h2>服事大作戰・玩法手冊</h2><button class="ghost" id="jumpCare">疲勞與輪班說明 ↓</button> <button class="ghost" id="jumpBond">搭配圖鑑 ↓</button><p>這是一場不對人作戰的塔防：地圖上的移動圖標是待解決的突發事件，目標是讓聚會安穩運作。</p><p>第 5 關起，點地圖入口數字可追蹤路線，再點一次取消。所有出口共用聚會秩序。</p><p>金框事件每波首次化解多得 12 資源。圈號代表集中湧入的入口。地圖下方是同工的玩笑話，引號內為聖經和合本節錄。</p><ol><li>點地圖 ＋ 再選同工，選人時暫停計時。主力事件 ×1.9、副專長 ×1.6、綜合突發 ×0.77，其餘事件前四關 ×0.55、之後 ×0.36。</li><li>開始一波，隊伍會自動處理範圍內的事件。成功化解可取得資源；未處理的事件會消耗聚會秩序。</li><li>點現有小隊即可升級（最高 Lv.3）、調度或撤回。各關人力上限不同；每波之間可補強，機動支援可減輕疲勞。</li><li>戶外天候會加速鄰近隊伍疲勞；進階場館技術故障會降低附近未受控台支援的小隊效率。全場協調能暫時強化、延緩事件並恢復部分秩序。通關依剩餘秩序獲得 1–3 星。</li><li>戰役模式逐關解鎖；自由演練可直接試玩所有場景，不計入通關紀錄。</li></ol>${guide}${handbook()}<h3>真實服事分工</h3><p>依照服事項目整理成 7 支核心團隊與 1 支遊戲擴充機動支援。服事表中也包含人力調度、家庭服事頻率、家庭愛宴與臨時異動原則。遊戲的點數、疲勞及輪替是抽象機制，不代表實際排班。</p><div class="guidegrid">${cards}</div><h3>存檔</h3><p>關卡星等及解鎖進度保存在此瀏覽器。未同步其他手機或電腦。</p><button class="primary" id="guideOK">了解</button>`,()=>{if(g&&was==='running'&&g.state==='paused')g.state='running'});$('guideOK').onclick=dismiss;$('jumpBond').onclick=()=>$('bondBook').scrollIntoView();$('jumpCare').onclick=()=>document.querySelector('.careguide').scrollIntoView();
 }
 $('help').onclick=help;
 $('forecast').onclick=e=>{
@@ -103,13 +104,14 @@ function careMenu(pairing){
  if(pairing&&game.pairs.has(a)){game.pair(a,null);refresh();return}
  if(was==='running')game.state='paused';
  const pool=game.units.filter(t=>pairing?t!==a&&!game.pairs.has(t)&&game.near(a,t,210):!game.active(t)||t.bench);
- const cards=pool.map((t,i)=>`<button class="carecard" data-care="${i}"><strong>${t.slot+1} 號 · ${game.unitInfo(t).name}　${status(t)} ${Math.floor(t.fatigue)}%</strong><small>${pairing?'點選搭配':(t.bench?'候補疲勞 '+Math.floor(t.bench.fatigue)+'% · '+(t.bench.off?'過載 '+Math.ceil(t.bench.off)+' 秒':'可接班'):'')+' 查看崗位'}</small></button>`).join('');
- modal(`<h2>${pairing?'選擇搭檔':'休息區'}</h2><p>${pairing?'雙方在崗時，各分擔對方 30% 新增疲勞。':'休息每秒減 14，候補減 10，過載減 12。查看期間時間暫停。'}</p>${cards||'<p>'+(pairing?'210 範圍內沒有可搭配的同工。請先在附近部署另一隊。':'目前沒有人休息。波次中點選疲累的同工，選「休息」或「輪班」。')+'</p>'}<button class="ghost" id="leaveCare">返回地圖</button>`,()=>{if(game===g&&was==='running')game.state='running';refresh()});
+ const cards=pool.map((t,i)=>`<button class="carecard" data-care="${i}"><strong>${t.slot+1} 號 · ${game.unitInfo(t).name}　${status(t)} ${Math.floor(t.fatigue)}%</strong><small>${pairing?combo(a,t).name+' ｜ '+combo(a,t).label+(game.active(a)&&game.active(t)?'':'（回崗生效）'):(t.bench?'候補疲勞 '+Math.floor(t.bench.fatigue)+'% · '+(t.bench.off?'過載 '+Math.ceil(t.bench.off)+' 秒':'可接班'):'')+' 查看崗位'}</small></button>`).join('');
+ modal(`<h2>${pairing?'選擇搭檔':'休息區'}</h2><p>${pairing?'雙方在崗時互相分擔 30% 新增疲勞。選一隊取得下列額外效果。':'休息每秒減 14，候補減 10，過載減 12。查看期間時間暫停。'}</p>${cards||'<p>'+(pairing?'210 範圍內沒有可搭配的同工。請先在附近部署另一隊。':'目前沒有人休息。波次中點選疲累的同工，選「休息」或「輪班」。')+'</p>'}<button class="ghost" id="leaveCare">返回地圖</button>`,()=>{if(game===g&&was==='running')game.state='running';refresh()});
  $('leaveCare').onclick=dismiss;
  document.querySelectorAll('[data-care]').forEach(el=>el.onclick=()=>{
  const b=pool[+el.dataset.care];game.state=was;moving=-1;
- if(pairing)game.pair(a,b);else slot=b.slot;
+ if(pairing){game.pair(a,b);slot=-1}else slot=b.slot;
  dismiss();refresh()
+ if(pairing&&innerWidth<=700)requestAnimationFrame(()=>document.querySelector('.board').scrollIntoView({block:'nearest',behavior:'instant'}))
  })
 }
 $('pair').onclick=()=>careMenu(true);
@@ -151,7 +153,9 @@ function refresh(){
  let t=g.units.find(t=>t.slot===slot),u=t?UNITS.find(u=>u.id===t.type):UNITS.find(u=>u.id===choice);
  $('lounge').textContent='休息區 '+g.units.reduce((n,v)=>n+Number(!g.active(v))+Number(!!v.bench),0);
  if(t){
+ const bond=combo(t,g.pairs.get(t));
  $('careInfo').textContent=carePanel(g,t);
+ if(bond)$('careInfo').textContent+='　'+bond.name+(g.care(t).linked?' · ':'（暫停）')+bond.label;
  const run=g.state==='running';
  btn('rest',true,!run||!!t.off||!t.fatigue,t.resting?'回崗':t.off?'過載 '+Math.ceil(t.off)+'秒':'休息');
  btn('rotate',true,!run||!t.fatigue||!!t.bench?.off||(!t.bench&&g.money<25),t.bench?'換班':'輪班 ◆25');

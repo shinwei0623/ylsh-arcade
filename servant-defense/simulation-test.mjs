@@ -83,3 +83,39 @@ console.log('20 distinct route layouts verified');
  g.sell(b.slot);assert(!g.pairs.size);
  console.log('Care tests passed: sharing, meals, rest, overload, reserve swap and recall')
 }
+import {book,combo,handbook} from './bonds.js';
+assert.equal(new Set(book.map(b=>b.name)).size,36);
+assert.equal(new Set(book.map(b=>b.line[0])).size,36);
+assert(!handbook().includes('undefined'));
+function sample(x,y,event,paired){
+ const g=new Game(LEVELS[0]);g.money=300;
+ g.build(0,x);g.build(1,y);const [a,b]=g.units;
+ const bond=combo(a,b);assert(bond);assert.equal(combo(b,a),bond);
+ assert(g.pair(a,b));assert.deepEqual(moment(g),bond.line);
+ if(!paired)g.pair(a,null);
+ g.start();g.remaining=[];g.spawnEnemy({route:0,type:event});const e=g.enemies[0];
+ e.hp=5000;[e.x,e.y]=g.map.slots[0];b.cd=3;g.tick(.1);
+ const obs=[5000-e.hp,a.cd,e.slow,a.fatigue+b.fatigue];
+ assert.equal(a.proc||0,Number(paired&&bond.events.includes(event)));
+ if(paired){
+  b.fatigue=50;b.resting=true;a.cd=0;const old=a.proc;g.tick(.1);assert.equal(a.proc,old);
+  b.resting=false;b.off=1;a.cd=0;g.tick(.1);assert.equal(a.proc,old);
+  g.unpair(a);assert(!g.pairs.size);
+ }
+ return obs
+}
+for(const x of UNITS)for(const y of UNITS){
+ const bond=combo({type:x.id},{type:y.id});
+ for(const ev of [...bond.events,'none']){
+  const event=ev==='none'?['tech','kids','flow'].find(k=>!bond.events.includes(k)):ev;
+  const expect=sample(x.id,y.id,event,false),got=sample(x.id,y.id,event,true);
+  if(ev!=='none'){
+   if(bond.kind==='power')expect[0]*=1+bond.n/100;
+   if(bond.kind==='speed')expect[1]*=1-bond.n/100;
+   if(bond.kind==='slow')expect[2]=bond.n;
+   if(bond.kind==='load')expect[3]*=1-bond.n/100;
+  }
+  got.forEach((v,i)=>assert(Math.abs(v-expect[i])<1e-7,bond.name+ev+' '+i))
+ }
+}
+console.log('36 combos: all 64 orders, matches, nonmatches, offline states and lines passed')

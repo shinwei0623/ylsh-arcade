@@ -47,7 +47,7 @@ const careLines={
  overload:['連麥克風都有休息架，你也該坐一下啦！','凡勞苦擔重擔的人可以到我這裡來','太 11:28']
 };
 export function moment(g){
- if(g.storyUntil>g.elapsed)return careLines[g.storyKey];
+ if(g.storyUntil>g.elapsed)return g.speakingPair?g.duoLine:careLines[g.storyKey];
  const [kind,...special]=scene(g);
  if(g.enemies.some(e=>e.type==='boss'))return g.level.id===24?special:live.boss;
  if(g.state==='ready'||g.wave===1&&g.state!=='between'||g.state==='won')return special;

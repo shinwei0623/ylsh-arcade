@@ -117,3 +117,7 @@ body{background:radial-gradient(ellipse at 47% 0,#526d4c 0,#243e34 38%,#172b29 7
 .careguide dt{color:#ffda89;font-weight:750;margin-top:15px}
 .careguide dd{margin:4px 0 0;line-height:1.65;color:#f1ead0;font-size:14px}
 @media(max-width:700px){.station{font-size:12px;padding:0 3px}.carebuttons button{font-size:13px}#careInfo{font-size:12px}.selectedpanel .panelhead span{font-size:12px}}
+#bondBook summary{cursor:pointer;padding:12px 6px;border-bottom:1px solid #9fbc8960;color:#ffe4a6;font-weight:800}
+#bondBook details[open]{background:#102d24;padding:0 10px 4px;border-radius:10px}
+#bondBook details b,.carecard small{color:#ffdd90}
+.carecard small{font-size:14px;line-height:1.45}

@@ -1,3 +1,4 @@
+import {combo} from './bonds.js';
 import {venue} from './routes.js';
 import { TYPES, UNITS, MAPS, phaseName } from './data.js';
 import {scene} from './moments.js';
@@ -26,16 +27,22 @@ export class Game{
  }
  story(key,t){
   if(this.storyKey===key&&this.storyUntil>this.elapsed)return;
-  this.storyKey=key;this.storyUntil=this.elapsed+6;this.speaker=t.type
+  this.speakingPair=null;this.storyKey=key;this.storyUntil=this.elapsed+6;this.speaker=t.type
  }
  available(t){return this.units.includes(t)&&!this.finished()&&this.state!=='paused'}
- unpair(t){const b=this.pairs.get(t);if(b)this.pairs.delete(b);this.pairs.delete(t)}
+ unpair(t){
+  const b=this.pairs.get(t);if(!b)return;
+  for(const a of [t,b]){this.pairs.delete(a);delete a.linkTime;delete a.spark}
+  if(this.speakingPair?.includes(t)){this.storyUntil=0;this.speakingPair=null}
+ }
  pair(a,b){
   if(!this.available(a))return false;
   if(!b){this.unpair(a);this.notify('已解除搭配。');return true}
   if(!this.available(b)||a===b||this.pairs.has(b)||!this.near(a,b,210))return false;
-  this.unpair(a);this.pairs.set(a,b);this.pairs.set(b,a);this.story('pair',a);
-  this.notify('搭配成功，雙方各分擔對方 30% 新增疲勞。');return true
+  this.unpair(a);this.pairs.set(a,b);this.pairs.set(b,a);const bond=combo(a,b);
+  a.linkTime=b.linkTime=this.active(a)&&this.active(b)?this.visualTime||0:null;
+  this.story('duo'+bond.key,a);this.speakingPair=[a,b];this.duoLine=bond.line;
+  this.notify(bond.name+' · '+bond.label+(this.active(a)&&this.active(b)?'':'（回崗後生效）'));return true
  }
  rest(t){
   if(!this.available(t)||t.off||this.state!=='running'||(!t.resting&&t.fatigue<=0))return false;
@@ -125,6 +132,7 @@ export class Game{
  e.left=dist([e.x,e.y],path[Math.min(e.node+1,path.length-1)])+path.slice(e.node+2).reduce((s,p,k)=>s+dist(p,path[e.node+1+k]),0);if(e.node===path.length-1){e.leak=true;e.hp=0;this.effects.push({kind:'miss',x:859,y:e.y,life:.72,max:.72,color:'#ec6345'});this.health-=e.type==='boss'?17:7;this.totalMiss++;this.notify(TYPES[e.type].name+' 未及時處理，秩序下降。');}
  }
  for(const t of this.units)this.recover(t,dt);
+ for(const [a,b] of this.pairs)if(a.linkTime===null&&this.active(a)&&this.active(b))a.linkTime=b.linkTime=this.visualTime||0;
  for(const t of this.units){
  if(!this.active(t))continue;
  const u=this.unitInfo(t), p=this.map.slots[t.slot];
@@ -134,13 +142,18 @@ export class Game{
  let targets=this.enemies.filter(e=>e.hp>0&&dist(p,[e.x,e.y])<=range);
  targets.sort((a,b)=>{const m=e=>u.match.includes(e.type)?2:e.type==='boss'?1:0;return m(b)-m(a)||a.left-b.left||(a.hp-b.hp)});
  if(!targets.length)continue;const e=targets[0];
+ const bond=linked?combo(t,buddy):null;
+ const hit=bond?.events.includes(e.type)?bond:null;
+ const bonus=k=>hit?.kind===k?hit.n:0;
+ if(hit){t.spark=this.visualTime||0;t.proc=(t.proc||0)+1}
  const synergy=t.type==='program'&&this.units.some(a=>this.active(a)&&a.type==='worship'&&dist(p,this.map.slots[a.slot])<=180);
  const effective=multiplier(u,e.type,this.level.id);
  const fatigue=1-.55*(t.fatigue/100),boost=this.boost>0?1.6:1;const interference=this.level.id>=9&&this.enemies.some(v=>v.type==='weather'&&dist(p,[v.x,v.y])<95)&&t.type!=='support'&&t.type!=='welcome'&&!support;const technical=this.level.id>=13&&this.enemies.some(v=>v.type==='tech'&&dist(p,[v.x,v.y])<85)&&t.type!=='tech'&&!this.units.some(a=>this.active(a)&&a.type==='tech'&&dist(p,this.map.slots[a.slot])<155);
- e.hp-=u.power*(1+(t.lv-1)*.62)*effective*fatigue*boost*(synergy?1.2:1)*(technical?.78:1);
- const load=(support?2:5.8)*(1+this.level.id*.023)*(interference?1.7:1);
+ e.hp-=(1+bonus('power')/100)*u.power*(1+(t.lv-1)*.62)*effective*fatigue*boost*(synergy?1.2:1)*(technical?.78:1);
+ const load=(1-bonus('load')/100)*(support?2:5.8)*(1+this.level.id*.023)*(interference?1.7:1);
  this.burden(t,load*(linked?.7:1));if(linked)this.burden(buddy,load*.3);
- t.work=this.elapsed;t.cd=u.interval*(1-(t.lv-1)*.09);
+ t.work=this.elapsed;t.cd=(1-bonus('speed')/100)*u.interval*(1-(t.lv-1)*.09);
+ if(hit?.kind==='slow')e.slow=Math.max(e.slow,hit.n);
  if(t.type==='welcome'||t.type==='support')e.slow=Math.max(e.slow,.85);
  this.effects.push({kind:'line',unit:t.type,slot:t.slot,x:p[0],y:p[1],tx:e.x,ty:e.y,color:u.color,life:.38,max:.38});
  if(e.hp<=0){
