@@ -189,14 +189,21 @@ function openRoster(pos){
  if(was==='running')game.state='paused';
  pose=0;
  const threats=game?[...new Set((was==='running'?[...game.enemies,...game.remaining]:game.wavePreview()).map(o=>o.type))]:[];
+ const nearby=game?game.units.filter(t=>game.near({slot:pos},t,210)):[];
+ const free=nearby.filter(t=>!game.pairs.has(t));
+ const busy=nearby.length-free.length;
+ const note=gallery?'':(free.length?'可搭配 '+free.length+' 隊，部署後點人物選「搭配」。':busy?'附近同工都已有搭檔。':'附近 210 範圍內尚無同工。')+(busy&&free.length?' 另有 '+busy+' 隊已配對。':'');
  const cards=UNITS.map((u,i)=>{
  const good=threats.includes(u.match[0]),off=!gallery&&(u.cost>game.money||game.units.length>=game.limit);
  const [main,other]=u.match.map(k=>TYPES[k].name);
- return `<button class="candidate ${good?'fit':''}" data-index="${i}" style="--team:${u.color}" ${off?'disabled':''}><canvas width="128" height="128" aria-hidden="true"></canvas><span><strong>${u.name}</strong><b>◆${u.cost}</b><small>力 ${u.power} · ${u.interval} 秒</small><small>${main}／${other}</small></span></button>`
+ const perks=free.map(t=>({t,b:combo({type:u.id},t),ready:game.active(t)})).map(x=>({...x,fit:x.b.events.some(k=>threats.includes(k))})).sort((a,b)=>b.ready-a.ready||b.fit-a.fit||a.t.slot-b.t.slot);
+ const preview=perks.map(({t,b,ready,fit})=>`<span class="perk"><strong>${t.slot+1}號 ${game.unitInfo(t).name}${ready?'':' · 回崗生效'}</strong><small>${b.name} · ${fit?'★ ':''}${b.label}</small></span>`).join('');
+ return `<button class="candidate ${good?'fit':''}" data-index="${i}" style="--team:${u.color}" ${off?'disabled':''}><canvas width="128" height="128" aria-hidden="true"></canvas><span><strong>${u.name}</strong><b>◆${u.cost}</b><small>力 ${u.power} · ${u.interval} 秒</small><small>${main}／${other}</small></span>${preview?'<span class="perks">'+preview+'</span>':''}</button>`
  }).join('');
  modal(`<div class="casting"><h2>${gallery?'同工圖鑑':'崗位 '+(pos+1)+' · 選擇同工'}</h2>
  ${gallery?'<div class="poses">'+motions.map((m,i)=>'<button data-pose="'+i+'" aria-pressed="'+(i===0)+'">'+m+'</button>').join('')+'</div>':'<p>資源 ◆'+game.money+'　人力 '+game.units.length+'/'+game.limit+' 隊　'+(was==='running'?'已暫停':'')+'</p>'}
- <div class="castgrid">${cards}</div>
+ ${note?'<div class="nearNote">'+note+(free.length?' <b>★ 對應本波事件</b>':'')+'</div>':''}
+ <div class="castgrid ${free.length?'previewGrid':''}">${cards}</div>
  <p id="castInfo">${gallery?'點人物查看射程與專長處理力。':game.units.length>=game.limit?'已達人力上限，請先撤回一隊。':game.money<65?'資源不足，先化解事件取得資源。':'點人物立即部署。金框代表本波有主力事件。'}</p><p class="rates">左側專長 ×1.9　右側專長 ×1.6</p>
  <button class="ghost" id="cancelPick">${gallery?'返回':'取消部署'}</button></div>`,()=>{
  if(game&&game===g){if(was==='running'&&game.state==='paused')game.state='running';slot=-1;refresh()}

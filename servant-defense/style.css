@@ -121,3 +121,17 @@ body{background:radial-gradient(ellipse at 47% 0,#526d4c 0,#243e34 38%,#172b29 7
 #bondBook details[open]{background:#102d24;padding:0 10px 4px;border-radius:10px}
 #bondBook details b,.carecard small{color:#ffdd90}
 .carecard small{font-size:14px;line-height:1.45}
+.nearNote{font-size:13px;line-height:1.5;color:#ffefd2;margin:5px 0 10px}
+.nearNote b{color:#ffda77;white-space:nowrap}
+.castgrid.previewGrid{grid-template-columns:1fr}
+.previewGrid .candidate{padding:6px 4px;gap:4px}
+.previewGrid .candidate canvas{width:15%;max-width:70px}
+.previewGrid .candidate>span:first-of-type{flex:0 0 32%}
+.previewGrid .perks{border-left:1px solid #ebdc9b66;padding-left:7px}
+.previewGrid .perk{display:block;line-break:strict}
+.previewGrid .perk+.perk{border-top:1px dashed #edd79355;margin-top:5px;padding-top:5px}
+.previewGrid .perk strong{color:#adf2d1;font-size:13px}
+.previewGrid .perk small{font-size:12px;line-height:1.42;letter-spacing:0;color:#ffe098}
+.previewGrid .candidate:disabled{opacity:.78}
+@media(min-width:940px){.castgrid.previewGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.previewGrid .candidate .perks,.previewGrid .candidate .perk small,.previewGrid .candidate .perk strong{white-space:normal;overflow-wrap:anywhere;text-wrap:pretty}.previewGrid .candidate .perk small{line-height:1.42}
