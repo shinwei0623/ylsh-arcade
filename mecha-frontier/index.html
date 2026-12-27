@@ -1,9 +1,15 @@
 <!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>機甲紀元 • 午夜零件危機</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none}body{height:100dvh;margin:0;background:radial-gradient(ellipse at 50% 42%,#294859,#0a1929 60%,#050d17);color:white;font: bold 15px system-ui;overflow:hidden}canvas{position:absolute;inset:0}header,footer,#msg{position:absolute;left:5%;right:5%;pointer-events:none}header{top:4%;display:flex;justify-content:space-between;align-items:start}small{font:700 11px monospace;letter-spacing:2px;color:#76f6df}h1{font-size:clamp(22px,4vw,36px);margin:3px 0;letter-spacing:3px}button{pointer-events:auto;background:#163042;color:#eefaff;border:1px solid #456076;border-radius:10px;padding:12px 15px;font:bold 15px system-ui;cursor:pointer}button:active{transform:scale(.94)}.hot{background:#ffb332;color:#141d26;border-color:#ffc864}.on{background:#71fce1;color:#102635}footer{bottom:4%;text-align:center}nav{display:flex;justify-content:center;gap:6px;margin:9px auto}#msg{top:16%;text-align:center;color:#b8e4ef;font-size:14px}#info{margin:6px;text-shadow:0 1px 4px black}#go{width:min(360px,100%);letter-spacing:2px} @media(max-width:440px){button{padding:11px 10px;font-size:14px}}@media(max-height:540px){header{top:3%;left:2%;right:2%}h1{font-size:18px}small{font-size:9px}#msg{top:4%;left:30%;right:20%;font-size:12px}footer{bottom:1%;left:1%;right:1%}nav{display:inline-flex;margin:3px}#go{width:auto}button{padding:7px 11px;font-size:13px}#info{font-size:12px;margin:1px}}
-#msg{text-shadow:0 1px 4px black,0 1px 6px black}#sound{font-size:12px;padding:9px} @media(max-height:540px){#msg{right:28%}}</style><body><script src="engine.js">
-</script><header><div><small id=tag>MF–01 / V0.2</small><h1 id=title1>機甲紀元</h1></div><div><button id=sound>音效 開</button> <button id=reset>↺ 復位</button></div></header>
-<div id=msg></div><footer><div id=info></div><nav id=bar></nav> <button id=go class=hot></button></footer>
+#msg{text-shadow:0 1px 4px black,0 1px 6px black}#sound{font-size:12px;padding:9px} @media(max-height:540px){#msg{right:28%}}[hidden]{display:none!important}
+#tools,#rack{pointer-events:auto;margin:6px 0}#tools button,#rack button{font-size:14px;padding:9px 14px;margin:0 3px}
+#spot,#grip{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:65px;height:65px;display:grid;place-items:center;color:#59ffed;font-size:25px;border:2px dashed;pointer-events:none;text-shadow:0 1px 4px black}
+#grip{color:#ffbd2c;pointer-events:auto;cursor:grab;width:83px;height:83px;border-style:solid;box-shadow:0 0 18px #ffb10055}
+#spot[hidden],#grip[hidden]{display:none}
+@media(max-height:540px){#tools,#rack{position:absolute;bottom:65px;left:1%;width:105px}#rack{left:auto;right:1%}#tools button,#rack button{margin:2px;padding:8px}#msg{font-size:11px;left:28%;right:31%}}
+</style><body><script src="engine.js">
+</script><header><div><small id=tag>MF–01 / V0.3</small><h1 id=title1>機甲紀元</h1></div><div><button id=sound>音效 開</button> <button id=reset>↺ 復位</button></div></header>
+<div id=msg></div><div id=spot hidden>＋</div><div id=grip hidden></div><footer><div id=tools><button id=manual>手動組裝</button><button id=dress>自由換裝</button></div><div id=rack hidden></div><button id=exit hidden>離開組裝</button><div id=info></div><nav id=bar></nav> <button id=go class=hot></button></footer>
 <script>
 const T=THREE,$=id=>document.getElementById(id),r=new T.WebGLRenderer({alpha:true,antialias:true}),c=r.domElement,S=new T.Scene,C=new T.OrthographicCamera(-5,5,5,-5,.1,120)
 document.body.prepend(c);r.setPixelRatio(Math.min(devicePixelRatio,1.7))
@@ -92,7 +98,7 @@ C.up.set(0,1,0);if(play)C.position.set(0,22,14);else C.position.set(0,Math.sin(p
 C.lookAt(0,0,0);C.setViewOffset(innerWidth,innerHeight,0,innerHeight*(innerHeight<540?.044:.036),innerWidth,innerHeight);C.updateProjectionMatrix()}
 onresize=()=>{r.setSize(innerWidth,innerHeight);camera()};onresize()
 function ui(){
-$('tag').textContent=play?'01 / MIDNIGHT DESK':'MF–01 / V0.2'
+$('tag').textContent=play?'01 / MIDNIGHT DESK':'MF–01 / V0.3'
 $('title1').textContent=play?'午夜書桌':'機甲紀元'
 $('reset').textContent=play?'↺ 重玩':'↺ 復位'
 $('bar').replaceChildren()
@@ -100,6 +106,7 @@ let labels=play?['本體','頭艙','右臂','召回']:['分解','− 上步','�
 labels.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;if(play&&i===active)b.className='on';b.onclick=()=>act(i);$('bar').append(b)})
 $('go').textContent=play?(win?'再次挑戰':'回到機庫'):'出擊　／　午夜書桌　→'
 if(!play){$('msg').textContent='拖曳旋轉 · 點選零件 · 滾輪或雙指縮放';$('info').textContent=String(n).padStart(2,'0')+' / 10　'+(n===10?'整備完成':n?parts[n-1].label:'全機分解')}
+kitUI()
 }
 function act(i){beep(i===0||i===3?"motor":"snap");if(play)return select(i)
 if(i===3){if(auto)auto=0;else{pitch=.28;zoom=1;camera();if(n===10)n=0;film=n;auto=performance.now()+650}}else{auto=0;n=i===0?0:Math.max(0,Math.min(10,n+(i===1?-1:1)))}ui()}
@@ -119,7 +126,7 @@ let scan=group(world);disc(scan,D,0,.4,0,.93,.7);disc(scan,R,0,.77,0,.85,.07);di
 let units=[bot,head,hand],active=0,win=false,key=false,open=false,hits=0,start=0,dest=null,notice='',until=0,clock=0
 function say(t){notice=t;until=performance.now()+1800}
 function attach(i){let g=units[i];bot.add(g);g.position.copy(g.home);g.scale.setScalar(1);g.rotation.set(0,0,0)}
-function mode(v){beep("motor");play=v;auto=0;lab.visible=!v;world.visible=v;attach(1);attach(2);(v?world:lab).add(bot);bot.scale.setScalar(v?.32:1);bot.position.set(v?-5:0,v?.93:0,v?2:0);bot.rotation.set(0,0,0);n=10;parts.forEach(g=>{g.position.copy(g.home);g.rotation.set(0,0,0)});zoom=1;pitch=.28;yaw=-.48;active=hits=until=clock=0;key=open=win=false;gate.visible=true;dest=null;start=performance.now();camera();ui()}
+function mode(v){setup();beep("motor");play=v;auto=0;lab.visible=!v;world.visible=v;attach(1);attach(2);(v?world:lab).add(bot);bot.scale.setScalar(v?.32:1);bot.position.set(v?-5:0,v?.93:0,v?2:0);bot.rotation.set(0,0,0);n=10;parts.forEach(g=>{g.position.copy(g.home);g.rotation.set(0,0,0)});zoom=1;pitch=.28;yaw=-.48;active=hits=until=clock=0;key=open=win=false;gate.visible=true;dest=null;start=performance.now();camera();ui()}
 $('reset').onclick=()=>mode(play);$('go').onclick=()=>mode(!play||win)
 function select(i){beep(i===3?"lock":"motor");if(win)return;dest=null
 if(i===3){if(bot.position.x<1&&open){say('先讓本體完全通過閘門！');return}attach(1);attach(2);i=0;open=false;gate.visible=true;say('部件已歸位')}
@@ -127,11 +134,11 @@ if(i===2&&open&&bot.position.x>-.8&&bot.position.x<1){say("先讓本體離開閘
 active=i;ui()}
 let ring=mesh(world,new T.RingGeometry(.99,1.08,48),F,0,.29,0);ring.rotation.x=-Math.PI/2
 let ray=new T.Raycaster(),pt=new T.Vector3(),touch=new Map(),gap
-c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);touch.set(e.pointerId,e);drag={x:e.clientX,y:e.clientY,m:0};if(touch.size===2)gap=dist()}
+c.onpointerdown=e=>{if(manual)return;c.setPointerCapture(e.pointerId);touch.set(e.pointerId,e);drag={x:e.clientX,y:e.clientY,m:0};if(touch.size===2)gap=dist()}
 function dist(){let [a,b]=touch.values();return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
 c.onpointermove=e=>{if(!drag||play)return;touch.set(e.pointerId,e);if(touch.size===2){let d=dist();scale(gap/d);gap=d;drag.m=100;return}
 let dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;yaw+=dx*.012;pitch=Math.max(-.65,Math.min(1.3,pitch+dy*.01));camera()}
-function scale(q){if(!play){zoom=Math.max(.54,Math.min(1.65,zoom*q));camera()}}
+function scale(q){if(!play&&!manual){zoom=Math.max(.54,Math.min(1.65,zoom*q));camera()}}
 c.onwheel=e=>scale(Math.exp(e.deltaY*.001))
 c.onpointercancel=()=>{touch.clear();drag=null}
 c.onpointerup=e=>{touch.delete(e.pointerId);if(!drag||drag.m>8){drag=null;return}drag=null;ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},C)
@@ -139,7 +146,7 @@ if(!play){let m=ray.intersectObjects(parts,true)[0]?.object;if(m)$('info').textC
 if(win)return;ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-.2),pt);dest={x:Math.max(-6.28,Math.min(6.28,pt.x)),z:Math.max(-4,Math.min(4,pt.z))}}
 let last=0
 function tick(t){requestAnimationFrame(tick);let dt=Math.min(.05,(t-last)/1000);last=t
-if(!play){if(auto&&t>=auto){n++;beep(n===10?"lock":"snap");fx=1;auto=n===10?0:t+560;ui()}
+if(manual){stage();r.render(S,C);return}if(!play){if(auto&&t>=auto){n++;beep(n===10?"lock":"snap");fx=1;auto=n===10?0:t+560;ui()}
 if(auto){
 let u=Math.max(0,Math.min(1,(n-film+1-(auto-t)/560)/(11-film)))
 yaw=-1.53+1.99*(.5-.5*Math.cos(Math.PI*u));pitch=.12+.42*Math.sin(Math.PI*u);zoom=1.08-.13*Math.sin(Math.PI*u);camera()
@@ -150,21 +157,105 @@ parts.forEach((g,i)=>{let target=g.home.clone();if(i>=n)target.add(g.delta);g.ro
 bot.scale.setScalar(bot.scale.x+((n===10?1:.79)-bot.scale.x)*dt*6)
 }else if(!win){
 let g=units[active],p=g.position,b=bot.position
-function near(o,x,z){return Math.hypot(o.position.x-x,o.position.z-z)<.96}
-if(dest){let dx=dest.x-p.x,dz=dest.z-p.z,d=Math.hypot(dx,dz),k=Math.min(1,dt*(active?6:4.6)/d)
+function near(o,x,z){return Math.hypot(o.position.x-x,o.position.z-z)<(o===head&&gear[0]?1.96:o===hand&&gear[1]?1.8:.96)}
+if(dest){let dx=dest.x-p.x,dz=dest.z-p.z,d=Math.hypot(dx,dz),k=Math.min(1,dt*(active?(active===2&&gear[1]?3.6:6):gear[2]?7.5:4.6)/d)
 if(d<.03)dest=null;else{
 let x=p.x+dx*k,z=p.z+dz*k
 if(Math.abs(x-.25)<.73&&(!open||Math.abs(z)>1.01)){dest=null;say(open?'從中間的缺口通過':'閘門還沒供電')}else{p.x=x;p.z=z;g.rotation.y=Math.atan2(dx,dz)}}}
-legs.forEach((l,i)=>l.rotation.x=dest&&!active?Math.sin(t*.017+i*Math.PI)*.45:0)
+let flying=gear[2]&&!active&&!!dest
+bot.position.y=flying?2.13+.08*Math.sin(t*.012):.93
+jets.forEach(j=>j.scale.y=flying?1.7+.35*Math.sin(t*.03):.08)
+legs.forEach((l,i)=>l.rotation.x=flying?-.74:dest&&!active?Math.sin(t*.017+i*Math.PI)*.45:0)
+radar.visible=gear[0]&&head.parent===world;radar.position.set(head.position.x,.28,head.position.z);radar.scale.setScalar(.35+.65*((t%1100)/1100))
+field.visible=gear[1]&&hand.parent===world;field.position.set(hand.position.x,.28,hand.position.z);field.scale.setScalar(2+.13*Math.sin(t*.009))
+if(field.visible)hand.rotation.z=.24*Math.sin(t*.008)
 ring.position.set(p.x,.3,p.z)
 if(head.parent===world&&near(head,-5,-2.45)&&!key){key=true;beep("scan");say('掃描完成！切換右臂')}
 let previous=open;open=key&&hand.parent===world&&near(hand,-1.62,2.82);gate.visible=!open;if(open&&!previous)beep("lock")
 scan.position.set(3,0,3.5*Math.sin((t-start)*.0016))
-if(Math.hypot(b.x-3,b.z-scan.position.z)<1.32){hits++;beep("hit");b.set(1.12,.93,0);dest=null;say('被掃地機撞回來了！等它離開再走')}
-if(near(bot,5.25,-2.42)&&key&&head.parent===bot&&hand.parent===bot){win=true;beep("win");ui()}
+if(!flying&&Math.hypot(b.x-3,b.z-scan.position.z)<1.32){hits++;beep("hit");b.set(1.12,.93,0);dest=null;say('被掃地機撞回來了！等它離開再走')}
+if(near(bot,5.25,-2.42)&&key&&head.parent===bot&&hand.parent===bot){win=true;dest=null;beep("win");ui()}
 clock=(t-start)/1000
-$('msg').textContent=win?'任務完成！全機安全撤離':t<until?notice:!key?'切換頭艙，點青色圓台掃描':b.x>1?(hand.parent!==bot||head.parent!==bot?'召回零件，準備撤離':'避開掃地機，前往出口'):!open?'切換右臂，移到黃色圓台並留在那裡':'切回本體，點閘門右側的空地'
+$('msg').textContent=win?'任務完成！全機安全撤離':t<until?notice:!key?'切換頭艙，點青色圓台掃描':b.x>1?(hand.parent!==bot||head.parent!==bot?'召回零件，準備撤離':gear[2]?'點出口，飛越掃地機':'避開掃地機，前往出口'):!open?'切換右臂，移到黃色圓台並留在那裡':'切回本體，點閘門右側的空地'
 $('info').textContent=(win?'★ 通關　':'點桌面移動　')+clock.toFixed(1)+' 秒　碰撞 '+hits
 }r.render(S,C)}
+// Faceted shell, crest, layered shoulder and foot armor
+function plate(parent,color,points,z,depth=.09){
+ let s=new T.Shape(points.map(([x,y])=>new T.Vector2(x,y)))
+ return mesh(parent,new T.ExtrudeGeometry(s,{depth,bevelThickness:.024,bevelSize:.023,bevelSegments:1}),color,0,0,z)
+}
+let kits=[group(head),group(hand),group(legs[0]),group(legs[1])],jets=[],gear=[false,false,false]
+try{let a=JSON.parse(localStorage.mf03);if(a.length===3)gear=a.map(Boolean)}catch{}
+for(let i of [-1,1]){
+ let k=i<0?0:1,a=parts[i<0?4:7],l=legs[k],mirror=points=>points.map(([x,y])=>[x*i,y])
+ plate(head,W,mirror([[.02,.35],[.81,.67],[1.12,.49],[.97,.31],[.12,.17]]),1.09)
+ plate(head,Y,mirror([[0,.48],[.14,.27],[.52,.63],[1.62,1.38],[.48,.91]]),1.25)
+ plate(head,W,mirror([[.39,-.42],[.97,-.25],[1.17,-.45],[.86,-.86],[.5,-.76]]),.95)
+ plate(a,W,mirror([[-.56,.3],[.11,.83],[.99,.57],[.74,.38],[.81,.04],[.37,.19],[-.43,.05]]),.67,.19)
+ plate(a,O,mirror([[-.31,.31],[.13,.68],[.73,.54],[.31,.35]]),.9)
+ plate(a,B,mirror([[.24,.09],[.72,0],[.64,-.37],[.28,-.21]]),.58)
+ plate(waist,W,mirror([[.31,.17],[.88,.15],[1.1,-.42],[.53,-.33]]),.64)
+ plate(l,W,mirror([[-.33,.35],[.19,.46],[.39,.2],[.2,-.13],[-.25,-.05]]),.83)
+ plate(l,O,mirror([[-.17,.23],[.19,.29],[.1,.08],[-.13,.06]]),.97)
+ plate(pack,O,mirror([[.65,.36],[1.52,1.42],[1.18,.23],[.65,-.29]]),-.44)
+ let boot=kits[2+k];disc(boot,D,i*.63,-.21,0,.33,.86);disc(boot,F,i*.63,-.68,0,.29,.11)
+ let jet=mesh(boot,new T.ConeGeometry(.22,.8,10),F,i*.63,-1.11,0);jet.rotation.z=Math.PI;jets.push(jet)
+ plate(boot,Y,mirror([[.42,-.26],[.86,.47],[.94,-.29],[.57,-.54]]),.34)
+ plate(kits[1],Y,mirror([[.29,.29],[.73,.1],[.78,-.53],[.49,-.91],[.42,-.43]]),.63)
+ disc(kits[0],F,i*1.55,0,0,.31,.14).rotation.z=1.57
+}
+plate(head,O,[[-.26,.61],[0,.92],[.26,.61],[0,.22]],1.4)
+plate(head,W,[[-.4,-.34],[0,-.17],[.4,-.34],[.25,-.72],[0,-.86],[-.25,-.72]],1.12)
+for(let i=0;i<3;i++)box(head,D,0,-.44-i*.095,1.247,.39-i*.055,.042,.03)
+box(kits[0],D,0,.009,1.22,1.94,.32,.16,.07);box(kits[0],F,0,.009,1.31,1.76,.095,.035)
+let radar=mesh(world,new T.RingGeometry(1.91,1.96,48),F,0,.28,0);radar.rotation.x=-Math.PI/2
+let field=mesh(world,new T.RingGeometry(.8,.86,40),Y,0,.28,0);field.rotation.x=-Math.PI/2
+let manual=false,custom=false,held=null
+const order=[1,2,3,4,5,6,7,8,9],spot=$('spot'),grip=$('grip')
+function kitUI(){
+ kits.forEach((k,i)=>k.visible=gear[Math.min(i,2)])
+ $('tools').hidden=play||manual
+ $('rack').hidden=!custom||play
+ $('dress').classList.toggle('on',custom)
+ $('bar').style.display=manual||custom?'none':''
+ $('go').hidden=manual
+ $('exit').hidden=!manual
+ grip.hidden=spot.hidden=!manual
+ if(custom){
+ $('rack').replaceChildren()
+ gear.forEach((on,i)=>{let btn=document.createElement('button');btn.className=on?'on':'';btn.textContent=[['標準眼','廣域鏡'],['標準拳','磁力爪'],['步行腿','噴射靴']][i][+on]
+ btn.onclick=()=>{gear[i]=!gear[i];try{localStorage.mf03=JSON.stringify(gear)}catch{}beep('lock');fx=1;kitUI();$('msg').textContent=gear[i]?['頭艙展開掃描波，範圍加倍','右臂遠距供電，移速降低','移動時騰空加速，可飛越掃地機'][i]:['近距離掃描','快速移動，貼近圓台供電','地面步行，需閃避掃地機'][i]};$('rack').append(btn)})
+ $('info').textContent='點選切換裝備 · 配置自動保留'
+ }
+ if(manual){$('msg').textContent='拖曳黃色零件到青色定位圈';$('info').textContent=n+' / 9　'+parts[order[n]].label;spot.style.borderColor='#5bffe4'}
+}
+function setup(){jets.forEach(j=>j.scale.y=.4);manual=custom=false;held=null;drag=null;touch.clear();parts.forEach(g=>g.visible=true)}
+$('dress').onclick=()=>{let next=!custom;mode(false);custom=next;ui();if(custom)$('msg').textContent='自由換裝　／　頭部 · 右臂 · 雙腿'}
+$('manual').onclick=()=>{mode(false);manual=true;n=0;yaw=-.22;pitch=.12;zoom=1.02;bot.scale.setScalar(.76);bot.rotation.y=yaw;camera();ui()}
+$('exit').onclick=()=>mode(false)
+function project(v){let q=v.clone().applyMatrix4(bot.matrixWorld).project(C);return [(q.x+1)*innerWidth/2,(1-q.y)*innerHeight/2]}
+function stage(){
+ bot.rotation.y=n===8?2.75:-.22;bot.position.y=0;bot.updateMatrixWorld(true)
+ parts.forEach((g,i)=>{g.visible=order.indexOf(i)<=n;g.position.copy(g.home);g.rotation.set(0,0,0)})
+ let g=parts[order[n]], [x,y]=project(g.home)
+ let dx=(held?held.x:innerWidth*(x>innerWidth/2?.19:.81))-x,dy=(held?held.y:innerHeight*(y>innerHeight*.48?.31:.62))-y
+ let q=g.home.clone().applyMatrix4(bot.matrixWorld).project(C);q.x+=2*dx/innerWidth;q.y-=2*dy/innerHeight
+ g.position.copy(q.unproject(C).applyMatrix4(bot.matrixWorld.clone().invert()))
+ g.position.add(C.position.clone().normalize().applyQuaternion(bot.quaternion.clone().invert()).multiplyScalar(3))
+ 
+ spot.style.left=x+'px';spot.style.top=y+'px';grip.style.left=x+dx+'px';grip.style.top=y+dy+'px'
+ spot.style.background=Math.hypot(dx,dy)<45?'#5bffe477':'#07132955'
+}
+grip.onpointerdown=e=>{grip.setPointerCapture(e.pointerId);held={x:e.clientX,y:e.clientY};beep('motor')}
+grip.onpointermove=e=>{if(held)held={x:e.clientX,y:e.clientY}}
+grip.onpointercancel=()=>held=null
+grip.onpointerup=e=>{
+ if(!manual||!held)return;held=null
+ let [x,y]=project(parts[order[n]].home)
+ if(Math.hypot(x-e.clientX,y-e.clientY)>48){beep('hit');$('msg').textContent='再靠近青色圈一點，放手即可吸附';return}
+ parts[order[n]].position.copy(parts[order[n]].home);n++;fx=1;beep('snap')
+ if(n===9){setup();yaw=-.48;n=10;beep('win');ui();$('msg').textContent='九組零件已鎖定，可以出擊！'}else {kitUI();stage()}
+}
+
 mode(false);requestAnimationFrame(tick)
 </script></body></html>
