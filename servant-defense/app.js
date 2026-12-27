@@ -3,7 +3,7 @@ import {guide,carePanel,status} from './care.js?v=17';
 import {venue} from './routes.js';
 import {UNITS,TYPES,LEVELS,CHAPTERS,MAPS,guideFor,phaseName} from './data.js';
 import {actor} from './actors.js?v=17';
-import {Game,multiplier,skills,fee} from './engine.js?v=19';
+import {Game,multiplier,skills,fee,thirdRate} from './engine.js?v=20';
 import {drawMap} from './render.js?v=17';
 import {scene,moment} from './moments.js?v=17';
 const $=id=>document.getElementById(id);
@@ -56,7 +56,7 @@ $('practiceBtn').onclick=()=>{practice=!practice;renderHome();$('chapters').scro
 function help(){
  const was=g?.state;if(was==='running')g.state='paused';
  const cards=UNITS.map(u=>`<div class="guideunit"><strong style="color:${u.color}">${u.icon} ${u.name}</strong><p>${u.roles}</p><p>${u.desc}。擅長：${u.match.map(t=>TYPES[t].name).join('、')}。</p></div>`).join('');
- modal(`<h2>服事大作戰・玩法手冊</h2><button class="ghost" id="jumpCare">疲勞與輪班說明 ↓</button> <button class="ghost" id="jumpBond">搭配圖鑑 ↓</button> <button class="ghost" id="jumpSkill">滿級技能 ↓</button><p>這是一場不對人作戰的塔防：地圖上的移動圖標是待解決的突發事件，目標是讓聚會安穩運作。</p><p>第 5 關起，點地圖入口數字可追蹤路線，再點一次取消。所有出口共用聚會秩序。</p><p>金框事件每波首次化解多得 12 資源。圈號代表集中湧入的入口。地圖下方是同工的玩笑話，引號內為聖經和合本節錄。</p><ol><li>點地圖 ＋ 再選同工，選人時暫停計時。主力事件 ×1.9、副專長 ×1.6、綜合突發 ×0.77，其餘事件前四關 ×0.55、之後 ×0.36。</li><li>開始一波，隊伍會自動處理範圍內的事件。成功化解可取得資源；未處理的事件會消耗聚會秩序。</li><li>點現有小隊即可升級（最高 Lv.3）、調度或撤回。各關人力上限不同；每波之間可補強，機動支援可減輕疲勞。</li><li>戶外天候會加速鄰近隊伍疲勞；進階場館技術故障會降低附近未受控台支援的小隊效率。全場協調能暫時強化、延緩事件並恢復部分秩序。通關依剩餘秩序獲得 1–3 星。</li><li>戰役模式逐關解鎖；自由演練可直接試玩所有場景，不計入通關紀錄。</li></ol><section id="skillGuide"><h3>Lv.3 · 部署配對與技能</h3><p>本場任一隊升至三級，即使撤回也能用到本關結束。點 ＋ 後，點搭檔按鈕即部署並配對，點人物則單獨部署。搭檔須在 210 內且未配對，休息或過載時等回崗生效。新隊仍從一級開始。</p><p>點三級小隊 → 技能。升至三級時從七項隨機抽三項，稍後再選不重抽。每隊限一項，花 ◆${fee}，輪班保留，撤回不退技能費。可先維持均衡，之後再學。技能只改變本隊，與搭配效果相乘。</p>${Object.values(skills).map(([name,desc])=>`<p><b>${name}</b>　${desc}</p>`).join('')}<p>混合波先留資源補缺少的職務。快速接力適合短波，有愛宴支援更能持久。多線長波可用穩定長班，但要留意快跑事件。</p></section>${guide}${handbook()}<h3>真實服事分工</h3><p>依照服事項目整理成 7 支核心團隊與 1 支遊戲擴充機動支援。服事表中也包含人力調度、家庭服事頻率、家庭愛宴與臨時異動原則。遊戲的點數、疲勞及輪替是抽象機制，不代表實際排班。</p><div class="guidegrid">${cards}</div><h3>存檔</h3><p>關卡星等及解鎖進度保存在此瀏覽器。未同步其他手機或電腦。</p><button class="primary" id="guideOK">了解</button>`,()=>{if(g&&was==='running'&&g.state==='paused')g.state='running'});$('guideOK').onclick=dismiss;$('jumpSkill').onclick=()=>$('skillGuide').scrollIntoView();$('jumpBond').onclick=()=>$('bondBook').scrollIntoView();$('jumpCare').onclick=()=>document.querySelector('.careguide').scrollIntoView();
+ modal(`<h2>服事大作戰・玩法手冊</h2><button class="ghost" id="jumpCare">疲勞與輪班說明 ↓</button> <button class="ghost" id="jumpBond">搭配圖鑑 ↓</button> <button class="ghost" id="jumpSkill">滿級技能 ↓</button><p>這是一場不對人作戰的塔防：地圖上的移動圖標是待解決的突發事件，目標是讓聚會安穩運作。</p><p>第 5 關起，點地圖入口數字可追蹤路線，再點一次取消。所有出口共用聚會秩序。</p><p>金框事件每波首次化解多得 12 資源。圈號代表集中湧入的入口。地圖下方是同工的玩笑話，引號內為聖經和合本節錄。</p><ol><li>點地圖 ＋ 再選同工，選人時暫停計時。主力事件 ×1.9、副專長 ×1.6、綜合突發 ×0.77，其餘事件前四關 ×0.55、之後 ×0.36。</li><li>開始一波，隊伍會自動處理範圍內的事件。成功化解可取得資源；未處理的事件會消耗聚會秩序。</li><li>點現有小隊即可升級（最高 Lv.3）、調度或撤回。各關人力上限不同；每波之間可補強，機動支援可減輕疲勞。</li><li>戶外天候會加速鄰近隊伍疲勞；進階場館技術故障會降低附近未受控台支援的小隊效率。全場協調能暫時強化、延緩事件並恢復部分秩序。通關依剩餘秩序獲得 1–3 星。</li><li>戰役模式逐關解鎖；自由演練可直接試玩所有場景，不計入通關紀錄。</li></ol><section id="skillGuide"><h3>Lv.3 · 指揮技能「一鍵搭配」</h3><p>一升二維持部署費的 95%，二升三為部署費的 ${thirdRate}%，四捨五入。例：招待組部署 ◆65，一升二 ◆62，二升三 ◆${Math.round(65*thirdRate/100)}。滿級前先預留其他職務的人力和輪班費。</p><p>本場第一隊升至三級，全隊自動學會「一鍵搭配」，無須額外付費，不占三選一。即使撤回也能用到本關結束。點 ＋ 後，點搭檔按鈕即部署並配對，點人物則單獨部署。搭檔須在 210 內且未配對，休息或過載時等回崗生效。新隊仍從一級開始。</p><p><b>小隊技能</b>　點三級小隊 → 技能。升至三級時從七項隨機抽三項，稍後再選不重抽。每隊限一項，花 ◆${fee}，輪班保留，撤回不退技能費。可先維持均衡，之後再學。小隊技能只改變本隊，與搭配效果相乘。</p>${Object.values(skills).map(([name,desc])=>`<p><b>${name}</b>　${desc}</p>`).join('')}<p>混合波先留資源補缺少的職務。快速接力適合短波，有愛宴支援更能持久。多線長波可用穩定長班，但要留意快跑事件。</p></section>${guide}${handbook()}<h3>真實服事分工</h3><p>依照服事項目整理成 7 支核心團隊與 1 支遊戲擴充機動支援。服事表中也包含人力調度、家庭服事頻率、家庭愛宴與臨時異動原則。遊戲的點數、疲勞及輪替是抽象機制，不代表實際排班。</p><div class="guidegrid">${cards}</div><h3>存檔</h3><p>關卡星等及解鎖進度保存在此瀏覽器。未同步其他手機或電腦。</p><button class="primary" id="guideOK">了解</button>`,()=>{if(g&&was==='running'&&g.state==='paused')g.state='running'});$('guideOK').onclick=dismiss;$('jumpSkill').onclick=()=>$('skillGuide').scrollIntoView();$('jumpBond').onclick=()=>$('bondBook').scrollIntoView();$('jumpCare').onclick=()=>document.querySelector('.careguide').scrollIntoView();
 }
 $('help').onclick=help;
 $('forecast').onclick=e=>{
@@ -120,7 +120,7 @@ function skillMenu(t){
  const game=g,was=g.state,u=g.unitInfo(t),left=g.money-fee;
  if(was==='running')game.state='paused';
  const options=t.offers.map(k=>[k,skills[k]]).map(([k,[name,desc]])=>`<button class="carecard" data-train="${k}" ${left<0?'disabled':''}><strong>${name} · ◆${fee}</strong><small>${desc}</small></button>`).join('');
- modal(`<h2>${u.name} · Lv.3</h2><p>主力 ${TYPES[u.match[0]].name} · 副專長 ${TYPES[u.match[1]].name}<br>現有 ◆${g.money}</p>${t.skill?'<p>'+skills[t.skill].join(' · ')+'</p>':'<p>隨機三選一，稍後再選不重抽。選定後不退換。'+(left<0?'還差 ◆'+(-left):'學完剩 ◆'+left+(left<65?'，不足以部署新隊。':'。'))+'</p>'+options}<button class="ghost" id="keepStyle">${t.skill?'返回':'保持均衡，稍後再選'}</button>`,()=>{if(was==='running')game.state=was;refresh()});
+ modal(`<h2>${u.name} · Lv.3</h2><p><b>指揮技能 · 一鍵搭配已啟用</b><br>點 ＋ 選搭檔即可配對，不占下方名額。</p><p>主力 ${TYPES[u.match[0]].name} · 副專長 ${TYPES[u.match[1]].name}<br>現有 ◆${g.money}</p>${t.skill?'<p>'+skills[t.skill].join(' · ')+'</p>':'<p>隨機三選一，稍後再選不重抽。選定後不退換。'+(left<0?'還差 ◆'+(-left):'學完剩 ◆'+left+(left<65?'，不足以部署新隊。':'。'))+'</p>'+options}<button class="ghost" id="keepStyle">${t.skill?'返回':'保持均衡，稍後再選'}</button>`,()=>{if(was==='running')game.state=was;refresh()});
  $('keepStyle').onclick=dismiss;
  document.querySelectorAll('[data-train]').forEach(el=>el.onclick=()=>{game.state=was;game.train(t,el.dataset.train);dismiss()})
 }
@@ -163,6 +163,7 @@ function refresh(){
  if(t){
  const bond=combo(t,g.pairs.get(t));
  $('careInfo').textContent=carePanel(g,t)+(t.skill?' · '+skills[t.skill][0]:'');
+ if(t.lv===2&&!g.direct)$('careInfo').textContent+='　升三級解鎖一鍵搭配';
  if(bond)$('careInfo').textContent+='　'+bond.name+(g.care(t).linked?' · ':'（暫停）')+bond.label;
  const run=g.state==='running';
  btn('rest',true,!run||!!t.off||!t.fatigue,t.resting?'回崗':t.off?'過載 '+Math.ceil(t.off)+'秒':'休息');
@@ -201,7 +202,7 @@ function openRoster(pos){
  const free=nearby.filter(t=>!game.pairs.has(t));
  const busy=nearby.length-free.length;
  const direct=game?.direct&&free.length;
- const note=gallery?'':(direct?'點右側搭檔直接部署並配對，點左側人物單獨部署。':free.length?'可搭配 '+free.length+' 隊，部署後點人物選「搭配」。':busy?'附近同工都已有搭檔。':'附近 210 範圍內尚無同工。')+(busy&&free.length?' 另有 '+busy+' 隊已配對。':'');
+ const note=gallery?'':(direct?'一鍵搭配已啟用。點右側搭檔直接配對，點左側人物單獨部署。':free.length?'可搭配 '+free.length+' 隊，部署後點人物選「搭配」。':busy?'附近同工都已有搭檔。':'附近 210 範圍內尚無同工。')+(busy&&free.length?' 另有 '+busy+' 隊已配對。':'');
  const cards=UNITS.map((u,i)=>{
  const good=threats.includes(u.match[0]),off=!gallery&&(u.cost>game.money||game.units.length>=game.limit);
  const [main,other]=u.match.map(k=>TYPES[k].name);

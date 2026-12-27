@@ -16,7 +16,7 @@ export const skills={
  rush:['快速接力','出手間隔 −16%，每次新增疲勞 +35%，搭檔也分攤增加量'],
  steady:['穩定長班','每次新增疲勞 −45%，出手間隔 +12%']
 };
-export const fee=45;
+export const fee=45,thirdRate=135;
 export class Game{
  constructor(level,practice=false){
  this.level=level;this.map=venue(level,MAPS[level.map]);this.practice=practice;this.units=[];this.pairs=new Map();this.enemies=[];this.effects=[];this.money=level.budget;this.health=100;this.wave=0;this.state='ready';this.speed=1;this.remaining=[];this.spawn=0;this.totalDone=0;this.totalMiss=0;this.elapsed=0;this.skillCD=0;this.boost=0;this.log=[];this.lastMsg='先部署服事小隊，再開始第一波。';this.issued=0;this.uid=0;this.waveStartDone=0;this.limit=Math.min(12,4+Math.floor((level.id-1)/3));this.notify('配置小隊，所有解決的事件將補充資源。');
@@ -94,13 +94,13 @@ export class Game{
   this.money-=fee;t.skill=key;t.promotion=this.visualTime||0;
   this.notify(this.unitInfo(t).name+' 習得「'+skills[key][0]+'」。');return true
  }
- price(t){return Math.round(this.unitInfo(t).cost*(.7+.25*t.lv))}
+ price(t){return Math.round(this.unitInfo(t).cost*(t.lv===1?95:thirdRate)/100)}
  upgrade(slot){
  const t=this.units.find(u=>u.slot===slot);if(!t||t.lv>=3||this.money<this.price(t)||this.finished()||this.state==='paused')return false;
  const p=this.price(t);this.money-=p;t.spent+=p;t.lv++;if(t.lv===3){
  this.direct=true;const pool=Object.keys(skills);t.offers=[];
  while(t.offers.length<3)t.offers.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])
- }t.promotion=(this.visualTime||0);t.fatigue=Math.max(0,t.fatigue-15);this.notify(this.unitInfo(t).name+' 提升至 Lv.'+t.lv+(t.lv===3?' · 解鎖部署配對與技能':''));return true;
+ }t.promotion=(this.visualTime||0);t.fatigue=Math.max(0,t.fatigue-15);this.notify(this.unitInfo(t).name+' 提升至 Lv.'+t.lv+(t.lv===3?' · 指揮技能「一鍵搭配」已啟用':''));return true;
  }
  sell(slot){
  const j=this.units.findIndex(u=>u.slot===slot);if(j<0||this.finished()||this.state==='paused')return false;const [t]=this.units.splice(j,1);this.unpair(t);this.money+=Math.round(t.spent*.7);this.notify('隊伍撤回，返還 70% 資源。');return true;

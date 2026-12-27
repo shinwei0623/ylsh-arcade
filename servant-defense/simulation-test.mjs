@@ -131,3 +131,11 @@ import {skills} from './engine.js';
  assert(g.deploy(2,'meal'));assert(!g.pairs.has(g.units[2]));
 }
 console.log('Direct pairing, solo, locked offers, payment and exclusions passed')
+for(const u of UNITS){
+ const g=new Game(LEVELS[0]);g.money=1000;g.build(0,u.id);const t=g.units[0];
+ assert.equal(g.price(t),Math.round(u.cost*.95));g.upgrade(0);
+ assert.equal(g.price(t),Math.round(u.cost*135/100));assert(!g.direct);
+ g.money=g.price(t)-1;assert(!g.upgrade(0));g.money++;assert(g.upgrade(0));assert.equal(g.money,0);
+ assert(g.direct&&t.offers.length===3);g.sell(0);assert(g.direct);
+}
+console.log('8 teams: unchanged early price, level 3 threshold, command skill and 3 choices passed')
