@@ -12,7 +12,7 @@
 @media(max-height:540px){#hud{top:3%;left:27%;right:29%;font-size:12px}#hud progress{width:24%}#pad{bottom:1%}#pad button{padding:8px 16px}#status{margin-top:2px}#tools{bottom:40px}}
 @media(max-width:375px){#tools button{padding:8px;font-size:13px}}
 </style><body><script src="engine.js">
-</script><header><div><small id=tag>MF–01 / V0.4</small><h1 id=title1>機甲紀元</h1></div><div><button id=sound>音效 開</button> <button id=reset>↺ 復位</button></div></header>
+</script><header><div><small id=tag>MF–01 / V0.5</small><h1 id=title1>機甲紀元</h1></div><div><button id=sound>音效 開</button> <button id=reset>↺ 復位</button></div></header>
 <div id=msg></div><div id=spot hidden>＋</div><div id=grip hidden></div><section id=fight hidden><div id=hud>我方 <progress id=mine max=100></progress>　<progress id=foe max=120></progress> 敵方<div id=status></div></div><div id=pad><button id=back>機庫</button><button id=again>重戰</button><br><button id=left>◀</button><button id=right>▶</button>　<button id=leap></button><button id=strike class=hot></button></div></section><footer><div id=tools><button id=duel>鐵甲擂台</button><button id=manual>手動組裝</button><button id=dress>自由換裝</button></div><div id=rack hidden></div><button id=exit hidden>離開組裝</button><div id=info></div><nav id=bar></nav> <button id=go class=hot></button></footer>
 <script>
 const T=THREE,$=id=>document.getElementById(id),r=new T.WebGLRenderer({alpha:true,antialias:true}),c=r.domElement,S=new T.Scene,C=new T.OrthographicCamera(-5,5,5,-5,.1,120)
@@ -34,11 +34,8 @@ let head=part('偵察頭艙',0,1.61,0,0,1.32,0)
 box(head,W,0,0,0,2.42,1.78,1.83,.29);box(head,D,0,-.04,.69,2.26,1.04,.72,.2);box(head,0x091827,0,.01,1,1.95,.72,.2,.08)
 box(head,O,0,.82,.18,.44,.2,1.34,.05);box(head,B,0,-.7,.84,.84,.28,.25,.06)
 for(let i of [-1,1]){
-box(head,F,i*.46,.04,1.12,.27,.44,.1,.049)
-for(let j=0;j<3;j++)box(head,D,i*(.48+j*.13),-.61,.92,.064,.16,.06)
 for(let [x,a,k] of [[1.2,.53,D],[1.31,.42,O],[1.42,.22,W]])disc(head,k,i*x,0,0,a,.16).rotation.z=1.571
 }
-box(head,D,-.99,1,0,.1,.91,.11);box(head,F,-.99,1.47,0,.17,.2,.17,.04)
 let hand,legs=[]
 for(let i of [-1,1]){
 let side=i<0?'右':'左',l=part(side+'腿推進器',i*.64,-1.87,0,i*.77,-1.31,0);legs.push(l)
@@ -95,14 +92,14 @@ let warm=new T.PointLight(0xffad42,19,9);lamp.add(warm);warm.position.set(-.5,1.
 for(let i=0;i<3;i++){let book=group(world,-4,-.32+i*.34,6.87);book.rotation.y=i*.09;box(book,[O,D,Y][i],0,0,0,4.7,.31,2.44,.04);box(book,W,0,0,.1,4.58,.21,2.28)}
 disc(world,W,4.39,.11,6.81,1,1.4);disc(world,0x492b1a,4.39,.84,6.81,.86,.04);mesh(world,new T.TorusGeometry(.51,.14,8,28),W,5.43,.32,6.81).rotation.x=1.57
 
-let battle=false;let play=false,n=10,auto=0,yaw=-.48,pitch=.28,zoom=1,drag=null
-function camera(){let ratio=innerWidth/innerHeight,size=battle?Math.max(5,6.45/ratio):play?Math.max(7.4,8.25/ratio):Math.max(5.2,4.22/ratio)*zoom
+let battle=false;let play=false,n=10,auto=0,yaw=-.32,pitch=.28,zoom=1,drag=null
+function camera(){let ratio=innerWidth/innerHeight,size=battle?Math.max(5,6.45/ratio):play?Math.max(7.4,8.25/ratio):Math.max(5.2,3.78/ratio)*zoom
 C.top=size;C.bottom=-size;C.left=-size*ratio;C.right=size*ratio
 C.up.set(0,1,0);if(battle)C.position.set(0,5,30);else if(play)C.position.set(0,22,14);else C.position.set(0,Math.sin(pitch)*30,Math.cos(pitch)*30)
 C.lookAt(0,0,0);C.setViewOffset(innerWidth,innerHeight,0,innerHeight*(innerHeight<540?.044:.036),innerWidth,innerHeight);C.updateProjectionMatrix()}
 onresize=()=>{r.setSize(innerWidth,innerHeight);camera()};onresize()
 function ui(){
-$('tag').textContent=play?'01 / MIDNIGHT DESK':'MF–01 / V0.4'
+$('tag').textContent=play?'01 / MIDNIGHT DESK':'MF–01 / V0.5'
 $('title1').textContent=play?'午夜書桌':'機甲紀元'
 $('reset').textContent=play?'↺ 重玩':'↺ 復位'
 $('bar').replaceChildren()
@@ -130,7 +127,7 @@ let scan=group(world);disc(scan,D,0,.4,0,.93,.7);disc(scan,R,0,.77,0,.85,.07);di
 let units=[bot,head,hand],active=0,win=false,key=false,open=false,hits=0,start=0,dest=null,notice='',until=0,clock=0
 function say(t){notice=t;until=performance.now()+1800}
 function attach(i){let g=units[i];bot.add(g);g.position.copy(g.home);g.scale.setScalar(1);g.rotation.set(0,0,0)}
-function mode(v){leave();setup();beep("motor");play=v;auto=0;lab.visible=!v;world.visible=v;attach(1);attach(2);(v?world:lab).add(bot);bot.scale.setScalar(v?.32:1);bot.position.set(v?-5:0,v?.93:0,v?2:0);bot.rotation.set(0,0,0);n=10;parts.forEach(g=>{g.position.copy(g.home);g.rotation.set(0,0,0)});zoom=1;pitch=.28;yaw=-.48;active=hits=until=clock=0;key=open=win=false;gate.visible=true;dest=null;start=performance.now();camera();ui()}
+function mode(v){leave();setup();beep("motor");play=v;auto=0;lab.visible=!v;world.visible=v;attach(1);attach(2);(v?world:lab).add(bot);bot.scale.setScalar(v?.32:1);bot.position.set(v?-5:0,v?.93:0,v?2:0);bot.rotation.set(0,0,0);n=10;parts.forEach(g=>{g.position.copy(g.home);g.rotation.set(0,0,0)});zoom=1;pitch=.28;yaw=-.32;active=hits=until=clock=0;key=open=win=false;gate.visible=true;dest=null;start=performance.now();camera();ui()}
 $('reset').onclick=()=>mode(play);$('go').onclick=()=>mode(!play||win)
 function select(i){beep(i===3?"lock":"motor");if(win)return;dest=null
 if(i===3){if(bot.position.x<1&&open){say('先讓本體完全通過閘門！');return}attach(1);attach(2);i=0;open=false;gate.visible=true;say('部件已歸位')}
@@ -193,7 +190,7 @@ try{let a=JSON.parse(localStorage.mf03);if(a.length===3)gear=a.map(Boolean)}catc
 for(let i of [-1,1]){
  let k=i<0?0:1,a=parts[i<0?4:7],l=legs[k],mirror=points=>points.map(([x,y])=>[x*i,y])
  plate(head,W,mirror([[.02,.35],[.81,.67],[1.12,.49],[.97,.31],[.12,.17]]),1.09)
- plate(head,Y,mirror([[0,.48],[.14,.27],[.52,.63],[1.62,1.38],[.48,.91]]),1.25)
+ plate(head,Y,mirror([[0,.48],[.14,.27],[.52,.63],[1.78,1.43],[.48,.91]]),1.25)
  plate(head,W,mirror([[.39,-.42],[.97,-.25],[1.17,-.45],[.86,-.86],[.5,-.76]]),.95)
  plate(a,W,mirror([[-.56,.3],[.11,.83],[.99,.57],[.74,.38],[.81,.04],[.37,.19],[-.43,.05]]),.67,.19)
  plate(a,O,mirror([[-.31,.31],[.13,.68],[.73,.54],[.31,.35]]),.9)
@@ -258,7 +255,7 @@ grip.onpointerup=e=>{
  let [x,y]=project(parts[order[n]].home)
  if(Math.hypot(x-e.clientX,y-e.clientY)>48){beep('hit');$('msg').textContent='再靠近青色圈一點，放手即可吸附';return}
  parts[order[n]].position.copy(parts[order[n]].home);n++;fx=1;beep('snap')
- if(n===9){setup();yaw=-.48;n=10;beep('win');ui();$('msg').textContent='九組零件已鎖定，可以出擊！'}else {kitUI();stage()}
+ if(n===9){setup();yaw=-.32;n=10;beep('win');ui();$('msg').textContent='九組零件已鎖定，可以出擊！'}else {kitUI();stage()}
 }
 
 const pit=group(S),enemy=group(pit),controls=$('fight'),titan=group(enemy),keys=new Set()
@@ -354,6 +351,50 @@ function fightFrame(dt){
  $('mine').value=hp;$('foe').value=eh
  $('status').textContent=hitTime>0?hitLabel:shot?'跳躍避開紅環！':charging?(sense?'鎖定弱點！現在攻擊 +10':'敵人蓄力，準備跳！'):gap>reach?'按住方向靠近，長按攻擊連擊':'進入射程！長按攻擊'
  if(!hp||!eh){burst.visible=beam.visible=false;if(!eh)titan.rotation.z=dir*1.45;else bot.rotation.z=-dir*1.3;ended=true;keys.clear();$('status').textContent=eh?'機甲離線 · 跳過紅環再反擊':'勝利！ '+elapsed.toFixed(1)+' 秒 · 剩餘裝甲 '+hp;beep(eh?'hit':'win')}
+}
+
+const ink=0x112037,blue=0x17549a,red=0xd42d23
+for(let i of [-1,1]){
+ let k=i<0?0:1,l=legs[k],a=parts[k?7:4],h=parts[k?8:5],sym=p=>p.map(([x,y])=>[i*x,y])
+ function panel(g,col,p,z,d=.05){plate(g,col,sym(p),z,d)}
+ panel(head,W,[[.07,.68],[.45,1.03],[.87,.95],[1.13,.55],[.86,.45]],.32,.51)
+ panel(head,F,[[.17,.055],[.83,.22],[.7,-.015],[.32,-.105]],1.13,.023)
+ panel(head,B,[[.34,-.25],[.94,.01],[1.01,-.17],[.59,-.39]],1.085)
+ panel(head,W,[[.57,-.33],[1.08,-.1],[1.17,-.67],[.91,-.82],[.59,-.69]],1.13)
+ panel(head,Y,[[.19,.62],[.59,1.64],[.55,.8]],1.02)
+ panel(head,0xffdf62,[[.19,.49],[.63,.8],[1.48,1.26],[.52,.72]],1.377,.015)
+ for(let j=0;j<3;j++)box(head,ink,i*(.72+j*.098),-.52,.0+1.21,.043,.19,.025).rotation.z=-i*.18
+ disc(head,blue,i*1.513,0,0,.162,.04).rotation.z=1.571
+ panel(core,red,[[.32,.2],[.91,.52],[1.02,.29],[.85,-.19],[.38,-.09]],.815)
+ panel(core,Y,[[.44,.14],[.875,.27],[.81,.02],[.44,-.04]],.929)
+ panel(core,ink,[[.48,.1],[.806,.19],[.77,.08],[.48,.01]],1.019,.025)
+ panel(a,red,[[-.41,.22],[.17,.58],[.96,.38],[.63,-.04],[.09,-.12]],.977)
+ panel(a,blue,[[.13,.61],[.9,.58],[.68,.44],[.03,.48]],1.085)
+ panel(a,W,[[.22,.68],[1.18,1.12],[1.01,.55],[.83,.35]],.05,.53)
+ panel(a,blue,[[.69,.73],[1.09,.97],[1,.71]],.67)
+ panel(h,W,[[-.44,.51],[.39,.64],[.54,.04],[.34,-.18],[-.41,-.13]],.54)
+ panel(h,blue,[[-.41,.19],[.49,.34],[.51,.17],[-.39,.01]],.65)
+ panel(l,blue,[[-.21,.34],[.17,.4],[.32,.19],[.1,-.025],[-.18,.035]],1.095)
+ panel(l,W,[[-.46,-.28],[-.28,-.025],[.33,-.075],[.51,-.41],[.16,-.32]],1.05)
+ panel(l,red,[[-.51,-.36],[.15,-.43],[.54,-.46],[.49,-.65],[-.48,-.65]],1.051,.21)
+ panel(waist,B,[[.46,.09],[.81,.07],[.94,-.25],[.57,-.21]],.79)
+ panel(waist,W,[[.49,.055],[.79,.045],[.876,-.169],[.57,-.15]],.87)
+}
+plate(head,red,[[-.21,-.61],[.21,-.61],[.16,-.84],[0,-.89],[-.16,-.84]],1.28)
+plate(head,W,[[-.34,.77],[-.27,1.23],[.27,1.23],[.34,.77]],.58,.44)
+box(head,blue,0,1.04,1.06,.38,.27,.09,.04);box(head,F,0,1.05,1.115,.28,.105,.03)
+for(let g of parts){
+ let pts=[]
+ for(let m of g.children){
+ if(!m.isMesh||m.material.isMeshBasicMaterial)continue
+ m.material.polygonOffset=true;m.material.polygonOffsetFactor=1;m.material.polygonOffsetUnits=1;m.material.roughness=.32
+ m.material.metalness=.12
+ m.updateMatrix()
+ let edges=new T.EdgesGeometry(m.geometry,36).applyMatrix4(m.matrix)
+ pts.push(...edges.attributes.position.array);edges.dispose()
+ }
+ let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pts,3))
+ let lines=new T.LineSegments(geo,new T.LineBasicMaterial({color:ink,transparent:true,opacity:.4,depthWrite:false}));lines.raycast=()=>{};g.add(lines)
 }
 
 mode(false);requestAnimationFrame(tick)
