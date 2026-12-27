@@ -7,6 +7,16 @@ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 export function multiplier(u,type,level){
  return type==='boss' ? .77 : u.match[0]===type ? 1.9 : u.match[1]===type ? 1.60 : level<=4 ? .55 : .36
 }
+export const skills={
+ relief:['副手補位','副專長處理力 +35%，主力事件 −15%'],
+ crisis:['危機專班','綜合突發處理力 +48%，一般事件 −12%'],
+ precision:['精準處理','單次處理力 +25%，出手間隔 +17%'],
+ sprint:['短波衝刺','疲勞低於 40% 時處理力 +18%，達 40% 後 −20%'],
+ focus:['專項突破','主力事件處理力 +28%，其餘事件（含副專長與綜合突發）−18%'],
+ rush:['快速接力','出手間隔 −16%，每次新增疲勞 +35%，搭檔也分攤增加量'],
+ steady:['穩定長班','每次新增疲勞 −45%，出手間隔 +12%']
+};
+export const fee=45;
 export class Game{
  constructor(level,practice=false){
  this.level=level;this.map=venue(level,MAPS[level.map]);this.practice=practice;this.units=[];this.pairs=new Map();this.enemies=[];this.effects=[];this.money=level.budget;this.health=100;this.wave=0;this.state='ready';this.speed=1;this.remaining=[];this.spawn=0;this.totalDone=0;this.totalMiss=0;this.elapsed=0;this.skillCD=0;this.boost=0;this.log=[];this.lastMsg='先部署服事小隊，再開始第一波。';this.issued=0;this.uid=0;this.waveStartDone=0;this.limit=Math.min(12,4+Math.floor((level.id-1)/3));this.notify('配置小隊，所有解決的事件將補充資源。');
@@ -74,10 +84,23 @@ export class Game{
   if(meal&&t.fatigue>5&&!this.served&&!(this.storyUntil>this.elapsed)){this.served=true;this.story('food',this.units.find(a=>a!==t&&this.active(a)&&a.type==='meal'&&this.near(a,t,165)))}
   t.fatigue=Math.max(0,t.fatigue-rate*dt)
  }
+ deploy(slot,type,peer){
+  if(peer&&(!this.direct||!this.available(peer)||this.pairs.has(peer)||!this.map.slots[slot]||!this.near({slot},peer,210)))return false;
+  if(!this.build(slot,type))return false;
+  return !peer||this.pair(this.units.at(-1),peer)
+ }
+ train(t,key){
+  if(!this.available(t)||t.lv!==3||t.skill||!t.offers?.includes(key)||this.money<fee)return false;
+  this.money-=fee;t.skill=key;t.promotion=this.visualTime||0;
+  this.notify(this.unitInfo(t).name+' 習得「'+skills[key][0]+'」。');return true
+ }
  price(t){return Math.round(this.unitInfo(t).cost*(.7+.25*t.lv))}
  upgrade(slot){
  const t=this.units.find(u=>u.slot===slot);if(!t||t.lv>=3||this.money<this.price(t)||this.finished()||this.state==='paused')return false;
- const p=this.price(t);this.money-=p;t.spent+=p;t.lv++;t.promotion=(this.visualTime||0);t.fatigue=Math.max(0,t.fatigue-15);this.notify(this.unitInfo(t).name+' 提升至 Lv.'+t.lv);return true;
+ const p=this.price(t);this.money-=p;t.spent+=p;t.lv++;if(t.lv===3){
+ this.direct=true;const pool=Object.keys(skills);t.offers=[];
+ while(t.offers.length<3)t.offers.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])
+ }t.promotion=(this.visualTime||0);t.fatigue=Math.max(0,t.fatigue-15);this.notify(this.unitInfo(t).name+' 提升至 Lv.'+t.lv+(t.lv===3?' · 解鎖部署配對與技能':''));return true;
  }
  sell(slot){
  const j=this.units.findIndex(u=>u.slot===slot);if(j<0||this.finished()||this.state==='paused')return false;const [t]=this.units.splice(j,1);this.unpair(t);this.money+=Math.round(t.spent*.7);this.notify('隊伍撤回，返還 70% 資源。');return true;
@@ -149,10 +172,14 @@ export class Game{
  const synergy=t.type==='program'&&this.units.some(a=>this.active(a)&&a.type==='worship'&&dist(p,this.map.slots[a.slot])<=180);
  const effective=multiplier(u,e.type,this.level.id);
  const fatigue=1-.55*(t.fatigue/100),boost=this.boost>0?1.6:1;const interference=this.level.id>=9&&this.enemies.some(v=>v.type==='weather'&&dist(p,[v.x,v.y])<95)&&t.type!=='support'&&t.type!=='welcome'&&!support;const technical=this.level.id>=13&&this.enemies.some(v=>v.type==='tech'&&dist(p,[v.x,v.y])<85)&&t.type!=='tech'&&!this.units.some(a=>this.active(a)&&a.type==='tech'&&dist(p,this.map.slots[a.slot])<155);
- e.hp-=(1+bonus('power')/100)*u.power*(1+(t.lv-1)*.62)*effective*fatigue*boost*(synergy?1.2:1)*(technical?.78:1);
- const load=(1-bonus('load')/100)*(support?2:5.8)*(1+this.level.id*.023)*(interference?1.7:1);
+ const factor=t.skill==='focus'?(e.type===u.match[0]?1.28:.82):
+ t.skill==='relief'?(e.type===u.match[1]?1.35:e.type===u.match[0]?.85:1):
+ t.skill==='crisis'?(e.type==='boss'?1.48:.88):
+ t.skill==='precision'?1.25:t.skill==='sprint'?(t.fatigue<40?1.18:.8):1;
+ e.hp-=factor*(1+bonus('power')/100)*u.power*(1+(t.lv-1)*.62)*effective*fatigue*boost*(synergy?1.2:1)*(technical?.78:1);
+ const load=(t.skill==='rush'?1.35:t.skill==='steady'?.55:1)*(1-bonus('load')/100)*(support?2:5.8)*(1+this.level.id*.023)*(interference?1.7:1);
  this.burden(t,load*(linked?.7:1));if(linked)this.burden(buddy,load*.3);
- t.work=this.elapsed;t.cd=(1-bonus('speed')/100)*u.interval*(1-(t.lv-1)*.09);
+ t.work=this.elapsed;t.cd=(t.skill==='rush'?.84:t.skill==='steady'?1.12:t.skill==='precision'?1.17:1)*(1-bonus('speed')/100)*u.interval*(1-(t.lv-1)*.09);
  if(hit?.kind==='slow')e.slow=Math.max(e.slow,hit.n);
  if(t.type==='welcome'||t.type==='support')e.slow=Math.max(e.slow,.85);
  this.effects.push({kind:'line',unit:t.type,slot:t.slot,x:p[0],y:p[1],tx:e.x,ty:e.y,color:u.color,life:.38,max:.38});

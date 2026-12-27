@@ -135,3 +135,12 @@ body{background:radial-gradient(ellipse at 47% 0,#526d4c 0,#243e34 38%,#172b29 7
 .previewGrid .candidate:disabled{opacity:.78}
 @media(min-width:940px){.castgrid.previewGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .previewGrid .candidate .perks,.previewGrid .candidate .perk small,.previewGrid .candidate .perk strong{white-space:normal;overflow-wrap:anywhere;text-wrap:pretty}.previewGrid .candidate .perk small{line-height:1.42}
+.pick19{display:grid;grid-template-columns:43% 1fr;gap:5px;border:2px solid #829767;border-radius:11px;padding:4px;min-width:0;background:#1c3025}
+.pick19.fit19{border-color:#ffd675}
+.pick19>div{display:grid;gap:5px;min-width:0}
+.pick19 .candidate{flex-direction:column;justify-content:center;text-align:center;gap:0;white-space:normal}
+.pick19 .candidate canvas{width:44px}
+.pick19 .candidate b{color:#ffe193;font-size:13px}
+.partner19{white-space:normal;background:#305943;color:#b6ffda;border:1px solid #83bd91;border-radius:8px;font-size:14px;text-align:left;padding:7px}
+.partner19 small{display:block;color:#ffe298;font-size:13px;margin-top:4px;line-height:1.45}
+.carecard,.carecard small{white-space:normal;overflow-wrap:anywhere;line-height:1.55}.carecard:disabled{opacity:.76}

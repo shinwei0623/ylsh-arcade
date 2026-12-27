@@ -3,7 +3,7 @@ import {guide,carePanel,status} from './care.js?v=17';
 import {venue} from './routes.js';
 import {UNITS,TYPES,LEVELS,CHAPTERS,MAPS,guideFor,phaseName} from './data.js';
 import {actor} from './actors.js?v=17';
-import {Game,multiplier} from './engine.js?v=17';
+import {Game,multiplier,skills,fee} from './engine.js?v=19';
 import {drawMap} from './render.js?v=17';
 import {scene,moment} from './moments.js?v=17';
 const $=id=>document.getElementById(id);
@@ -56,7 +56,7 @@ $('practiceBtn').onclick=()=>{practice=!practice;renderHome();$('chapters').scro
 function help(){
  const was=g?.state;if(was==='running')g.state='paused';
  const cards=UNITS.map(u=>`<div class="guideunit"><strong style="color:${u.color}">${u.icon} ${u.name}</strong><p>${u.roles}</p><p>${u.desc}。擅長：${u.match.map(t=>TYPES[t].name).join('、')}。</p></div>`).join('');
- modal(`<h2>服事大作戰・玩法手冊</h2><button class="ghost" id="jumpCare">疲勞與輪班說明 ↓</button> <button class="ghost" id="jumpBond">搭配圖鑑 ↓</button><p>這是一場不對人作戰的塔防：地圖上的移動圖標是待解決的突發事件，目標是讓聚會安穩運作。</p><p>第 5 關起，點地圖入口數字可追蹤路線，再點一次取消。所有出口共用聚會秩序。</p><p>金框事件每波首次化解多得 12 資源。圈號代表集中湧入的入口。地圖下方是同工的玩笑話，引號內為聖經和合本節錄。</p><ol><li>點地圖 ＋ 再選同工，選人時暫停計時。主力事件 ×1.9、副專長 ×1.6、綜合突發 ×0.77，其餘事件前四關 ×0.55、之後 ×0.36。</li><li>開始一波，隊伍會自動處理範圍內的事件。成功化解可取得資源；未處理的事件會消耗聚會秩序。</li><li>點現有小隊即可升級（最高 Lv.3）、調度或撤回。各關人力上限不同；每波之間可補強，機動支援可減輕疲勞。</li><li>戶外天候會加速鄰近隊伍疲勞；進階場館技術故障會降低附近未受控台支援的小隊效率。全場協調能暫時強化、延緩事件並恢復部分秩序。通關依剩餘秩序獲得 1–3 星。</li><li>戰役模式逐關解鎖；自由演練可直接試玩所有場景，不計入通關紀錄。</li></ol>${guide}${handbook()}<h3>真實服事分工</h3><p>依照服事項目整理成 7 支核心團隊與 1 支遊戲擴充機動支援。服事表中也包含人力調度、家庭服事頻率、家庭愛宴與臨時異動原則。遊戲的點數、疲勞及輪替是抽象機制，不代表實際排班。</p><div class="guidegrid">${cards}</div><h3>存檔</h3><p>關卡星等及解鎖進度保存在此瀏覽器。未同步其他手機或電腦。</p><button class="primary" id="guideOK">了解</button>`,()=>{if(g&&was==='running'&&g.state==='paused')g.state='running'});$('guideOK').onclick=dismiss;$('jumpBond').onclick=()=>$('bondBook').scrollIntoView();$('jumpCare').onclick=()=>document.querySelector('.careguide').scrollIntoView();
+ modal(`<h2>服事大作戰・玩法手冊</h2><button class="ghost" id="jumpCare">疲勞與輪班說明 ↓</button> <button class="ghost" id="jumpBond">搭配圖鑑 ↓</button> <button class="ghost" id="jumpSkill">滿級技能 ↓</button><p>這是一場不對人作戰的塔防：地圖上的移動圖標是待解決的突發事件，目標是讓聚會安穩運作。</p><p>第 5 關起，點地圖入口數字可追蹤路線，再點一次取消。所有出口共用聚會秩序。</p><p>金框事件每波首次化解多得 12 資源。圈號代表集中湧入的入口。地圖下方是同工的玩笑話，引號內為聖經和合本節錄。</p><ol><li>點地圖 ＋ 再選同工，選人時暫停計時。主力事件 ×1.9、副專長 ×1.6、綜合突發 ×0.77，其餘事件前四關 ×0.55、之後 ×0.36。</li><li>開始一波，隊伍會自動處理範圍內的事件。成功化解可取得資源；未處理的事件會消耗聚會秩序。</li><li>點現有小隊即可升級（最高 Lv.3）、調度或撤回。各關人力上限不同；每波之間可補強，機動支援可減輕疲勞。</li><li>戶外天候會加速鄰近隊伍疲勞；進階場館技術故障會降低附近未受控台支援的小隊效率。全場協調能暫時強化、延緩事件並恢復部分秩序。通關依剩餘秩序獲得 1–3 星。</li><li>戰役模式逐關解鎖；自由演練可直接試玩所有場景，不計入通關紀錄。</li></ol><section id="skillGuide"><h3>Lv.3 · 部署配對與技能</h3><p>本場任一隊升至三級，即使撤回也能用到本關結束。點 ＋ 後，點搭檔按鈕即部署並配對，點人物則單獨部署。搭檔須在 210 內且未配對，休息或過載時等回崗生效。新隊仍從一級開始。</p><p>點三級小隊 → 技能。升至三級時從七項隨機抽三項，稍後再選不重抽。每隊限一項，花 ◆${fee}，輪班保留，撤回不退技能費。可先維持均衡，之後再學。技能只改變本隊，與搭配效果相乘。</p>${Object.values(skills).map(([name,desc])=>`<p><b>${name}</b>　${desc}</p>`).join('')}<p>混合波先留資源補缺少的職務。快速接力適合短波，有愛宴支援更能持久。多線長波可用穩定長班，但要留意快跑事件。</p></section>${guide}${handbook()}<h3>真實服事分工</h3><p>依照服事項目整理成 7 支核心團隊與 1 支遊戲擴充機動支援。服事表中也包含人力調度、家庭服事頻率、家庭愛宴與臨時異動原則。遊戲的點數、疲勞及輪替是抽象機制，不代表實際排班。</p><div class="guidegrid">${cards}</div><h3>存檔</h3><p>關卡星等及解鎖進度保存在此瀏覽器。未同步其他手機或電腦。</p><button class="primary" id="guideOK">了解</button>`,()=>{if(g&&was==='running'&&g.state==='paused')g.state='running'});$('guideOK').onclick=dismiss;$('jumpSkill').onclick=()=>$('skillGuide').scrollIntoView();$('jumpBond').onclick=()=>$('bondBook').scrollIntoView();$('jumpCare').onclick=()=>document.querySelector('.careguide').scrollIntoView();
 }
 $('help').onclick=help;
 $('forecast').onclick=e=>{
@@ -116,7 +116,15 @@ function careMenu(pairing){
 }
 $('pair').onclick=()=>careMenu(true);
 $('lounge').onclick=()=>careMenu(false);
-$('upgrade').onclick=()=>{g?.upgrade(slot);refresh()};
+function skillMenu(t){
+ const game=g,was=g.state,u=g.unitInfo(t),left=g.money-fee;
+ if(was==='running')game.state='paused';
+ const options=t.offers.map(k=>[k,skills[k]]).map(([k,[name,desc]])=>`<button class="carecard" data-train="${k}" ${left<0?'disabled':''}><strong>${name} · ◆${fee}</strong><small>${desc}</small></button>`).join('');
+ modal(`<h2>${u.name} · Lv.3</h2><p>主力 ${TYPES[u.match[0]].name} · 副專長 ${TYPES[u.match[1]].name}<br>現有 ◆${g.money}</p>${t.skill?'<p>'+skills[t.skill].join(' · ')+'</p>':'<p>隨機三選一，稍後再選不重抽。選定後不退換。'+(left<0?'還差 ◆'+(-left):'學完剩 ◆'+left+(left<65?'，不足以部署新隊。':'。'))+'</p>'+options}<button class="ghost" id="keepStyle">${t.skill?'返回':'保持均衡，稍後再選'}</button>`,()=>{if(was==='running')game.state=was;refresh()});
+ $('keepStyle').onclick=dismiss;
+ document.querySelectorAll('[data-train]').forEach(el=>el.onclick=()=>{game.state=was;game.train(t,el.dataset.train);dismiss()})
+}
+$('upgrade').onclick=()=>{const t=selected();if(!t)return;if(t.lv===3)return skillMenu(t);if(g.upgrade(slot)&&t.lv===3)skillMenu(t);refresh()};
 $('sell').onclick=()=>{g?.sell(slot);slot=-1;moving=-1;refresh()};
 $('move').onclick=()=>{if(!g)return;moving=moving===slot?-1:slot;g.notify(moving>=0?'請點另一個空崗位，調度費 15 資源。':'已取消調度。');refresh()};
 window.addEventListener('keydown',e=>{if(!g||open)return;if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();if(g.state==='running'||g.state==='paused')$('pause').click();else $('startWave').click()}if(e.key==='Escape'){slot=-1;moving=-1;refresh()}});
@@ -154,7 +162,7 @@ function refresh(){
  $('lounge').textContent='休息區 '+g.units.reduce((n,v)=>n+Number(!g.active(v))+Number(!!v.bench),0);
  if(t){
  const bond=combo(t,g.pairs.get(t));
- $('careInfo').textContent=carePanel(g,t);
+ $('careInfo').textContent=carePanel(g,t)+(t.skill?' · '+skills[t.skill][0]:'');
  if(bond)$('careInfo').textContent+='　'+bond.name+(g.care(t).linked?' · ':'（暫停）')+bond.label;
  const run=g.state==='running';
  btn('rest',true,!run||!!t.off||!t.fatigue,t.resting?'回崗':t.off?'過載 '+Math.ceil(t.off)+'秒':'休息');
@@ -162,7 +170,7 @@ function refresh(){
  btn('pair',true,g.state==='paused'||g.finished(),g.pairs.has(t)?'解除搭配':'搭配');
  }
  $('selectedTitle').textContent=t?u.name:slot>=0?'空崗位 '+(slot+1):'崗位配置';$('selectedTag').textContent=t?'Lv. '+t.lv+' · 疲勞 '+Math.floor(t.fatigue)+'%':slot>=0?'可部署':'選擇小隊';
- if(t){$('selectedDetail').innerHTML=`<div class="detailtext">${u.desc}</div><div class="statline"><span>擅長處理</span><strong>${u.match.map(t=>TYPES[t].name).join('、')}</strong></div><div class="statline"><span>疲勞程度</span><strong>${Math.floor(t.fatigue)}%</strong></div><div class="bar"><i style="width:${t.fatigue}%;background:#e6a283"></i></div><div class="statline"><span>服事範圍</span><strong>${u.range+(t.lv-1)*20}</strong></div>`;btn('deploy',false,true);btn('upgrade',true,t.lv>=3||g.money<g.price(t)||g.finished()||g.state==='paused',t.lv>=3?'已滿級':'升級 ◆'+g.price(t));btn('move',true,g.money<15||g.finished()||g.state==='paused',moving===slot?'取消調度':'調度 ◆15');btn('sell',true,g.finished()||g.state==='paused','撤回 +'+Math.round(t.spent*.7));}
+ if(t){$('selectedDetail').innerHTML=`<div class="detailtext">${u.desc}</div><div class="statline"><span>擅長處理</span><strong>${u.match.map(t=>TYPES[t].name).join('、')}</strong></div><div class="statline"><span>疲勞程度</span><strong>${Math.floor(t.fatigue)}%</strong></div><div class="bar"><i style="width:${t.fatigue}%;background:#e6a283"></i></div><div class="statline"><span>服事範圍</span><strong>${u.range+(t.lv-1)*20}</strong></div>`;btn('deploy',false,true);btn('upgrade',true,(t.lv<3&&g.money<g.price(t))||g.finished()||g.state==='paused',t.lv>=3?'技能':'升級 ◆'+g.price(t));btn('move',true,g.money<15||g.finished()||g.state==='paused',moving===slot?'取消調度':'調度 ◆15');btn('sell',true,g.finished()||g.state==='paused','撤回 +'+Math.round(t.spent*.7));}
  else{
  $('selectedDetail').innerHTML=u?`<div class="detailtext"><strong style="color:${u.color}">${u.icon} ${u.name}</strong> · ${u.desc}</div><div class="statline"><span>適配事件</span><strong>${u.match.map(t=>TYPES[t].name).join('、')}</strong></div><div class="detailtext">${slot>=0?'此處可配置小隊。':'點擊地圖 ＋ 即可部署。'}</div>`:'選擇地圖上的空崗位或小隊。';
  btn('deploy',slot>=0&&!!u,g.money<(u?.cost||0)||g.finished()||g.state==='paused','部署 ◆'+(u?.cost||0));btn('upgrade',false,true);btn('move',false,true);btn('sell',false,true)
@@ -192,12 +200,17 @@ function openRoster(pos){
  const nearby=game?game.units.filter(t=>game.near({slot:pos},t,210)):[];
  const free=nearby.filter(t=>!game.pairs.has(t));
  const busy=nearby.length-free.length;
- const note=gallery?'':(free.length?'可搭配 '+free.length+' 隊，部署後點人物選「搭配」。':busy?'附近同工都已有搭檔。':'附近 210 範圍內尚無同工。')+(busy&&free.length?' 另有 '+busy+' 隊已配對。':'');
+ const direct=game?.direct&&free.length;
+ const note=gallery?'':(direct?'點右側搭檔直接部署並配對，點左側人物單獨部署。':free.length?'可搭配 '+free.length+' 隊，部署後點人物選「搭配」。':busy?'附近同工都已有搭檔。':'附近 210 範圍內尚無同工。')+(busy&&free.length?' 另有 '+busy+' 隊已配對。':'');
  const cards=UNITS.map((u,i)=>{
  const good=threats.includes(u.match[0]),off=!gallery&&(u.cost>game.money||game.units.length>=game.limit);
  const [main,other]=u.match.map(k=>TYPES[k].name);
  const perks=free.map(t=>({t,b:combo({type:u.id},t),ready:game.active(t)})).map(x=>({...x,fit:x.b.events.some(k=>threats.includes(k))})).sort((a,b)=>b.ready-a.ready||b.fit-a.fit||a.t.slot-b.t.slot);
  const preview=perks.map(({t,b,ready,fit})=>`<span class="perk"><strong>${t.slot+1}號 ${game.unitInfo(t).name}${ready?'':' · 回崗生效'}</strong><small>${b.name} · ${fit?'★ ':''}${b.label}</small></span>`).join('');
+ if(direct){
+ const choices=perks.map(({t,b,ready,fit})=>`<button class="partner19" data-unit="${i}" data-peer="${t.slot}" ${off?'disabled':''}><strong>＋ ${t.slot+1}號 ${game.unitInfo(t).name}</strong><small>${ready?'':'回崗生效 · '}${fit?'★ ':''}${b.name} · ${b.label}</small></button>`).join('');
+ return `<div class="pick19 ${good?'fit19':''}"><button class="candidate" data-index="${i}" ${off?'disabled':''}><canvas width="128" height="128" aria-hidden="true"></canvas><strong>${u.name} ◆${u.cost}</strong><small>力 ${u.power} · ${u.interval} 秒<br>${main}／${other}</small><b>單獨部署</b></button><div>${choices}</div></div>`
+ }
  return `<button class="candidate ${good?'fit':''}" data-index="${i}" style="--team:${u.color}" ${off?'disabled':''}><canvas width="128" height="128" aria-hidden="true"></canvas><span><strong>${u.name}</strong><b>◆${u.cost}</b><small>力 ${u.power} · ${u.interval} 秒</small><small>${main}／${other}</small></span>${preview?'<span class="perks">'+preview+'</span>':''}</button>`
  }).join('');
  modal(`<div class="casting"><h2>${gallery?'同工圖鑑':'崗位 '+(pos+1)+' · 選擇同工'}</h2>
@@ -212,11 +225,18 @@ function openRoster(pos){
  document.querySelectorAll('[data-pose]').forEach(b=>b.onclick=()=>{
  pose=+b.dataset.pose;
  document.querySelectorAll('[data-pose]').forEach(p=>p.setAttribute('aria-pressed',String(p===b)))});
+ document.querySelectorAll('[data-peer]').forEach(el=>el.onclick=()=>{
+ if(!open||game!==g||!$('modal').open)return;
+ const peer=free.find(t=>t.slot===+el.dataset.peer);
+ game.state=was;
+ if(peer&&game.deploy(pos,UNITS[+el.dataset.unit].id,peer)){slot=-1;dismiss();refresh();if(innerWidth<=700)requestAnimationFrame(()=>document.querySelector('.board').scrollIntoView({block:'nearest',behavior:'instant'}))}
+ else{if(was==='running')game.state='paused';$('castInfo').textContent='搭檔已不可用，請重新選擇。'}
+ });
  document.querySelectorAll('.candidate').forEach(b=>b.onclick=()=>{
  const u=UNITS[+b.dataset.index];
  if(gallery){
  $('castInfo').textContent=u.name+' · '+u.desc+'。射程 '+u.range+'，'+u.match.map(k=>TYPES[k].name+' '+(u.power*multiplier(u,k,1)).toFixed(1)).join('、');return}
- if(open&&game===g&&$('modal').open){game.state=was;game.build(pos,u.id);slot=-1;dismiss();refresh()}
+ if(open&&game===g&&$('modal').open){game.state=was;game.deploy(pos,u.id);slot=-1;dismiss();refresh()}
  });
  $('modal').scrollTop=0;
 }

@@ -119,3 +119,15 @@ for(const x of UNITS)for(const y of UNITS){
  }
 }
 console.log('36 combos: all 64 orders, matches, nonmatches, offline states and lines passed')
+import {skills} from './engine.js';
+{
+ const g=new Game(LEVELS[0]);g.money=500;g.build(0,'welcome');const t=g.units[0];
+ assert(!g.deploy(1,'tech',t));g.upgrade(0);g.upgrade(0);
+ assert.equal(new Set(t.offers).size,3);
+ assert(!g.train(t,Object.keys(skills).find(k=>!t.offers.includes(k))));
+ const cash=g.money;assert(g.train(t,t.offers[0]));assert.equal(g.money,cash-45);assert(!g.train(t,t.offers[1]));
+ assert(g.deploy(1,'kids',t));assert.equal(g.pairs.get(t),g.units[1]);
+ const paid=g.money;assert(!g.deploy(2,'meal',t));assert.equal(g.money,paid);
+ assert(g.deploy(2,'meal'));assert(!g.pairs.has(g.units[2]));
+}
+console.log('Direct pairing, solo, locked offers, payment and exclusions passed')
