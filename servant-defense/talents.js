@@ -55,7 +55,7 @@ rows.forEach((team,i)=>{
  const id=UNITS[i].id;pools[id]=[];
  team.forEach(([name,mode,list,n,icon,...verse],j)=>{
  const types=list.split(' '),key=id+j,scope=types.map(k=>TYPES[k].name).join('、');
- const text={guard:'首件抵銷 '+n+' 點秩序損失，秩序 ≤65 時也能改擋其他事件 3 點',last:'首件綜合突發失守時抵銷 '+n+' 點，秩序 ≤35 時也能改擋其他事件 5 點',finish:'抵達出口時若剩餘需求不超過 '+n+'%，直接化解。其他事件門檻為 30%',circle:'出手時標記目標及半徑 140 內最多兩件其他事件，各抵銷 '+n+' 點',line:'出手後替同一路線接下來最多三件漏接事件各抵銷 '+n+' 點',restore:'出手時若秩序未滿，恢復 '+n+' 點秩序'}[mode];
+ const text={guard:'首件抵銷 '+n+' 點秩序損失，秩序 ≤65 或本波已無指定事件且秩序 ≤90 時，改擋其他事件 4 點',last:'首件綜合突發失守時抵銷 '+n+' 點，秩序 ≤85 時也能改擋其他事件 6 點',finish:'抵達出口時若剩餘需求不超過 '+n+'%，直接化解。其他事件門檻為 30%',circle:'出手時標記目標及半徑 140 內最多兩件其他事件，各抵銷 '+n+' 點。若先漏接其他事件，另擋 3 點。秩序 ≤75 且本波已無指定事件時，任意出手可啟動',line:'出手後替同一路線接下來最多三件漏接事件各抵銷 '+n+' 點，另替其他路線擋一次 2 點。秩序 ≤75 且本波已無指定事件時，任意出手可啟動',restore:'出手時若秩序未滿，恢復 '+n+' 點秩序'}[mode];
  pools[id].push(key);catalog[key]=[name,scope+' ｜ '+text];talents[key]={types,mode,n,j};art[key]=[['#ffc562','#9af2de','#ffe887','#b4deff','#ffb2c9'][j],icon,...verse]
  })
 });

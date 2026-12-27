@@ -1,4 +1,4 @@
-import {art} from './talents.js';
+import {art} from './talents.js?v=26';
 // 台詞是原創旁白。經文另列，採和合本短摘。
 const scenes=[
 ['crowd','後排坐滿了，前排還在等候呼召。','你們要互相款待，不發怨言。','彼前 4:9'],

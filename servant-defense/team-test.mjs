@@ -19,6 +19,6 @@ import {pools} from './talents.js';
 for(const roleIndex of (process.argv[2]?[+process.argv[2]]:[0,1,2,3,4,5,6,7])){
  role=UNITS[roleIndex];
  for(const l of LEVELS)for(const key of ['none',...pools[role.id]]){
- const result=sim(l,l.id%3,key,1);
+ const result=sim(l,(l.id+(process.argv[3]?1:0))%3,key,Number(process.argv[3]||1));
  console.log(role.id+','+result.join(','))
  }}

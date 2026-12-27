@@ -213,3 +213,12 @@ for(const [role,keys] of Object.entries(pools)){
  }
 }
 console.log('40 individual effects, pools, quips, free training and shared wave limits passed')
+{
+ const g=new Game(LEVELS[0]);g.build(0,'program');g.start();const t=g.units[0];t.skill='program1';g.health=65;
+ const other={type:'flow',route:1,hp:100,maxHp:100};
+ g.remaining=[{type:'coordination'}];g.mark(t,other);assert(!g.given.has(t.skill));
+ g.remaining=[];g.mark(t,other);assert(g.given.has(t.skill));
+ g.leak({...other,route:0});assert.equal(g.health,60);g.leak({...other,route:0});assert.equal(g.health,53);
+ g.leak({...other});assert.equal(g.health,50);
+}
+console.log('Priority, fallback and separate cross-route protection passed')

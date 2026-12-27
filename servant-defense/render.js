@@ -1,4 +1,4 @@
-import {talents,art} from './talents.js';
+import {talents,art} from './talents.js?v=26';
 import {signs} from './ministry.js';
 import {combo} from './bonds.js?v=23';
 import {tint} from './care.js?v=17';

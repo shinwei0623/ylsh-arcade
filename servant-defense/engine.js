@@ -8,7 +8,7 @@ export function multiplier(u,type,level){
  return type==='boss' ? .77 : u.match[0]===type ? 1.9 : u.match[1]===type ? 1.60 : level<=4 ? .55 : .36
 }
 import {gifts,signs} from './ministry.js';
-import {talents,pools,catalog,art} from './talents.js';
+import {talents,pools,catalog,art} from './talents.js?v=26';
 export const skills={...gifts,...catalog};
 export const fee=0,thirdRate=135;
 export class Game{
@@ -144,7 +144,7 @@ export class Game{
  start(){
  if(!['ready','between'].includes(this.state))return false;
  if(!this.units.length){this.notify('至少部署一隊再開始。');return false;}
- this.lines=[];this.given=new Set();this.sermon=0;this.prayed=false;this.prayer=0;this.served=false;this.wave++;this.focusDone=0;this.state='running';this.remaining=this.wavePreview(this.wave);this.spawn=.5;this.waveStartDone=this.totalDone;this.notify('第 '+this.wave+' 波｜'+phaseName(this.wave,this.level.waves)+' 開始！');return true;
+ this.lines=[];this.spares=[];this.given=new Set();this.sermon=0;this.prayed=false;this.prayer=0;this.served=false;this.wave++;this.focusDone=0;this.state='running';this.remaining=this.wavePreview(this.wave);this.spawn=.5;this.waveStartDone=this.totalDone;this.notify('第 '+this.wave+' 波｜'+phaseName(this.wave,this.level.waves)+' 開始！');return true;
  }
  spawnEnemy(o){
  const typ=TYPES[o.type];const difficulty=this.level.scale*(1+.13*(this.wave-1))*(1+Math.max(0,this.level.id-5)*.038);
@@ -166,11 +166,12 @@ export class Game{
   this.story(key,t);this.notify(skills[key][0]+' · '+joke+'「'+verse+'」'+ref)
  }
  mark(t,e){
-  const a=talents[t.skill];if(!a||this.given.has(t.skill)||!a.types.includes(e.type))return;
-  if(a.mode==='line')this.lines.push({route:e.route,n:a.n,left:3});
+  const a=talents[t.skill];if(!a||this.given.has(t.skill)||(!a.types.includes(e.type)&&!(this.health<=75&&['circle','line'].includes(a.mode)&&!this.enemies.some(v=>v.hp>0&&a.types.includes(v.type))&&!this.remaining.some(v=>a.types.includes(v.type)))))return;
+  if(a.mode==='line')this.lines.push({route:e.route,n:a.n,left:3,cross:1});
   else if(a.mode==='circle'){
    const close=this.enemies.filter(v=>v!==e&&v.hp>0&&Math.hypot(v.x-e.x,v.y-e.y)<=140).slice(0,2);
-   for(const v of [e,...close])v.cover=(v.cover||0)+a.n
+   const group={n:a.n,spare:true};this.spares.push(group);
+   for(const v of [e,...close]){v.cover=(v.cover||0)+a.n;(v.groups??=[]).push(group)}
   }else if(a.mode==='restore'&&this.health<100)this.health=Math.min(100,this.health+a.n);
   else return;
   this.castTeam(t)
@@ -179,14 +180,17 @@ export class Game{
   let loss=e.type==='boss'?17:7;
   loss=Math.max(0,loss-(e.cover||0));
   for(const row of this.lines)if(loss&&row.route===e.route&&row.left){row.left--;loss=Math.max(0,loss-row.n)}
+  for(const group of e.groups||[])group.spare=false;
+  for(const group of this.spares)if(loss&&group.spare){loss=Math.max(0,loss-3);group.spare=false}
+  for(const row of this.lines)if(loss&&row.route!==e.route&&row.cross){loss=Math.max(0,loss-2);row.cross=0}
   let cleared=false;
   for(const t of this.units){
    const a=talents[t.skill];
    if(!loss||!a||!this.active(t)||this.given.has(t.skill))continue;
    const match=a.types.includes(e.type);
    if(a.mode==='finish'&&e.hp<=e.maxHp*(match?a.n:30)/100){cleared=true;loss=0}
-   else if(a.mode==='guard'&&(match||this.health<=65))loss=Math.max(0,loss-(match?a.n:3));
-   else if(a.mode==='last'&&(match||this.health<=35))loss=Math.max(0,loss-(match?a.n:5));
+   else if(a.mode==='guard'&&(match||this.health<=65||this.health<=90&&!this.enemies.some(v=>v.hp>0&&a.types.includes(v.type))&&!this.remaining.some(v=>a.types.includes(v.type))))loss=Math.max(0,loss-(match?a.n:4));
+   else if(a.mode==='last'&&(match||this.health<=85))loss=Math.max(0,loss-(match?a.n:6));
    else continue;
    this.castTeam(t)
   }
