@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import {createHash} from 'node:crypto'
-const files=['index.html','deck.css','runtime/deck.js']
+const files=['transfer.html','index.html','deck.css','runtime/deck.js']
 for(const name of fs.readdirSync('.').filter(n=>fs.existsSync(n+'/index.html'))){
  for(const path of fs.readdirSync(name,{recursive:true})) {
  const f=name+'/'+path.replaceAll('\\','/')

@@ -1,0 +1,112 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>存檔搬家｜宜中遊戲室</title>
+<link rel="stylesheet" href="./deck.css">
+<style>
+main{max-width:620px;padding:24px 16px 60px}h1{font:900 36px system-ui;margin:24px 0 8px}h2{font:900 21px system-ui;margin:24px 0 12px}p,small{line-height:1.65;color:#d5d8ed;font-weight:500}a{color:#93f4ce}section{padding:16px;border:1px solid #565979;border-radius:14px;background:#242842;margin:14px 0}section h2{margin-top:0}button,.pick{font:800 16px system-ui;background:#ffcf64;border:none;padding:13px;color:#171b33;display:block;border-radius:10px;width:100%;text-align:center;cursor:pointer}button:disabled{opacity:.46}label{display:flex;gap:10px;padding:12px 0;border-top:1px solid #444865;align-items:center}input{width:22px;height:22px;accent-color:#9deacb}small{display:block;font-size:14px}#msg{color:#ffdc89;overflow-wrap:anywhere}#undo{background:#343859;color:white}#choose{position:absolute;width:1px;height:1px;opacity:0}.pick:focus-within{outline:3px solid white}details{margin:12px 0}summary{cursor:pointer} [hidden]{display:none!important}
+</style>
+<main><header><a href="./">‹ 七合一目錄</a><span>YLSH / SAVE</span></header>
+<h1>存檔搬家</h1><p id="tip"></p>
+<section id="out"><h2>01　備份這台裝置</h2><details><summary id="summary"></summary><div id="here"></div></details><button id="download">下載存檔</button><p id="next"></p></section>
+<section id="in"><h2>02　從備份還原</h2><p>請只選自己匯出的 JSON 檔。勾選卡帶會替換同名紀錄，檔案裡沒有的項目會保留。</p><label class="pick">選擇存檔並預覽<input id="choose" type="file" accept=".json,application/json"></label>
+<div id="preview" hidden><p id="stamp"></p><div id="rows"></div><button id="apply">匯入勾選的卡帶</button></div></section>
+<p id="msg" role="status"></p><button id="undo" hidden>復原上一次匯入</button>
+<p>只在本機讀寫。檔案可能包含玩家名稱、造型與遊戲紀錄，請妥善保存。僅能搬移遊戲已儲存的內容，行進中的戰鬥不會保存。</p><a href="./">回到遊戲目錄 →</a></main>
+<script>
+const $=id=>document.getElementById(id),old=location.hostname.endsWith('.chatgpt.site'),dest='https://shinwei0623.github.io/ylsh-arcade/transfer.html',source='https://ylsh-arcade-vol1.workspace-036317.chatgpt.site/transfer.html'
+$('tip').textContent=old?'舊站 · 用曾經玩過遊戲的瀏覽器下載存檔，再到新站選取檔案。':'新站 · 選擇備份檔，核對每款遊戲的進度後再匯入。'
+if(!old){$('out').before($('in'));$('in').after($('msg'),$('undo'));$('in').querySelector('h2').textContent='從備份還原';$('out').querySelector('h2').textContent='備份這台裝置'}
+$('next').innerHTML=old?'<a href="'+dest+'">前往 GitHub 新站匯入 →</a>':'<a href="'+source+'">回舊站下載存檔 →</a>'
+const groups=[
+ ['eco','校園回收十關','recycle10-v1','eco-live','eco-fair-2'],
+ ['ink','墨彩對決','mocai-fz','mocai-team3','mocai-seen','mocai-mute'],
+ ['note','音符守護者','guardian-1','isles-v1','qinjian-1'],
+ ['land','噶瑪蘭尼亞','kavalania-3','kav-auto'],
+ ['thread','線的另一端'],['river','抓住雅博渡口'],['star','閃閃造型師','starstylist-v1']
+].map(([id,title,...rest])=>({title,keys:['deck-'+id,...rest]}))
+const keys=groups.flatMap(g=>g.keys),backup='ylsh-arcade-undo-v1',msg=t=>$('msg').textContent=t
+function current(){return Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]).filter(x=>x[1]!==null))}
+function valid(k,v){
+ if(!keys.includes(k)||typeof v!=='string')throw Error()
+ const d=JSON.parse(v,(n,x)=>{if(['__proto__','constructor','prototype'].includes(n)||/[<>"]/.test(n)||typeof x==='string'&&/[<>"]|javascript\s*:/i.test(x))throw Error();return x})
+ const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)
+ if(k==='isles-v1'){
+ const list=(a,n,m)=>Array.isArray(a)&&a.length===n&&a.every(i=>Number.isInteger(i)&&i>=0&&i<=m)
+ if(d.ver!==1||!list(d.gear,5,4)||!list(d.fr,50,4)||!Array.isArray(d.bag)||d.trio&&!list(d.trio,3,49))throw Error()
+ }else if(k==='guardian-1'){if(typeof d.map!=='string'||!Number.isFinite(d.lv)||!obj(d.flags)||!obj(d.frag)||!Array.isArray(d.party))throw Error()}
+ else if(k==='kavalania-3'){if(!obj(d.s))throw Error()}
+ else if(k==='mocai-seen'){if(!Array.isArray(d))throw Error()}
+ else if(!['mocai-mute','mocai-fz','kav-auto'].includes(k)&&!obj(d))throw Error()
+ return d
+}
+function describe(g,data){
+ const present=g.keys.filter(k=>k in data)
+ if(!present.length)return '尚無紀錄'
+ const rows=[]
+ for(const k of present){
+ const v=JSON.parse(data[k])
+ if(k==='guardian-1')rows.push('主線 Lv.'+v.lv)
+ if(k==='isles-v1')rows.push(v.fr.reduce((a,b)=>a+b,0)+' 片碎片、'+v.bag.length+' 件裝備')
+ if(k==='kavalania-3')rows.push('第 '+(v.s.act+1)+' 幕')
+ if(k==='recycle10-v1')rows.push(Object.keys(v.stars||{}).length+' 關')
+ if(k==='eco-fair-2')rows.push('園遊會 '+v.day+' 天')
+ if(k==='starstylist-v1')rows.push((v.album||[]).length+' 張封面')
+ if(k.startsWith('deck-'))rows.push((v.fav?'★ ':'')+(v.count||0)+' 次遊玩')
+ }
+ return rows.concat(present.length+' 筆').join(' · ')
+}
+let file,baseline
+function row(box,g,data,local){
+ const label=document.createElement('label'),span=document.createElement('span'),small=document.createElement('small')
+ if(local){const chk=document.createElement('input');chk.type='checkbox';chk.value=groups.indexOf(g);chk.checked=!g.keys.some(k=>k in local);label.append(chk)}
+ span.textContent=g.title;small.textContent=(local?'匯入　':'')+describe(g,data);span.append(small)
+ if(local){const other=document.createElement('small');other.textContent='目前　'+describe(g,local);span.append(other)}
+ label.append(span);$(box).append(label)
+}
+function refresh(){
+ const d=current();$('here').replaceChildren()
+ for(const g of groups)if(g.keys.some(k=>k in d))row('here',g,d)
+ $('summary').textContent='本機共 '+Object.keys(d).length+' 筆紀錄'
+ $('download').disabled=!Object.keys(d).length;$('undo').hidden=!localStorage.getItem(backup)
+}
+$('download').onclick=()=>{
+ const a=document.createElement('a'),date=new Date().toISOString()
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'ylsh-arcade-1',date,data:current()})],{type:'application/json'}))
+ a.download='YLSH-'+date.replace(/[:.]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ msg('請在下載項目中確認檔案已儲存。')
+}
+$('choose').onchange=async e=>{
+ $('preview').hidden=true;msg('');const f=e.target.files[0];if(!f)return
+ try{
+ if(f.size>12000000)throw Error()
+ const b=JSON.parse(await f.text())
+ if(b.format!=='ylsh-arcade-1'||!Number.isFinite(Date.parse(b.date))||!Object.keys(b.data).length)throw Error()
+ for(const [k,v] of Object.entries(b.data))valid(k,v)
+ baseline=current();file=b.data;$('rows').replaceChildren()
+ for(const g of groups)if(g.keys.some(k=>k in file))row('rows',g,file,baseline)
+ $('stamp').textContent='備份時間 '+new Date(b.date).toLocaleString('zh-TW')+'。有紀錄的卡帶預設不勾選。'
+ $('preview').hidden=false
+ }catch{msg('檔案不相容或內容損壞，沒有寫入任何進度。')}
+ finally{e.target.value=''}
+}
+function write(data){
+ const before=current()
+ try{for(const [k,v] of Object.entries(data))v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}
+ catch(err){for(const k of Object.keys(data))localStorage.removeItem(k);for(const k of Object.keys(data))if(k in before)localStorage.setItem(k,before[k]);throw err}
+}
+$('apply').onclick=()=>{
+ const list=[...$('rows').querySelectorAll('input:checked')].flatMap(c=>groups[c.value].keys.filter(k=>k in file))
+ if(!list.length)return msg('請先勾選要匯入的卡帶。')
+ try{
+ const now=current();if(list.some(k=>now[k]!==baseline[k]))return msg('進度已有變動，請重新選擇備份檔。')
+ if(list.some(k=>k in now)&&!confirm('確定替換勾選的本機進度？只保留最近一次復原備份。'))return
+ localStorage.setItem(backup,JSON.stringify(Object.fromEntries(list.map(k=>[k,now[k]??null]))))
+ write(Object.fromEntries(list.map(k=>[k,file[k]])))
+ $('preview').hidden=true;refresh();msg('已匯入 '+list.length+' 筆紀錄，請回目錄開始遊戲。');$('msg').scrollIntoView()
+ }catch{msg('匯入失敗，請檢查瀏覽器可用空間。')}
+}
+$('undo').onclick=()=>{
+ if(!confirm('復原會取代匯入後這些項目的新進度，確定復原？'))return
+ try{const d=JSON.parse(localStorage.getItem(backup));if(!Object.keys(d).every(k=>keys.includes(k)))throw Error()
+ write(d);localStorage.removeItem(backup);refresh();$('preview').hidden=true;msg('已復原。')}catch{msg('復原失敗，請檢查可用空間。')}
+}
+try{refresh()}catch{msg('無法讀取存檔，請使用原本遊玩的瀏覽器並允許網站儲存資料。')}
+</script></html>
