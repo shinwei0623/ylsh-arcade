@@ -139,3 +139,17 @@ for(const u of UNITS){
  assert(g.direct&&t.offers.length===3);g.sell(0);assert(g.direct);
 }
 console.log('8 teams: unchanged early price, level 3 threshold, command skill and 3 choices passed')
+for(const add of [true,false]){
+ const g=new Game(LEVELS[0]);g.money=2000;
+ for(const slot of [0,2,3,4])assert(g.build(slot,'welcome'));
+ g.upgrade(2);g.upgrade(2);const [p,t]=g.units,src=add?'kids':t;
+ assert(!g.dispatch(1,src,p));g.start();
+ const price=add?45:15;
+ g.money=price-1;assert(!g.dispatch(1,src,p));assert(!g.rescueUsed);assert.equal(g.money,price-1);
+ g.money++;assert(g.dispatch(1,src,p));assert.equal(g.money,0);assert.equal(g.regular,g.limit);assert.equal(g.units.length,4+Number(add));
+ assert.equal(g.pairs.get(p),g.rescue.unit);assert(!g.sell(1));g.money=1000;assert(!g.relocate(1,6));
+ if(add){assert(!g.upgrade(1));assert(!g.build(6,'kids'))}else{assert.equal(t.lv,3);assert(!g.build(2,'kids'));assert(!g.relocate(4,2))}
+ g.remaining=[];g.tick(.1);assert.equal(g.units.length,4);assert(!g.pairs.size);assert.equal(t.slot,2);assert(!g.rescue);
+ assert(g.start());assert(!g.dispatch(1,add?t:'meal',p));assert(g.rescueUsed)
+}
+console.log('Rescue: both costs, full capacity, reserved post, refund prevention, return and once per battle passed')

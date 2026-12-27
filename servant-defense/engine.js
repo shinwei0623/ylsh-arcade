@@ -23,9 +23,28 @@ export class Game{
  }
  notify(message){this.lastMsg=message;this.log.unshift(message);this.log=this.log.slice(0,9);}
  unitInfo(t){return UNITS.find(u=>u.id===t.type)}
+ get regular(){return this.units.length-Number(!!this.rescue?.unit.temp)}
+ dispatch(slot,source,peer){
+  if(!this.direct||this.rescueUsed||this.state!=='running'||!this.map.slots[slot]||this.units.some(a=>a.slot===slot))return false;
+  const add=typeof source==='string',cost=add?45:15;
+  if(this.money<cost||!this.units.includes(peer)||!this.active(peer)||this.pairs.has(peer)||!this.near({slot},peer,210))return false;
+  if(add?!UNITS.some(u=>u.id===source):(!this.units.includes(source)||source===peer||this.pairs.has(source)||!this.active(source)))return false;
+  const unit=add?{placed:this.elapsed,slot,type:source,lv:1,cd:.1,fatigue:0,spent:0,rotation:0,off:0,resting:false,bench:null,temp:true}:source;
+  this.rescue={unit,home:add?null:unit.slot};
+  if(add)this.units.push(unit);
+  unit.slot=slot;this.money-=cost;this.rescueUsed=true;this.pair(unit,peer);
+  this.notify((add?'增援':'借調')+this.unitInfo(unit).name+' 成功，本關救火已使用。');return true
+ }
+ recallRescue(){
+  if(!this.rescue)return;
+  const {unit,home}=this.rescue;this.unpair(unit);
+  if(unit.temp)this.units.splice(this.units.indexOf(unit),1);else unit.slot=home;
+  this.rescue=null
+ }
  build(slot,type){
+ if(slot===this.rescue?.home)return false;
  if(this.state==='won'||this.state==='lost'||this.state==='paused')return false;
- const u=UNITS.find(u=>u.id===type);if(this.units.length>=this.limit){this.notify("本場人力上限 "+this.limit+" 隊，請先撤回或升級隊伍。");return false;}if(!u||slot<0||slot>=this.map.slots.length||this.units.some(t=>t.slot===slot)||this.money<u.cost){this.notify('資源不足或此崗位已有人。');return false;}
+ const u=UNITS.find(u=>u.id===type);if(this.regular>=this.limit){this.notify("本場人力上限 "+this.limit+" 隊，請先撤回或升級隊伍。");return false;}if(!u||slot<0||slot>=this.map.slots.length||this.units.some(t=>t.slot===slot)||this.money<u.cost){this.notify('資源不足或此崗位已有人。');return false;}
  this.money-=u.cost;this.units.push({placed:this.elapsed,slot,type,lv:1,cd:.1,fatigue:0,spent:u.cost,rotation:0,off:0,resting:false,bench:null});this.notify(u.name+' 已就位。');return true;
  }
  active(t){return !!t&&!t.resting&&!t.off}
@@ -61,7 +80,7 @@ export class Game{
   this.notify(this.unitInfo(t).name+(t.resting?' 進入休息區，休滿自動回崗。':' 已返回崗位。'));return true
  }
  rotate(t){
-  if(!this.available(t)||this.state!=='running'||t.bench?.off||(!t.bench&&this.money<25)||t.fatigue<=0)return false;
+  if(!this.available(t)||t.temp||this.state!=='running'||t.bench?.off||(!t.bench&&this.money<25)||t.fatigue<=0)return false;
   if(!t.bench){this.money-=25;t.bench={fatigue:0,off:0}}
   const {fatigue,off}=t;
   t.fatigue=t.bench.fatigue;t.off=0;t.bench={fatigue,off};t.resting=false;t.rotation++;t.work=undefined;
@@ -96,16 +115,16 @@ export class Game{
  }
  price(t){return Math.round(this.unitInfo(t).cost*(t.lv===1?95:thirdRate)/100)}
  upgrade(slot){
- const t=this.units.find(u=>u.slot===slot);if(!t||t.lv>=3||this.money<this.price(t)||this.finished()||this.state==='paused')return false;
+ const t=this.units.find(u=>u.slot===slot);if(!t||t.temp||t.lv>=3||this.money<this.price(t)||this.finished()||this.state==='paused')return false;
  const p=this.price(t);this.money-=p;t.spent+=p;t.lv++;if(t.lv===3){
  this.direct=true;const pool=Object.keys(skills);t.offers=[];
  while(t.offers.length<3)t.offers.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])
  }t.promotion=(this.visualTime||0);t.fatigue=Math.max(0,t.fatigue-15);this.notify(this.unitInfo(t).name+' 提升至 Lv.'+t.lv+(t.lv===3?' · 指揮技能「一鍵搭配」已啟用':''));return true;
  }
  sell(slot){
- const j=this.units.findIndex(u=>u.slot===slot);if(j<0||this.finished()||this.state==='paused')return false;const [t]=this.units.splice(j,1);this.unpair(t);this.money+=Math.round(t.spent*.7);this.notify('隊伍撤回，返還 70% 資源。');return true;
+ const j=this.units.findIndex(u=>u.slot===slot);if(j<0||this.units[j]===this.rescue?.unit||this.finished()||this.state==='paused')return false;const [t]=this.units.splice(j,1);this.unpair(t);this.money+=Math.round(t.spent*.7);this.notify('隊伍撤回，返還 70% 資源。');return true;
  }
- relocate(from,to){if(this.state==='paused'||this.finished()||this.money<15||to<0||to>=this.map.slots.length||this.units.some(t=>t.slot===to))return false;const t=this.units.find(u=>u.slot===from);if(!t)return false;t.slot=to;if(this.pairs.has(t)&&!this.near(t,this.pairs.get(t),210))this.unpair(t);t.cd=.2;this.money-=15;this.notify('機動調度完成，消耗 15 資源。');return true}
+ relocate(from,to){if(to===this.rescue?.home||from===this.rescue?.unit.slot||this.state==='paused'||this.finished()||this.money<15||to<0||to>=this.map.slots.length||this.units.some(t=>t.slot===to))return false;const t=this.units.find(u=>u.slot===from);if(!t)return false;t.slot=to;if(this.pairs.has(t)&&!this.near(t,this.pairs.get(t),210))this.unpair(t);t.cd=.2;this.money-=15;this.notify('機動調度完成，消耗 15 資源。');return true}
  finished(){return this.state==='won'||this.state==='lost'}
  wavePreview(n=this.wave+1){
  const l=this.level,types=l.types;const waveTypes=[];const count=Math.round(7+n*2+l.id*.36);const boss=(n===l.waves&&l.id>=4);
@@ -192,8 +211,8 @@ export class Game{
  }
  this.enemies=this.enemies.filter(e=>e.hp>0);
  this.effects.forEach(f=>f.life-=dt);this.effects=this.effects.filter(f=>f.life>0);
- if(this.health<=0){this.health=0;this.state='lost';this.notify('秩序耗盡！重新演練配置。');return}
- if(!this.remaining.length&&!this.enemies.length){
+ if(this.health<=0){this.recallRescue();this.health=0;this.state='lost';this.notify('秩序耗盡！重新演練配置。');return}
+ if(!this.remaining.length&&!this.enemies.length){this.recallRescue();
  this.money+=32+this.wave*6;this.units.forEach(t=>{t.fatigue=Math.max(0,t.fatigue-28);t.resting=false;t.off=0;if(t.bench){t.bench.off=0;t.bench.fatigue=Math.max(0,t.bench.fatigue-28)}});this.storyUntil=0;this.effects=[];
  if(this.wave===this.level.waves){this.state='won';this.notify('任務完成！所有服事團隊同心接力。')}
  else{this.state='between';this.notify('本波結束，補充資源、調整配置後再開始。')}

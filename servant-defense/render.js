@@ -137,6 +137,7 @@ export function drawMap(canvas,g,selectedSlot=-1,selectedUnit=null,ts=0){
  }
  g.map.slots.forEach(([x,y],i)=>{
  const t=g.units.find(t=>t.slot===i);if(!t){
+ if(g.rescue?.home===i){fill(c,x-24,y-15,48,30,8,'#473922');txt(c,'留',x,y,22,'#ffe597');return}
  c.fillStyle='#423b2666';c.beginPath();c.ellipse(x+2,y+8,23,16,0,0,6.283);c.fill();c.fillStyle=selectedSlot===i?'#ffdfa0':'#758450';c.strokeStyle=selectedSlot===i?'#fff9d3':'#f4d69a';c.lineWidth=selectedSlot===i?3:2;c.beginPath();c.ellipse(x,y,22,17,0,0,6.283);c.fill();c.stroke();txt(c,'+',x,y,23,selectedSlot===i?'#5f4b24':'#fff0c4');}
  else{const u=UNITS.find(u=>u.id===t.type);mini(c,x,y,u,t,i===selectedSlot,g,ts,tall)}
  });
