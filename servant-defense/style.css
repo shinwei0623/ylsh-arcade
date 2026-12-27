@@ -145,3 +145,5 @@ body{background:radial-gradient(ellipse at 47% 0,#526d4c 0,#243e34 38%,#172b29 7
 .partner19 small{display:block;color:#ffe298;font-size:13px;margin-top:4px;line-height:1.45}
 .carecard,.carecard small{white-space:normal;overflow-wrap:anywhere;line-height:1.55}.carecard:disabled{opacity:.76}
 .fire21{background:#493621;border:1px solid #efa952;border-radius:10px;padding:6px 10px;color:#fff0ca}.fire21 summary{padding:12px 0;font-weight:800;cursor:pointer;color:#ffdc89}.fire21 details{border-top:1px solid #ac8153}
+#teamGuide summary{padding:13px 5px;color:#ffdf96;border-bottom:1px solid #89a784;cursor:pointer;font-weight:bold}#teamGuide details[open]{background:#193a31;padding:0 10px 5px}
+canvas[data-motion]{float:left;width:52px;height:52px;margin:0 7px 2px 0}#teamGuide small{color:#c6deb5;line-height:1.6}

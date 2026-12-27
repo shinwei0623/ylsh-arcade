@@ -125,7 +125,7 @@ import {skills} from './engine.js';
  assert(!g.deploy(1,'tech',t));g.upgrade(0);g.upgrade(0);
  assert.equal(new Set(t.offers).size,3);
  assert(!g.train(t,Object.keys(skills).find(k=>!t.offers.includes(k))));
- const cash=g.money;assert(g.train(t,t.offers[0]));assert.equal(g.money,cash-45);assert(!g.train(t,t.offers[1]));
+ const cash=g.money;assert(g.train(t,t.offers[0]));assert.equal(g.money,cash);assert(!g.train(t,t.offers[1]));
  assert(g.deploy(1,'kids',t));assert.equal(g.pairs.get(t),g.units[1]);
  const paid=g.money;assert(!g.deploy(2,'meal',t));assert.equal(g.money,paid);
  assert(g.deploy(2,'meal'));assert(!g.pairs.has(g.units[2]));
@@ -190,3 +190,26 @@ for(const key of Object.keys(gifts)){
  if(key==='grace'){assert.equal(g.health,8);g.given.clear();g.health=0;g.tick(.05);assert.equal(g.state,'lost')}
 }
 console.log('Independent draw, price, one-time effects, lines and grace limit passed')
+import {art,talents,pools} from './talents.js';
+assert.equal(Object.keys(talents).length,40);
+assert.equal(new Set(Object.values(art).map(a=>a[2])).size,40);
+for(const [role,keys] of Object.entries(pools)){
+ assert.equal(keys.length,5);
+ for(const key of keys){
+  const g=new Game(LEVELS[0]);g.money=999;g.build(0,role);g.upgrade(0);g.upgrade(0);
+  const t=g.units[0],a=talents[key];
+  assert.equal(new Set(t.offers).size,3);assert(t.offers.every(k=>keys.includes(k)));
+  assert(!g.train(t,'grace'));t.offers=[key];const money=g.money;
+  assert(g.train(t,key));assert.equal(money,g.money);
+  g.start();g.health=80;
+  const event={type:a.types[0],route:0,x:4,y:5,hp:20,maxHp:100};
+  g.enemies=[event];g.mark(t,event);
+  if(a.mode==='restore')assert.equal(g.health,80+a.n);
+  else{
+   g.leak(event);assert.equal(g.health,80-(event.type==='boss'?17:7)+(a.mode==='finish'?7:a.n))
+  }
+  assert.equal(t.triggers,1);assert.deepEqual(moment(g),art[key].slice(2));
+  g.mark(t,event);g.leak({...event,hp:20});assert.equal(t.triggers,1)
+ }
+}
+console.log('40 individual effects, pools, quips, free training and shared wave limits passed')

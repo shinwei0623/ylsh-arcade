@@ -1,3 +1,4 @@
+import {talents,art} from './talents.js';
 import {signs} from './ministry.js';
 import {combo} from './bonds.js?v=23';
 import {tint} from './care.js?v=17';
@@ -14,7 +15,7 @@ const themeColors={
  arena:['#839b87','#698678','#4c6256','#ecd0a1'],
  centennial:['#b9a071','#9f8d60','#706446','#f4d7a1']
 };
-import {actor} from './actors.js?v=24';
+import {actor} from './actors.js?v=25';
 const props=new Image();let propsReady=false;props.onload=()=>propsReady=true;props.src='scene-props.webp';
 function prop(c,i,x,y,w,h=w){if(!propsReady)return;const sw=props.naturalWidth/4,sh=props.naturalHeight/2;c.drawImage(props,(i%4)*sw,Math.floor(i/4)*sh,sw,sh,x-w/2,y-h/2,w,h)}
 function rng(n){return ((Math.sin(n*12.9898+78.233)*43758.5453)%1+1)%1}
@@ -84,9 +85,9 @@ function mini(c,x,y,u,t,selected,g,ts,tall){
  else if(upgraded>=0&&upgraded<1040){state=2;frame=Math.floor(upgraded/130)}
  else if((g.state==='running'||g.state==='paused')&&work>=0&&work<.52){state=1;frame=Math.floor(work/.065)}
  else if(fatigue>=60){state=3;frame=Math.floor(ts/155+t.slot)%8}
- const phase=(g.elapsed-t.cast)/1.4,casting=phase>=0&&phase<1&&t.type==='pastor';
+ const phase=((g.visualTime||0)-t.castClock)/1400,casting=phase>=0&&phase<1&&!!t.skill;
  if(casting){
-  const n=Object.keys(signs).indexOf(t.skill),[color,icon]=signs[t.skill];
+  const n=talents[t.skill]?.j??Object.keys(signs).indexOf(t.skill),[color,icon]=art[t.skill]||signs[t.skill];
   const p=reduceMotion.matches?.5:phase;
   state=5+n;frame=Math.floor(8*p);
   c.save();c.globalAlpha=Math.min(1,4*(1-p));
@@ -161,13 +162,15 @@ export function drawMap(canvas,g,selectedSlot=-1,selectedUnit=null,ts=0){
  });
  for(const e of g.enemies){
  const p=TYPES[e.type],r=e.type==='boss'?23:17;signal(c,e,ts,r);
+ if(e.cover){c.strokeStyle='#ffeb91';c.lineWidth=3;c.beginPath();c.arc(e.x,e.y,r+5,0,7);c.stroke()}
  c.fillStyle='#152d34aa';c.beginPath();c.ellipse(e.x,e.y+9,r+2,8,0,0,6.283);c.fill();
  c.fillStyle=p.color;c.strokeStyle='#2c3038';c.lineWidth=2;c.beginPath();c.arc(e.x,e.y,r,0,6.283);c.fill();c.stroke();
  txt(c,p.icon,e.x,e.y, e.type==='boss'?21:17,'#26323c');fill(c,e.x-r,e.y-r-7,r*2,4,2,'#26353c');fill(c,e.x-r,e.y-r-7,r*2*Math.max(0,e.hp/e.maxHp),4,2,'#f5ebc8');
  }
  for(const e of g.effects){
  const alpha=e.life/e.max;c.save();c.globalAlpha=alpha;
- if(e.kind==='line'){if(!reduceMotion.matches)assist(c,e,alpha)}
+ if(e.kind==='covered'){fill(c,e.x-56,e.y-47,112,32,8,e.loss?'#813728':'#164536');txt(c,e.label,e.x,e.y-31,19,'#fff1b2')}
+ else if(e.kind==='line'){if(!reduceMotion.matches)assist(c,e,alpha)}
  else if(e.kind==='bonus'||e.kind==='miss'){
  const x=Math.max(65,Math.min(835,e.x)),y=e.y-43-(1-alpha)*32;
  fill(c,x-47,y-15,94,30,8,e.kind==='bonus'?'#3b522c':'#8b3426');txt(c,e.kind==='bonus'?'加碼 +12':'秩序下降',x,y,17,'#ffe59d')

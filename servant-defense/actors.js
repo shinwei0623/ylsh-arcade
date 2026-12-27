@@ -30,7 +30,7 @@ function cel(c,i,s,f){
  const poly=(col,...p)=>{path(p);c.closePath();paint(col,2)};
  const line=(col,w,...p)=>{path(p);c.strokeStyle=col;c.lineWidth=w;c.stroke()};
  const limb=(col,w,...p)=>{line(ink,w+5,...p);line(col,w,...p)};
- const tired=s===3,up=s===2,active=s===1||s===4,q=s>=5?[0,1,4,7,8,8,5,2][f]:beats[s][f],k=q/(up?10:8),color=colors[i],wave=[0,2,4,2,0,-2,-4,-2][f];
+ const tired=s===3,up=s===2,active=s===1||s===4,q=s>=5?[[0,1,4,7,8,8,5,2],[0,4,8,5,3,7,4,1],[0,2,7,8,6,4,2,0],[1,3,5,7,8,6,2,0],[0,6,8,5,2,5,8,2]][s-5][f]:beats[s][f],k=q/(up?10:8),color=colors[i],wave=[0,2,4,2,0,-2,-4,-2][f];
  const leap=up?Math.max(0,q)*[1.1,.6,1.35,.9,1.25,.65,.55,1.45,.8][i]:0;
  const run=i===7&&active,step=run?wave*2:active?Math.max(0,k)*6:up?k*5:0;
  const waist=tired?3+k*3:up?-Math.min(0,q):active?-k*2:-q*.7;
@@ -47,7 +47,7 @@ function cel(c,i,s,f){
  poly(paper,-8,-8,8,-8,1,4);
  if(i===6)box(-12,2,25,19,3,paper);
  if([0,1,3,7].includes(i)){line(ink,1.8,-8,-5,0,9,9,-5);box(-4,8,9,7,1,paper,1)}
- let [l,b,r,h]=moves[i][0],target=s>=5?blessing[s-5]:s===4?handoffs[i]:moves[i][s];
+ let [l,b,r,h]=moves[i][0],target=s>=5?(i===8?blessing[s-5]:blessing[s-5].map((v,j)=>Math.round(v*.65+handoffs[i][j]*.35))):s===4?handoffs[i]:moves[i][s];
  [l,b,r,h]=[l,b,r,h].map((v,j)=>v+(target[j]-v)*k);
  if(!s){if(i===0)h-=8+wave*2;if(i===1)b+=wave;if(i===2)b-=wave*1.5;if(i===3)h+=wave;if(i===4)b+=wave*.6;if(i===5)b=h=15-q;if(i===6)l+=wave*.7;if(i===7)h+=wave*2}
  if(active&&i===2)b+=wave*1.7;
@@ -95,8 +95,8 @@ function cel(c,i,s,f){
  c.restore()
 }
 export function sheet(i){
- if(!bank[i]){const a=document.createElement('canvas');a.width=1024;a.height=i===8?1280:640;
- const c=a.getContext('2d');for(let s=0;s<(i===8?10:5);s++)for(let f=0;f<8;f++){c.save();c.translate(f*128,s*128+12);cel(c,i,s,f);c.restore()}bank[i]=a}
+ if(!bank[i]){const a=document.createElement('canvas');a.width=1024;a.height=1280;
+ const c=a.getContext('2d');for(let s=0;s<10;s++)for(let f=0;f<8;f++){c.save();c.translate(f*128,s*128+12);cel(c,i,s,f);c.restore()}bank[i]=a}
  return bank[i]
 }
 export function actor(c,i,s,f,x,y,size){c.drawImage(sheet(i),128*(f%8),128*s,128,128,x-size/2,y-size*0.9,size,size)}
