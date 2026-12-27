@@ -1,5 +1,7 @@
 import fs from 'node:fs'
 import {createHash} from 'node:crypto'
+fs.mkdirSync('masawa',{recursive:true})
+fs.writeFileSync('masawa/index.html',fs.readFileSync('噶瑪蘭尼亞/index.html','utf8').replace('</title>','</title>\n<base href="../噶瑪蘭尼亞/">'))
 const files=['transfer.html','index.html','deck.css','runtime/deck.js']
 for(const name of fs.readdirSync('.').filter(n=>fs.existsSync(n+'/index.html'))){
  for(const path of fs.readdirSync(name,{recursive:true})) {
