@@ -18,7 +18,8 @@ export const UNITS=[
  {id:"kids",name:"兒主組",short:"兒",icon:"✿",color:"#f4a8ce",cost:70,range:115,power:21,interval:.78,match:["kids","crowd"],desc:"快速安頓兒童活動和分流",roles:"主責、副手、破冰詩歌、聖經主題"},
  {id:"supply",name:"聖餐／奉獻",short:"聖",icon:"▣",color:"#ebd77b",cost:70,range:132,power:22,interval:.98,match:["supply","flow"],desc:"聖餐與物資配置",roles:"會前聖餐、會前奉獻"},
  {id:"meal",name:"愛宴組",short:"宴",icon:"♨",color:"#f6af91",cost:75,range:128,power:25,interval:1.05,match:["meal","supply"],desc:"以家庭為單位準備與分配餐點",roles:"愛宴（餐點，家庭為單位）"},
- {id:"support",name:"機動支援",short:"援",icon:"+",color:"#a8d99c",cost:95,range:150,power:13,interval:.9,match:["weather","coordination"],desc:"減輕附近隊伍疲勞，補位支援",roles:"遊戲擴充：跨組協調與臨時調度"}
+ {id:"support",name:"機動支援",short:"援",icon:"+",color:"#a8d99c",cost:95,range:150,power:13,interval:.9,match:["weather","coordination"],desc:"減輕附近隊伍疲勞，補位支援",roles:"遊戲擴充：跨組協調與臨時調度"},
+ {id:"pastor",name:"牧師",short:"牧",icon:"✝",color:"#f7d585",cost:105,range:150,power:14,interval:1.12,match:["coordination","flow"],desc:"同心禱告：場上達五件或出現綜合突發時，全場減速四秒",roles:"牧養、禱告與跨堂聯繫（遊戲角色）"}
 ];
 const P=(...a)=>a.reduce((r,_,i)=>i%2?r:[...r,[a[i],a[i+1]]],[]);
 export const MAPS={

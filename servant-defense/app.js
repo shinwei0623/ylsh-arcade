@@ -1,11 +1,11 @@
-import {combo,handbook} from './bonds.js';
+import {combo,handbook} from './bonds.js?v=23';
 import {guide,carePanel,status} from './care.js?v=17';
 import {venue} from './routes.js';
-import {UNITS,TYPES,LEVELS,CHAPTERS,MAPS,guideFor,phaseName} from './data.js';
-import {actor} from './actors.js?v=17';
-import {Game,multiplier,skills,fee,thirdRate} from './engine.js?v=21';
-import {drawMap} from './render.js?v=21';
-import {scene,moment} from './moments.js?v=17';
+import {UNITS,TYPES,LEVELS,CHAPTERS,MAPS,guideFor,phaseName} from './data.js?v=23';
+import {actor} from './actors.js?v=23';
+import {Game,multiplier,skills,fee,thirdRate} from './engine.js?v=23';
+import {drawMap} from './render.js?v=23';
+import {scene,moment} from './moments.js?v=23';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const soundtrack=new Audio('soundtrack.mp3');soundtrack.loop=true;soundtrack.volume=.24;
@@ -56,7 +56,7 @@ $('practiceBtn').onclick=()=>{practice=!practice;renderHome();$('chapters').scro
 function help(){
  const was=g?.state;if(was==='running')g.state='paused';
  const cards=UNITS.map(u=>`<div class="guideunit"><strong style="color:${u.color}">${u.icon} ${u.name}</strong><p>${u.roles}</p><p>${u.desc}。擅長：${u.match.map(t=>TYPES[t].name).join('、')}。</p></div>`).join('');
- modal(`<h2>服事大作戰・玩法手冊</h2><button class="ghost" id="jumpCare">疲勞與輪班說明 ↓</button> <button class="ghost" id="jumpBond">搭配圖鑑 ↓</button> <button class="ghost" id="jumpSkill">滿級技能 ↓</button><p>這是一場不對人作戰的塔防：地圖上的移動圖標是待解決的突發事件，目標是讓聚會安穩運作。</p><p>第 5 關起，點地圖入口數字可追蹤路線，再點一次取消。所有出口共用聚會秩序。</p><p>金框事件每波首次化解多得 12 資源。圈號代表集中湧入的入口。地圖下方是同工的玩笑話，引號內為聖經和合本節錄。</p><ol><li>點地圖 ＋ 再選同工，選人時暫停計時。主力事件 ×1.9、副專長 ×1.6、綜合突發 ×0.77，其餘事件前四關 ×0.55、之後 ×0.36。</li><li>開始一波，隊伍會自動處理範圍內的事件。成功化解可取得資源；未處理的事件會消耗聚會秩序。</li><li>點現有小隊即可升級（最高 Lv.3）、調度或撤回。各關人力上限不同；每波之間可補強，機動支援可減輕疲勞。</li><li>戶外天候會加速鄰近隊伍疲勞；進階場館技術故障會降低附近未受控台支援的小隊效率。全場協調能暫時強化、延緩事件並恢復部分秩序。通關依剩餘秩序獲得 1–3 星。</li><li>戰役模式逐關解鎖；自由演練可直接試玩所有場景，不計入通關紀錄。</li></ol><section id="skillGuide"><h3>Lv.3 · 指揮技能「一鍵搭配」</h3><p>一升二維持部署費的 95%，二升三為部署費的 ${thirdRate}%，四捨五入。例：招待組部署 ◆65，一升二 ◆62，二升三 ◆${Math.round(65*thirdRate/100)}。滿級前先預留其他職務的人力和輪班費。</p><p>本場第一隊升至三級，全隊自動學會「一鍵搭配」，無須額外付費，不占三選一。即使撤回也能用到本關結束。點 ＋ 後，點搭檔按鈕即部署並配對，點人物則單獨部署。搭檔須在 210 內且未配對，休息或過載時等回崗生效。新隊仍從一級開始。</p><h3>戰鬥中 · 救火調度</h3><p>解鎖一鍵搭配後，在波次進行中點空位 ＋ → 救火調度 → 選附近未配對的在崗搭檔 → 點人出動。每關共用一次，換波不補充。成功才扣款，取消不扣。普通部署、調度與配對不消耗此機會。</p><p>借調 ◆15：調來一隊未配對的在崗同工，保留技能、等級和疲勞。原位暫空且保留，本波後歸位。新增 ◆45：派出一支 Lv.1 臨時隊，不計人力上限，滿編可用，不能升級或輪班，本波後離場。兩者均自動配對，出動後不能再移動或撤回，不退費。</p><p><b>該借人、增援，還是先等？</b> 借調前先看原位射程內還有幾件事。若另一條路線也忙，移走主力可能讓原線失守。數字只計目前事件，不含下一批。新增適合滿編又缺專長時，花費相當於一項滿級技能。若下一波才是難關，可以保留這次機會。</p><p>百週年有多個入口，增援只能補一個崗位。先看入口預告和本波剩餘事件，再決定是否出動。★ 表示搭配加成適用於本波仍在場或待出現的事件。</p><p><b>小隊技能</b>　點三級小隊 → 技能。升至三級時從七項隨機抽三項，稍後再選不重抽。每隊限一項，花 ◆${fee}，輪班保留，撤回不退技能費。可先維持均衡，之後再學。小隊技能只改變本隊，與搭配效果相乘。</p>${Object.values(skills).map(([name,desc])=>`<p><b>${name}</b>　${desc}</p>`).join('')}<p>混合波先留資源補缺少的職務。快速接力適合短波，有愛宴支援更能持久。多線長波可用穩定長班，但要留意快跑事件。</p></section>${guide}${handbook()}<h3>真實服事分工</h3><p>依照服事項目整理成 7 支核心團隊與 1 支遊戲擴充機動支援。服事表中也包含人力調度、家庭服事頻率、家庭愛宴與臨時異動原則。遊戲的點數、疲勞及輪替是抽象機制，不代表實際排班。</p><div class="guidegrid">${cards}</div><h3>存檔</h3><p>關卡星等及解鎖進度保存在此瀏覽器。未同步其他手機或電腦。</p><button class="primary" id="guideOK">了解</button>`,()=>{if(g&&was==='running'&&g.state==='paused')g.state='running'});$('guideOK').onclick=dismiss;$('jumpSkill').onclick=()=>$('skillGuide').scrollIntoView();$('jumpBond').onclick=()=>$('bondBook').scrollIntoView();$('jumpCare').onclick=()=>document.querySelector('.careguide').scrollIntoView();
+ modal(`<h2>服事大作戰・玩法手冊</h2><button class="ghost" id="jumpCare">疲勞與輪班說明 ↓</button> <button class="ghost" id="jumpBond">搭配圖鑑 ↓</button> <button class="ghost" id="jumpSkill">滿級技能 ↓</button><p><b>牧師 · 同心禱告</b>　部署 ◆105，占一個名額。每波首次有牧師在崗且場上達 5 件事件或出現綜合突發時，自動禱告 4 秒。全路線含新進事件減速 40%，綜合突發減速 20%。多位牧師共用一次，其他減速取較強效果。禱告發動後仍可正常服事。先部署本關的主力小隊，再用牧師支援多條路線。可等金框倒數結束再按全場協調。</p><p>這是一場不對人作戰的塔防：地圖上的移動圖標是待解決的突發事件，目標是讓聚會安穩運作。</p><p>第 5 關起，點地圖入口數字可追蹤路線，再點一次取消。所有出口共用聚會秩序。</p><p>金框事件每波首次化解多得 12 資源。圈號代表集中湧入的入口。地圖下方是同工的玩笑話，引號內為聖經和合本節錄。</p><ol><li>點地圖 ＋ 再選同工，選人時暫停計時。主力事件 ×1.9、副專長 ×1.6、綜合突發 ×0.77，其餘事件前四關 ×0.55、之後 ×0.36。</li><li>開始一波，隊伍會自動處理範圍內的事件。成功化解可取得資源；未處理的事件會消耗聚會秩序。</li><li>點現有小隊即可升級（最高 Lv.3）、調度或撤回。各關人力上限不同；每波之間可補強，機動支援可減輕疲勞。</li><li>戶外天候會加速鄰近隊伍疲勞；進階場館技術故障會降低附近未受控台支援的小隊效率。全場協調能暫時強化、延緩事件並恢復部分秩序。通關依剩餘秩序獲得 1–3 星。</li><li>戰役模式逐關解鎖；自由演練可直接試玩所有場景，不計入通關紀錄。</li></ol><section id="skillGuide"><h3>Lv.3 · 指揮技能「一鍵搭配」</h3><p>一升二維持部署費的 95%，二升三為部署費的 ${thirdRate}%，四捨五入。例：招待組部署 ◆65，一升二 ◆62，二升三 ◆${Math.round(65*thirdRate/100)}。滿級前先預留其他職務的人力和輪班費。</p><p>本場第一隊升至三級，全隊自動學會「一鍵搭配」，無須額外付費，不占三選一。即使撤回也能用到本關結束。點 ＋ 後，點搭檔按鈕即部署並配對，點人物則單獨部署。搭檔須在 210 內且未配對，休息或過載時等回崗生效。新隊仍從一級開始。</p><h3>戰鬥中 · 救火調度</h3><p>解鎖一鍵搭配後，在波次進行中點空位 ＋ → 救火調度 → 選附近未配對的在崗搭檔 → 點人出動。每關共用一次，換波不補充。成功才扣款，取消不扣。普通部署、調度與配對不消耗此機會。</p><p>借調 ◆15：調來一隊未配對的在崗同工，保留技能、等級和疲勞。原位暫空且保留，本波後歸位。新增 ◆45：派出一支 Lv.1 臨時隊，不計人力上限，滿編可用，不能升級或輪班，本波後離場。兩者均自動配對，出動後不能再移動或撤回，不退費。</p><p><b>該借人、增援，還是先等？</b> 借調前先看原位射程內還有幾件事。若另一條路線也忙，移走主力可能讓原線失守。數字只計目前事件，不含下一批。新增適合滿編又缺專長時，花費相當於一項滿級技能。若下一波才是難關，可以保留這次機會。</p><p>百週年有多個入口，增援只能補一個崗位。先看入口預告和本波剩餘事件，再決定是否出動。★ 表示搭配加成適用於本波仍在場或待出現的事件。</p><p><b>小隊技能</b>　點三級小隊 → 技能。升至三級時從七項隨機抽三項，稍後再選不重抽。每隊限一項，花 ◆${fee}，輪班保留，撤回不退技能費。可先維持均衡，之後再學。小隊技能只改變本隊，與搭配效果相乘。</p>${Object.values(skills).map(([name,desc])=>`<p><b>${name}</b>　${desc}</p>`).join('')}<p>混合波先留資源補缺少的職務。快速接力適合短波，有愛宴支援更能持久。多線長波可用穩定長班，但要留意快跑事件。</p></section>${guide}${handbook()}<h3>真實服事分工</h3><p>依照服事項目整理成 7 支核心團隊，另設機動支援與牧師。服事表中也包含人力調度、家庭服事頻率、家庭愛宴與臨時異動原則。遊戲的點數、疲勞及輪替是抽象機制，不代表實際排班。</p><div class="guidegrid">${cards}</div><h3>存檔</h3><p>關卡星等及解鎖進度保存在此瀏覽器。未同步其他手機或電腦。</p><button class="primary" id="guideOK">了解</button>`,()=>{if(g&&was==='running'&&g.state==='paused')g.state='running'});$('guideOK').onclick=dismiss;$('jumpSkill').onclick=()=>$('skillGuide').scrollIntoView();$('jumpBond').onclick=()=>$('bondBook').scrollIntoView();$('jumpCare').onclick=()=>document.querySelector('.careguide').scrollIntoView();
 }
 $('help').onclick=help;
 $('forecast').onclick=e=>{
@@ -138,7 +138,8 @@ function refresh(){
  if($('quip').textContent!==quip){
   $('quip').textContent=quip;$('verse').textContent='「'+verse+'」 '+ref;
   const i=Math.max(0,UNITS.findIndex(u=>g.storyUntil>g.elapsed?u.id===g.speaker:u.match.includes(g.enemies.at(-1)?.type||focus)));
-  const face=document.querySelector('.portrait');face.style.cssText='--sx:'+i%4*100/3+'%;--sy:'+Math.floor(i/4)*100+'%;--uc:'+UNITS[i].color;
+  const face=document.querySelector('.portrait');face.replaceChildren();face.style.cssText='--sx:'+i%4*100/3+'%;--sy:'+Math.floor(i/4)*100+'%;--uc:'+UNITS[i].color;
+  if(i===8){const pic=document.createElement('canvas');pic.width=pic.height=128;pic.style.width='100%';face.style.background='#394064';face.append(pic);actor(pic.getContext('2d'),8,1,4,64,116,128)}
  }
  $('toast').textContent=g.lastMsg;
  $('startWave').disabled=!['ready','between'].includes(g.state);$('startWave').textContent=g.state==='ready'?'開始第一波':g.state==='between'?'開始第 '+(g.wave+1)+' 波':g.state==='paused'?'已暫停':g.finished()?'已結束':'處理中';
@@ -164,6 +165,7 @@ function refresh(){
  const bond=combo(t,g.pairs.get(t));
  $('careInfo').textContent=carePanel(g,t)+(t.skill?' · '+skills[t.skill][0]:'');
  if(g.rescue?.unit===t)$('careInfo').textContent+=t.temp?'　臨時增援 · 本波後離場':'　借調 · 本波後歸位';
+ if(t.type==='pastor')$('careInfo').textContent+='　同心禱告 · '+(g.prayer>0?Math.ceil(g.prayer)+' 秒':g.state!=='running'&&g.state!=='paused'?'每波一次':g.prayed?'本波已用':'待命');
  if(t.lv===2&&!g.direct)$('careInfo').textContent+='　升三級解鎖一鍵搭配';
  if(bond)$('careInfo').textContent+='　'+bond.name+(g.care(t).linked?' · ':'（暫停）')+bond.label;
  const run=g.state==='running';
@@ -229,7 +231,7 @@ function openRoster(pos){
  const choices=perks.map(({t,b,ready,fit})=>`<button class="partner19" data-unit="${i}" data-peer="${t.slot}" ${off?'disabled':''}><strong>＋ ${t.slot+1}號 ${game.unitInfo(t).name}</strong><small>${ready?'':'回崗生效 · '}${fit?'★ ':''}${b.name} · ${b.label}</small></button>`).join('');
  return `<div class="pick19 ${good?'fit19':''}"><button class="candidate" data-index="${i}" ${off?'disabled':''}><canvas width="128" height="128" aria-hidden="true"></canvas><strong>${u.name} ◆${u.cost}</strong><small>力 ${u.power} · ${u.interval} 秒<br>${main}／${other}</small><b>單獨部署</b></button><div>${choices}</div></div>`
  }
- return `<button class="candidate ${good?'fit':''}" data-index="${i}" style="--team:${u.color}" ${off?'disabled':''}><canvas width="128" height="128" aria-hidden="true"></canvas><span><strong>${u.name}</strong><b>◆${u.cost}</b><small>力 ${u.power} · ${u.interval} 秒</small><small>${main}／${other}</small></span>${preview?'<span class="perks">'+preview+'</span>':''}</button>`
+ return `<button class="candidate ${good?'fit':''}" data-index="${i}" style="--team:${u.color}" ${off?'disabled':''}><canvas width="128" height="128" aria-hidden="true"></canvas><span><strong>${u.name}</strong><b>◆${u.cost}</b>${u.id==='pastor'?'<small>全場減速 4 秒</small>':''}<small>力 ${u.power} · ${u.interval} 秒</small><small>${main}／${other}</small></span>${preview?'<span class="perks">'+preview+'</span>':''}</button>`
  }).join('');
  modal(`<div class="casting"><h2>${gallery?'同工圖鑑':'崗位 '+(pos+1)+' · 選擇同工'}</h2>
  ${gallery?'<div class="poses">'+motions.map((m,i)=>'<button data-pose="'+i+'" aria-pressed="'+(i===0)+'">'+m+'</button>').join('')+'</div>':'<p>資源 ◆'+game.money+'　人力 '+game.regular+'/'+game.limit+' 隊　'+(was==='running'?'已暫停':'')+'</p>'}

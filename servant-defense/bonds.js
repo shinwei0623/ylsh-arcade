@@ -1,4 +1,4 @@
-import {UNITS,TYPES} from './data.js';
+import {UNITS,TYPES} from './data.js?v=23';
 // Pair, name, affected events, effect, amount, scene line, Scripture excerpt and reference.
 const rows=[
 ['00','雙門迎賓','crowd','slow',2,'左門右門都開了，大家終於不用走窄門！','你們要互相款待','彼前 4:9'],
@@ -36,7 +36,16 @@ const rows=[
 ['57','物資快遞','supply coordination','power',38,'箱子貼好堂名，杯子不用再跟著遊覽車旅行。','用愛心互相服事','加 5:13'],
 ['66','雙灶開火','meal','power',45,'兩鍋同時開，白飯終於追上咖哩了。','你們要嘗嘗主恩的滋味','詩 34:8'],
 ['67','雨天移席','meal weather','slow',2.4,'湯鍋搬進室內，今天不附贈雨水加湯。','你們各人的重擔要互相擔當','加 6:2'],
-['77','跨堂應變','boss coordination','speed',25,'兩支對講機，這次終於調在同一頻道。','我們是與神同工的','林前 3:9']
+['77','跨堂應變','boss coordination','speed',25,'兩支對講機，這次終於調在同一頻道。','我們是與神同工的','林前 3:9'],
+['08','門口迎新','crowd coordination','power',28,'牧師記住了名字，招待記住了他停哪裡。','你們要彼此接納','羅 15:7'],
+['18','講台默契','flow coordination','speed',20,'牧師說最後一點，司會這次真的相信了。','說話有時','傳 3:7'],
+['28','回應詩歌','worship flow','load',38,'司琴翻對了頁，牧師也唱對了節。','我要用靈歌唱','林前 14:15'],
+['38','講台試音','tech flow','power',30,'今天第一聲哈囉，最後一排也點頭。','要快快地聽','雅 1:19'],
+['48','故事時間','kids crowd','slow',2,'小朋友問完問題，牧師開始查經。','讓小孩子到我這裡來','可 10:14'],
+['58','聖餐預備','supply flow','load',35,'杯子都排好了，眼鏡還在週報裡。','你們應當如此行，為的是記念我','林前 11:24'],
+['68','謝飯時刻','meal crowd','speed',20,'阿們還沒說完，筷子已經排好隊。','凡事謝恩','帖前 5:18'],
+['78','巡迴關懷','weather coordination','power',30,'牧師帶了週報，同工帶了防水袋。','你們各人的重擔要互相擔當','加 6:2'],
+['88','聯合代禱','coordination boss','load',35,'兩位牧師都說請你先，司會按下計時器。','兩個人總比一個人好','傳 4:9']
 ];
 const lookup=new Map();
 export const book=rows.map(([key,name,types,kind,n,...line])=>{
@@ -48,5 +57,5 @@ export const book=rows.map(([key,name,types,kind,n,...line])=>{
 });
 export const combo=(a,b)=>a&&b?lookup.get(a.type+'-'+b.type):undefined;
 export function handbook(){
- return '<section id="bondBook"><h3>同工搭配圖鑑 · 36 組</h3><p>點一位同工 → 搭配 → 選附近一隊。不限職務，同職也能搭配。每隊限一位搭檔，解除免費。兩隊都在崗時，所有事件照常分攤疲勞，只有下列指定事件額外加成。休息或過載時連線變灰，加成暫停。輪班接手後保留搭配。</p><p>處理力提高單次效果。間隔縮短讓下次更快出手。減速把事件移速降到 52%，重複命中取較長剩餘時間。減疲勞先扣除再按七三分攤。兩人都能觸發，地圖會閃出金色符號。司會距敬拜團 180 內原有的處理力加成 20% 仍可並用。</p><p>選一隊查看它能和誰配合。實際分工改編為遊戲效果，機動支援為虛構角色。</p>'+UNITS.map(u=>'<details><summary>'+u.name+' · 8 種搭配</summary>'+book.filter(b=>b.teams.includes(u)).map(b=>'<p><b>＋'+(b.teams.find(t=>t!==u)||u).name+' ｜ '+b.name+'</b><br>'+b.label+'</p>').join('')+'</details>').join('')+'</section>'
+ return '<section id="bondBook"><h3>同工搭配圖鑑 · 45 組</h3><p>點一位同工 → 搭配 → 選附近一隊。不限職務，同職也能搭配。每隊限一位搭檔，解除免費。兩隊都在崗時，所有事件照常分攤疲勞，只有下列指定事件額外加成。休息或過載時連線變灰，加成暫停。輪班接手後保留搭配。</p><p>處理力提高單次效果。間隔縮短讓下次更快出手。減速把事件移速降到 52%，重複命中取較長剩餘時間。減疲勞先扣除再按七三分攤。兩人都能觸發，地圖會閃出金色符號。司會距敬拜團 180 內原有的處理力加成 20% 仍可並用。</p><p>選一隊查看它能和誰配合。實際分工改編為遊戲效果，機動支援為虛構角色。</p>'+UNITS.map(u=>'<details><summary>'+u.name+' · 9 種搭配</summary>'+book.filter(b=>b.teams.includes(u)).map(b=>'<p><b>＋'+(b.teams.find(t=>t!==u)||u).name+' ｜ '+b.name+'</b><br>'+b.label+'</p>').join('')+'</details>').join('')+'</section>'
 }

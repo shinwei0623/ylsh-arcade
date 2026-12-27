@@ -1,6 +1,6 @@
-import {combo} from './bonds.js';
+import {combo} from './bonds.js?v=23';
 import {tint} from './care.js?v=17';
-import {UNITS,TYPES} from './data.js';
+import {UNITS,TYPES} from './data.js?v=23';
 const round=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r);};
 const fill=(c,x,y,w,h,r,col)=>{c.fillStyle=col;round(c,x,y,w,h,r);c.fill()};
 const line=(c,path)=>{c.beginPath();path.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));};
@@ -13,7 +13,7 @@ const themeColors={
  arena:['#839b87','#698678','#4c6256','#ecd0a1'],
  centennial:['#b9a071','#9f8d60','#706446','#f4d7a1']
 };
-import {actor} from './actors.js?v=17';
+import {actor} from './actors.js?v=23';
 const props=new Image();let propsReady=false;props.onload=()=>propsReady=true;props.src='scene-props.webp';
 function prop(c,i,x,y,w,h=w){if(!propsReady)return;const sw=props.naturalWidth/4,sh=props.naturalHeight/2;c.drawImage(props,(i%4)*sw,Math.floor(i/4)*sh,sw,sh,x-w/2,y-h/2,w,h)}
 function rng(n){return ((Math.sin(n*12.9898+78.233)*43758.5453)%1+1)%1}
@@ -79,6 +79,7 @@ function mini(c,x,y,u,t,selected,g,ts,tall){
  const upgraded=ts-t.promotion,work=g.elapsed-t.work;
  let state=0,frame=Math.floor(ts/185+idx+t.slot*3)%8;
  if(t.off||t.resting){state=3;frame=Math.floor(ts/180+t.slot)%8}
+ else if(g.prayer>0&&g.elapsed-t.bless<4){state=1;frame=4+Math.floor(ts/250)%2}
  else if(upgraded>=0&&upgraded<1040){state=2;frame=Math.floor(upgraded/130)}
  else if((g.state==='running'||g.state==='paused')&&work>=0&&work<.52){state=1;frame=Math.floor(work/.065)}
  else if(fatigue>=60){state=3;frame=Math.floor(ts/155+t.slot)%8}
@@ -158,6 +159,7 @@ export function drawMap(canvas,g,selectedSlot=-1,selectedUnit=null,ts=0){
  else{c.strokeStyle=e.color;c.lineWidth=6;c.beginPath();c.arc(e.x,e.y,(1-alpha)*560,0,6.283);c.stroke()}
  c.restore();
  }
+ if(g.prayer>0){c.save();c.strokeStyle='#fbd36d';c.lineWidth=7;c.strokeRect(0,0,900,560);fill(c,359,5,182,34,12,'#24314b');txt(c,'✝ 同心禱告 '+Math.ceil(g.prayer)+'秒',450,22,22,'#ffdf88');c.restore()}
  drawBonds(c,g,tall);
  if(g.boost>0){c.strokeStyle='#ffdc78';c.lineWidth=4;c.strokeRect(2,2,896,556)}
 }
@@ -274,7 +276,7 @@ function seal(c,t,x,y,s,tall){
  const i=UNITS.findIndex(u=>u.id===t.type);
  c.save();c.translate(x,y);c.scale(s,tall?s/1.34:s);
  c.beginPath();c.arc(0,0,24,0,Math.PI*2);c.fillStyle=UNITS[i].color;c.fill();c.strokeStyle='#49321c';c.lineWidth=4;c.stroke();
- txt(c,['➜','◷','♫','⚡','✿','▣','♨','✚'][i],0,-1,31,'#392917');c.restore()
+ txt(c,['➜','◷','♫','⚡','✿','▣','♨','✚','✝'][i],0,-1,31,'#392917');c.restore()
 }
 function drawBonds(c,g,tall){
  const now=g.visualTime||0;

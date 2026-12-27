@@ -1,7 +1,7 @@
-import {combo} from './bonds.js';
+import {combo} from './bonds.js?v=23';
 import {venue} from './routes.js';
-import { TYPES, UNITS, MAPS, phaseName } from './data.js';
-import {scene} from './moments.js';
+import { TYPES, UNITS, MAPS, phaseName } from './data.js?v=23';
+import {scene} from './moments.js?v=23';
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 export function multiplier(u,type,level){
@@ -149,7 +149,7 @@ export class Game{
  start(){
  if(!['ready','between'].includes(this.state))return false;
  if(!this.units.length){this.notify('至少部署一隊再開始。');return false;}
- this.served=false;this.wave++;this.focusDone=0;this.state='running';this.remaining=this.wavePreview(this.wave);this.spawn=.5;this.waveStartDone=this.totalDone;this.notify('第 '+this.wave+' 波｜'+phaseName(this.wave,this.level.waves)+' 開始！');return true;
+ this.prayed=false;this.prayer=0;this.served=false;this.wave++;this.focusDone=0;this.state='running';this.remaining=this.wavePreview(this.wave);this.spawn=.5;this.waveStartDone=this.totalDone;this.notify('第 '+this.wave+' 波｜'+phaseName(this.wave,this.level.waves)+' 開始！');return true;
  }
  spawnEnemy(o){
  const typ=TYPES[o.type];const difficulty=this.level.scale*(1+.13*(this.wave-1))*(1+Math.max(0,this.level.id-5)*.038);
@@ -166,10 +166,18 @@ export class Game{
  tick(dt){
  if(this.state!=='running')return;
  dt=Math.min(.12,dt*this.speed);this.elapsed+=dt;this.skillCD=Math.max(0,this.skillCD-dt);this.boost=Math.max(0,this.boost-dt);
- this.spawn-=dt;
+ this.prayer=Math.max(0,this.prayer-dt);this.spawn-=dt;
  if(this.remaining.length&&this.spawn<=0){const event=this.remaining.shift();this.spawnEnemy(event);this.spawn=event.rush&&this.remaining[0]?.rush ? .29 : Math.max(.37,1.48-this.level.id*.036-this.wave*.065);}
+ if(!this.prayed&&(this.enemies.length>=5||this.enemies.some(e=>e.type==='boss'))){
+  const pastor=this.units.find(t=>t.type==='pastor'&&this.active(t));
+  if(pastor){
+   this.prayed=true;this.prayer=4;pastor.bless=this.elapsed;this.story('prayer',pastor);
+   this.notify('同心禱告 · 全場減速 4 秒');
+   const [x,y]=this.map.slots[pastor.slot];this.effects.push({kind:'pulse',x,y,color:'#ffde86',max:1,life:1})
+  }
+ }
  for(const e of this.enemies){
- if(e.hp<=0)continue;e.slow=Math.max(0,e.slow-dt);const path=this.map.routes[e.route];let move=e.speed*dt*(e.slow>0?.52:1);
+ if(e.hp<=0)continue;e.slow=Math.max(0,e.slow-dt);const path=this.map.routes[e.route];let move=e.speed*dt*(e.slow>0?.52:this.prayer>0?(e.type==="boss"?.80:.60):1);
  while(move>0&&e.node<path.length-1){const target=path[e.node+1],delta=dist([e.x,e.y],target);if(delta<=move){e.x=target[0];e.y=target[1];move-=delta;e.node++;}else{e.x+=(target[0]-e.x)*move/delta;e.y+=(target[1]-e.y)*move/delta;move=0}}
  e.left=dist([e.x,e.y],path[Math.min(e.node+1,path.length-1)])+path.slice(e.node+2).reduce((s,p,k)=>s+dist(p,path[e.node+1+k]),0);if(e.node===path.length-1){e.leak=true;e.hp=0;this.effects.push({kind:'miss',x:859,y:e.y,life:.72,max:.72,color:'#ec6345'});this.health-=e.type==='boss'?17:7;this.totalMiss++;this.notify(TYPES[e.type].name+' 未及時處理，秩序下降。');}
  }
@@ -211,8 +219,8 @@ export class Game{
  }
  this.enemies=this.enemies.filter(e=>e.hp>0);
  this.effects.forEach(f=>f.life-=dt);this.effects=this.effects.filter(f=>f.life>0);
- if(this.health<=0){this.recallRescue();this.health=0;this.state='lost';this.notify('秩序耗盡！重新演練配置。');return}
- if(!this.remaining.length&&!this.enemies.length){this.recallRescue();
+ if(this.health<=0){this.prayer=0;this.recallRescue();this.health=0;this.state='lost';this.notify('秩序耗盡！重新演練配置。');return}
+ if(!this.remaining.length&&!this.enemies.length){this.prayer=0;this.recallRescue();
  this.money+=32+this.wave*6;this.units.forEach(t=>{t.fatigue=Math.max(0,t.fatigue-28);t.resting=false;t.off=0;if(t.bench){t.bench.off=0;t.bench.fatigue=Math.max(0,t.bench.fatigue-28)}});this.storyUntil=0;this.effects=[];
  if(this.wave===this.level.waves){this.state='won';this.notify('任務完成！所有服事團隊同心接力。')}
  else{this.state='between';this.notify('本波結束，補充資源、調整配置後再開始。')}

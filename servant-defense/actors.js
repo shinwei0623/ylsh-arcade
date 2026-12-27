@@ -16,6 +16,9 @@ const moves=[
 ];
 // Fifth row: point, cue, strum, cue headphones, wave, pass tray, serve, signal.
 const handoffs=[[-14,2,40,-9],[-21,-14,29,3],[1,17,36,-12],[-18,-18,35,0],[-24,-8,28,-20],[3,3,38,3],[0,8,36,8],[-19,14,33,-19]];
+colors.push('#35446a');
+moves.push([[-13,10,15,9],[-15,8,28,-26],[-23,-19,24,-21],[-10,20,13,20]]);
+handoffs.push([-16,10,33,-16]);
 function cel(c,i,s,f){
  c.save();c.translate(64,99);c.lineJoin=c.lineCap='round';
  const paint=(col,w=2.7)=>{c.fillStyle=col;c.fill();if(w){c.strokeStyle=ink;c.lineWidth=w;c.stroke()}};
@@ -26,10 +29,10 @@ function cel(c,i,s,f){
  const line=(col,w,...p)=>{path(p);c.strokeStyle=col;c.lineWidth=w;c.stroke()};
  const limb=(col,w,...p)=>{line(ink,w+5,...p);line(col,w,...p)};
  const tired=s===3,up=s===2,active=s===1||s===4,q=beats[s][f],k=q/(up?10:8),color=colors[i],wave=[0,2,4,2,0,-2,-4,-2][f];
- const leap=up?Math.max(0,q)*[1.1,.6,1.35,.9,1.25,.65,.55,1.45][i]:0;
+ const leap=up?Math.max(0,q)*[1.1,.6,1.35,.9,1.25,.65,.55,1.45,.8][i]:0;
  const run=i===7&&active,step=run?wave*2:active?Math.max(0,k)*6:up?k*5:0;
  const waist=tired?3+k*3:up?-Math.min(0,q):active?-k*2:-q*.7;
- const swing=active?Math.round(k*[4,2,4,3,-2,6,5,7][i]):tired?k*[3,-3,4,-4,2,3,5,6][i]:wave*.4;
+ const swing=active?Math.round(k*[4,2,4,3,-2,6,5,7,3][i]):tired?k*[3,-3,4,-4,2,3,5,6,3][i]:wave*.4;
  c.translate(0,-leap);
  for(let d of [-1,1]){
   let dx=d*(10+step),dy=run?Math.min(0,wave*d*2):up?-Math.max(0,k)*(d===1?4:1):0;
@@ -66,11 +69,16 @@ function cel(c,i,s,f){
   oval(x,7,4,2,'#f5927c',0);
   if(tired||(!s&&f===6)||up&&f>=3||i===2&&active)line(ink,2.5,x-3,2,x,tired?3:0,x+3,2);
   else{oval(x,1,2.5,4,ink,0);oval(x+1,0,.9,1,'white',0)}
-  if(i===1||i===5){c.strokeStyle=ink;c.lineWidth=2;c.beginPath();c.arc(x,2,7,0,6.29);c.stroke();line(ink,2,2,2,5,2)}
+  if(i===8||i===1||i===5){c.strokeStyle=ink;c.lineWidth=2;c.beginPath();c.arc(x,2,7,0,6.29);c.stroke();line(ink,2,2,2,5,2)}
  }
  if(tired)oval(5,10,2,1.6,ink,0);else if(active||up)oval(4,9,4,2+Math.abs(wave)*.5,'#b44a46',1.5);else line(ink,1.8,1,8,4,10,7,8);
  c.restore();
  arm(1,r,h);
+ if(i===8){
+ line('#f6cf65',4,-11,-7,-10,18);line('#f6cf65',4,11,-7,10,18);
+ box(l-10,b-15,22,25,3,'#673638');line(gold,3,l+1,b-11,l+1,b+4);line(gold,3,l-4,b-6,l+6,b-6);
+ if(active)for(let d=-1;d<=1;d++)line(gold,2,r+d*6,h-7,r+d*10,h-13-wave*.5)
+ }
  if(i===0){box(l-10,b-13,18,24,3,'#96502e');box(l-8,b-10,14,18,1,paper,0);line(ink,2,l-4,b-12,l+3,b-12);if(active||up){line(ink,3,r,h,r,h-21);poly('#f35e37',r,h-21,r+13,h-17+wave*.4,r,h-10)}}
  if(i===1||i===7){box(r-4,h-11,8,16,3,'#565260');if(i===1)oval(r,h-12,6,6,'#8c8386');else{line(ink,3,r+2,h-10,r+5,h-21);box(r-2,h-8,5,4,1,'#bcec81',0)}if(i===1)box(l-10,b-13,18,21,2,'#733e35')}
  if(i===2){limb('#ba7240',6,-5,11,r+8,h-7);oval(-5,12,16,13,'#e69845');oval(1,10,6,6,'#533327');line(paper,1,-9,15,r+7,h-6)}

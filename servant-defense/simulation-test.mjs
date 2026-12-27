@@ -1,5 +1,5 @@
 import {Game} from './engine.js';import {LEVELS,UNITS} from './data.js';
-function sim(l,lead=0){const g=new Game(l),units=UNITS.filter(u=>u.match.some(t=>l.types.includes(t)));
+function sim(l,lead=0){const g=new Game(l),units=UNITS.filter(u=>u.id!=="pastor"&&u.match.some(t=>l.types.includes(t)));
 units.push(...units.splice(0,lead));
 function invest(){let go=true;while(go){go=false;const have=new Set(g.units.map(t=>t.type));const u=[...units].sort((a,b)=>(have.has(a.id)?1:0)-(have.has(b.id)?1:0)).find(u=>g.money>=u.cost);
 let slot=g.map.slots.map((p,i)=>({i,s:g.map.routes.reduce((sum,r)=>sum+r.slice(1).reduce((n,b,j)=>{const a=r[j],dx=b[0]-a[0],dy=b[1]-a[1],proj=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy)));return n+(Math.hypot(p[0]-a[0]-proj*dx,p[1]-a[1]-proj*dy)<115?1:0)},0),0)})).filter(x=>!g.units.some(t=>t.slot===x.i)).sort((a,b)=>b.s-a.s)[0];
@@ -45,7 +45,7 @@ for(const u of UNITS){
  const e=demo.enemies[0];[e.x,e.y]=demo.map.slots[0];e.hp=1000;demo.tick(.1);
  assert(Math.abs(1000-e.hp-u.power*1.62*1.9)<.001);assert.equal(demo.units[0].work,.1);
 }
-console.log('8 teams: action triggers and power verified')
+console.log('9 teams: action triggers and power verified')
 
 const paths=new Set();
 for(const l of LEVELS.slice(4)){
@@ -84,8 +84,8 @@ console.log('20 distinct route layouts verified');
  console.log('Care tests passed: sharing, meals, rest, overload, reserve swap and recall')
 }
 import {book,combo,handbook} from './bonds.js';
-assert.equal(new Set(book.map(b=>b.name)).size,36);
-assert.equal(new Set(book.map(b=>b.line[0])).size,36);
+assert.equal(new Set(book.map(b=>b.name)).size,45);
+assert.equal(new Set(book.map(b=>b.line[0])).size,45);
 assert(!handbook().includes('undefined'));
 function sample(x,y,event,paired){
  const g=new Game(LEVELS[0]);g.money=300;
@@ -118,7 +118,7 @@ for(const x of UNITS)for(const y of UNITS){
   got.forEach((v,i)=>assert(Math.abs(v-expect[i])<1e-7,bond.name+ev+' '+i))
  }
 }
-console.log('36 combos: all 64 orders, matches, nonmatches, offline states and lines passed')
+console.log('45 combos: all 81 orders, matches, nonmatches, offline states and lines passed')
 import {skills} from './engine.js';
 {
  const g=new Game(LEVELS[0]);g.money=500;g.build(0,'welcome');const t=g.units[0];
@@ -138,7 +138,7 @@ for(const u of UNITS){
  g.money=g.price(t)-1;assert(!g.upgrade(0));g.money++;assert(g.upgrade(0));assert.equal(g.money,0);
  assert(g.direct&&t.offers.length===3);g.sell(0);assert(g.direct);
 }
-console.log('8 teams: unchanged early price, level 3 threshold, command skill and 3 choices passed')
+console.log('9 teams: unchanged early price, level 3 threshold, command skill and 3 choices passed')
 for(const add of [true,false]){
  const g=new Game(LEVELS[0]);g.money=2000;
  for(const slot of [0,2,3,4])assert(g.build(slot,'welcome'));
@@ -153,3 +153,20 @@ for(const add of [true,false]){
  assert(g.start());assert(!g.dispatch(1,add?t:'meal',p));assert(g.rescueUsed)
 }
 console.log('Rescue: both costs, full capacity, reserved post, refund prevention, return and once per battle passed')
+{
+ const g=new Game(LEVELS[0]);g.build(0,'pastor');g.build(1,'pastor');g.start();
+ g.units.forEach(t=>t.cd=99);g.remaining=[];
+ const spawn=type=>{g.spawnEnemy({type,route:0});return g.enemies.at(-1)};
+ function step(e,rate){
+ const {x,y}=e;g.tick(.1);assert(Math.abs(Math.hypot(x-e.x,y-e.y)-e.speed*.1*rate)<1e-6)
+ }
+ const first=spawn('flow');for(let i=0;i<3;i++)spawn('flow');step(first,1);
+ spawn('flow');step(first,.6);assert.equal(g.prayer,4);
+ step(spawn('crowd'),.6);step(spawn('boss'),.8);
+ g.skill();g.units.forEach(t=>t.cd=99);step(first,.52);
+ for(let i=0;i<65;i++)g.tick(.1);
+ step(first,1);assert(g.prayed);
+ g.enemies=[];g.tick(.1);g.start();g.remaining=[];
+ const boss=spawn('boss');g.units.forEach(t=>t.off=.2);step(boss,1);step(boss,1);step(boss,.8);
+ console.log('Pastor: threshold, late arrivals, boss, shared charge, overload, reset and slow priority passed')
+}
