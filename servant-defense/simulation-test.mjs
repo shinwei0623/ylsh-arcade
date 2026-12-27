@@ -32,3 +32,16 @@ for(const level of LEVELS){
 }
 assert.equal(lines.size,24);
 console.log('24 unique scene lines, focus rewards and gate forecasts OK');
+import {multiplier} from './engine.js';
+for(const u of UNITS){
+ const demo=new Game(LEVELS[0]);demo.money=500;
+ assert(demo.build(0,u.id));demo.visualTime=312;
+ assert(demo.upgrade(0));assert.equal(demo.units[0].promotion,312);
+ assert.equal(multiplier(u,u.match[0],1),1.9);
+ assert.equal(multiplier(u,u.match[1],1),1.6);
+ assert.equal(multiplier(u,'boss',24),.77);
+ demo.start();demo.remaining=[];demo.spawnEnemy({route:0,type:u.match[0]});
+ const e=demo.enemies[0];[e.x,e.y]=demo.map.slots[0];e.hp=1000;demo.tick(.1);
+ assert(Math.abs(1000-e.hp-u.power*1.62*1.9)<.001);assert.equal(demo.units[0].work,.1);
+}
+console.log('8 teams: action triggers and power verified')

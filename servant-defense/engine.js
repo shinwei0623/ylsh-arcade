@@ -2,6 +2,9 @@ import { TYPES, UNITS, MAPS, phaseName } from './data.js';
 import {scene} from './moments.js';
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+export function multiplier(u,type,level){
+ return type==='boss' ? .77 : u.match[0]===type ? 1.9 : u.match[1]===type ? 1.60 : level<=4 ? .55 : .36
+}
 export class Game{
  constructor(level,practice=false){
  this.level=level;this.map=MAPS[level.map];this.practice=practice;this.units=[];this.enemies=[];this.effects=[];this.money=level.budget;this.health=100;this.wave=0;this.state='ready';this.speed=1;this.remaining=[];this.spawn=0;this.totalDone=0;this.totalMiss=0;this.elapsed=0;this.skillCD=0;this.boost=0;this.log=[];this.lastMsg='先部署服事小隊，再開始第一波。';this.issued=0;this.uid=0;this.waveStartDone=0;this.limit=Math.min(12,4+Math.floor((level.id-1)/3));this.notify('配置小隊，所有解決的事件將補充資源。');
@@ -16,7 +19,7 @@ export class Game{
  price(t){return Math.round(this.unitInfo(t).cost*(.7+.25*t.lv))}
  upgrade(slot){
  const t=this.units.find(u=>u.slot===slot);if(!t||t.lv>=3||this.money<this.price(t)||this.finished()||this.state==='paused')return false;
- const p=this.price(t);this.money-=p;t.spent+=p;t.lv++;t.fatigue=Math.max(0,t.fatigue-15);this.notify(this.unitInfo(t).name+' 提升至 Lv.'+t.lv);return true;
+ const p=this.price(t);this.money-=p;t.spent+=p;t.lv++;t.promotion=(this.visualTime||0);t.fatigue=Math.max(0,t.fatigue-15);this.notify(this.unitInfo(t).name+' 提升至 Lv.'+t.lv);return true;
  }
  sell(slot){
  const j=this.units.findIndex(u=>u.slot===slot);if(j<0||this.finished()||this.state==='paused')return false;const [t]=this.units.splice(j,1);this.money+=Math.round(t.spent*.7);this.notify('隊伍撤回，返還 70% 資源。');return true;
@@ -80,10 +83,10 @@ export class Game{
  targets.sort((a,b)=>{const m=e=>u.match.includes(e.type)?2:e.type==='boss'?1:0;return m(b)-m(a)||b.node-a.node||(a.hp-b.hp)});
  if(!targets.length)continue;const e=targets[0];
  const synergy=t.type==='program'&&this.units.some(a=>a.type==='worship'&&dist(p,this.map.slots[a.slot])<=180);
- const effective=u.match.includes(e.type)?1.75:e.type==='boss'?.77:(this.level.id<=4?.55:.36);
+ const effective=multiplier(u,e.type,this.level.id);
  const fatigue=1-.55*(t.fatigue/100),boost=this.boost>0?1.6:1;const interference=this.level.id>=9&&this.enemies.some(v=>v.type==='weather'&&dist(p,[v.x,v.y])<95)&&t.type!=='support'&&t.type!=='welcome'&&!support;const technical=this.level.id>=13&&this.enemies.some(v=>v.type==='tech'&&dist(p,[v.x,v.y])<85)&&t.type!=='tech'&&!this.units.some(a=>a.type==='tech'&&dist(p,this.map.slots[a.slot])<155);
  e.hp-=u.power*(1+(t.lv-1)*.62)*effective*fatigue*boost*(synergy?1.2:1)*(technical?.78:1);
- t.fatigue=clamp(t.fatigue+(support?2:5.8)*(1+this.level.id*.023)*(interference?1.7:1),0,100);t.cd=u.interval*(1-(t.lv-1)*.09);
+ t.fatigue=clamp(t.fatigue+(support?2:5.8)*(1+this.level.id*.023)*(interference?1.7:1),0,100);t.work=this.elapsed;t.cd=u.interval*(1-(t.lv-1)*.09);
  if(t.type==='welcome'||t.type==='support')e.slow=Math.max(e.slow,.85);
  this.effects.push({kind:'line',unit:t.type,slot:t.slot,x:p[0],y:p[1],tx:e.x,ty:e.y,color:u.color,life:.38,max:.38});
  if(e.hp<=0){

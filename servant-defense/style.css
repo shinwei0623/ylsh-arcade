@@ -67,3 +67,42 @@ body{background:radial-gradient(ellipse at 47% 0,#526d4c 0,#243e34 38%,#172b29 7
 .intel .focus{border-color:#ffdc74;box-shadow:0 0 0 1px #ffc857,inset 0 0 9px #efaa352f;color:#ffe19b}
 #challenge{color:#ffda89;font-weight:bold}
 @media(max-width:700px){#gospel{gap:7px;font-size:12px;padding:6px 8px;line-height:1.38;min-height:65px}#gospel .portrait{flex-basis:34px;height:34px}#verse{font-size:12px}.roster .unitcard{min-height:63px;gap:1px;padding:4px 1px}.roster .uniticon{height:29px;width:29px}.unitcard strong,.unitcard small{font-size:11px}}
+#gallery{margin-top:12px;background:#233a2bd9;color:#ffe4a6;border-color:#cea260}
+.selectedpanel[hidden]{display:none!important}
+.casting h2{margin:0 30px 8px 0;font-size:21px}
+.casting p{margin:7px 0;font-size:14px;line-height:1.45}
+.castgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.candidate{display:flex;align-items:center;gap:4px;padding:3px 5px;border:2px solid #7e865e;border-radius:10px;background:linear-gradient(110deg,#4e6849,#233d31);color:#ffefc6;text-align:left;box-shadow:0 3px #182e22;min-width:0}
+.candidate.fit{border-color:#ffd675}
+.candidate:active:not(:disabled){transform:translateY(2px)}
+.candidate:disabled{opacity:.54;filter:saturate(.52)}
+.candidate canvas{width:36%;max-width:90px;flex:none;aspect-ratio:1;background:radial-gradient(ellipse at 50% 85%,#1c3423 0 25%,transparent 27%),radial-gradient(closest-side,#f8cd7460,transparent)}
+.candidate span{flex:1;min-width:0}
+.candidate strong,.candidate b,.candidate small{display:block;font-size:14px;line-height:1.48}
+.candidate b{color:#ffdb84}.candidate small{font-size:12px;font-weight:500;color:#eee8cd}
+.poses{display:flex;gap:5px;margin:10px 0}
+.poses button{flex:1;min-height:40px;background:#23392b;color:#ffe5b3;border:1px solid #938d5b;border-radius:7px}
+.poses button[aria-pressed=true]{background:#f6c469;color:#322510}
+.casting .rates{font-size:12px;color:#ffdc82}
+#cancelPick{width:100%;min-height:40px}
+#unpick{flex:0 0 35px;padding:6px}
+@media(min-width:701px){.gamegrid{grid-template-columns:minmax(0,1fr) 260px}.board canvas{max-height:none;width:100%;height:auto}.side .selectedpanel{margin-bottom:8px}}
+@media(max-width:700px){
+ #battle{padding:5px 4px 15px}
+ .missionbar{padding:3px 5px;margin-bottom:6px}
+ .board{border-width:2px}
+ .intel{margin:0 4px 6px}
+ .mapcol.inspecting .selectedpanel{margin:0 0 6px!important}
+ .selectedpanel .actionrow #unpick{flex:0 0 32px}
+ dialog:has(.casting){max-width:calc(100vw - 10px);max-height:95dvh}
+ .modalinner:has(.casting){padding:14px 9px}
+ .castgrid{gap:6px}
+ .candidate{padding:4px 2px;gap:1px}
+ .candidate canvas{width:35%}
+ .candidate strong,.candidate b{font-size:13px}
+ .candidate small{font-size:11px;line-height:1.45;letter-spacing:-.45px}
+ .casting p{font-size:12px}
+ .casting h2{font-size:18px}
+}
+@media(max-width:365px){.candidate canvas{width:30%}.candidate small{font-size:10px}}
+@media(orientation:landscape) and (max-height:540px){.castgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.candidate small{font-size:10px}.candidate canvas{width:32%}.candidate strong,.candidate b{font-size:12px}.modalinner:has(.casting){padding:10px}}
