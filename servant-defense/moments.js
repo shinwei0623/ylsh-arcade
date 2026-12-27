@@ -38,7 +38,9 @@ const live={
  boss:['事情都約好一起來了，還好我們也有約。','我就常與你們同在','太 28:20']
 };
 export function scene(g){return scenes[g.level.id-1]}
+import {signs} from './ministry.js';
 const careLines={
+ ...Object.fromEntries(Object.entries(signs).map(([k,v])=>[k,v.slice(2)])),
  prayer:['牧師說安靜片刻，連突發事件都放慢了腳步。','你們要休息，要知道我是神','詩 46:10'],
  rest:['水壺終於等到主人了，先坐一下吧。','我就使你們得安息。','太 11:28'],
  rotate:['交棒成功！請連同對講機一起交，謝謝。','各人要照所得的恩賜彼此服事','彼前 4:10'],

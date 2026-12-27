@@ -170,3 +170,23 @@ console.log('Rescue: both costs, full capacity, reserved post, refund prevention
  const boss=spawn('boss');g.units.forEach(t=>t.off=.2);step(boss,1);step(boss,1);step(boss,.8);
  console.log('Pastor: threshold, late arrivals, boss, shared charge, overload, reset and slow priority passed')
 }
+import {gifts,signs} from './ministry.js';
+for(let n=0;n<80;n++){
+ const g=new Game(LEVELS[0]);g.money=500;g.build(0,'pastor');g.upgrade(0);g.upgrade(0);const p=g.units[0];
+ assert.equal(new Set(p.offers).size,3);assert(p.offers.every(k=>k in gifts));assert(!g.train(p,'rush'));
+ const funds=g.money;assert(g.train(p,p.offers[0]));assert.equal(g.money,funds-25);assert(!g.train(p,p.offers[1]))
+}
+for(const key of Object.keys(gifts)){
+ const g=new Game(LEVELS[0]);g.money=1000;g.build(0,'pastor');g.build(1,'welcome');g.upgrade(0);g.upgrade(0);
+ const [p,b]=g.units;p.offers=[key];g.train(p,key);g.start();g.spawnEnemy({route:0,type:'boss'});g.enemies[0].hp=5000;
+ if(key==='care')b.off=3;
+ if(key==='renew')b.fatigue=70;
+ if(key==='grace')g.health=0;
+ g.tick(.05);assert.equal(p.triggers,1);assert.equal(moment(g)[0],signs[key][2]);assert(!g.minister(key));
+ if(key==='care')assert(!b.off&&b.fatigue<=55);
+ if(key==='renew')assert(b.fatigue<49);
+ if(key==='vigil')assert.equal(g.prayer,6);
+ if(key==='preach')assert.equal(g.sermon,4);
+ if(key==='grace'){assert.equal(g.health,8);g.given.clear();g.health=0;g.tick(.05);assert.equal(g.state,'lost')}
+}
+console.log('Independent draw, price, one-time effects, lines and grace limit passed')

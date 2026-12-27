@@ -1,3 +1,4 @@
+import {signs} from './ministry.js';
 import {combo} from './bonds.js?v=23';
 import {tint} from './care.js?v=17';
 import {UNITS,TYPES} from './data.js?v=23';
@@ -13,7 +14,7 @@ const themeColors={
  arena:['#839b87','#698678','#4c6256','#ecd0a1'],
  centennial:['#b9a071','#9f8d60','#706446','#f4d7a1']
 };
-import {actor} from './actors.js?v=23';
+import {actor} from './actors.js?v=24';
 const props=new Image();let propsReady=false;props.onload=()=>propsReady=true;props.src='scene-props.webp';
 function prop(c,i,x,y,w,h=w){if(!propsReady)return;const sw=props.naturalWidth/4,sh=props.naturalHeight/2;c.drawImage(props,(i%4)*sw,Math.floor(i/4)*sh,sw,sh,x-w/2,y-h/2,w,h)}
 function rng(n){return ((Math.sin(n*12.9898+78.233)*43758.5453)%1+1)%1}
@@ -83,10 +84,26 @@ function mini(c,x,y,u,t,selected,g,ts,tall){
  else if(upgraded>=0&&upgraded<1040){state=2;frame=Math.floor(upgraded/130)}
  else if((g.state==='running'||g.state==='paused')&&work>=0&&work<.52){state=1;frame=Math.floor(work/.065)}
  else if(fatigue>=60){state=3;frame=Math.floor(ts/155+t.slot)%8}
+ const phase=(g.elapsed-t.cast)/1.4,casting=phase>=0&&phase<1&&t.type==='pastor';
+ if(casting){
+  const n=Object.keys(signs).indexOf(t.skill),[color,icon]=signs[t.skill];
+  const p=reduceMotion.matches?.5:phase;
+  state=5+n;frame=Math.floor(8*p);
+  c.save();c.globalAlpha=Math.min(1,4*(1-p));
+  c.strokeStyle=color;c.lineWidth=3;
+  c.beginPath();c.ellipse(0,12,30+16*p,10+9*p,0,0,Math.PI*2);c.stroke();
+  for(let j=0;j<6;j++){
+   const a=j*Math.PI/3+p*3,side=j%2?1:-1;
+   const px=[side*(24+3*j),43*Math.cos(a),side*(20+30*p),side*(54-30*p),side*(20+28*p)][n];
+   const py=[10-60*p-6*j,32*Math.sin(a)-25,-8-10*j,-14-8*j,-44+Math.sin(p*6.28+j)*15][n];
+   txt(c,icon,px,py,20,color)
+  }
+  c.restore()
+ }
  if(reduceMotion.matches)frame=4;
  const peer=g.pairs.get(t),age=ts-(t.linkTime??NaN);
  c.save();
- if(!reduceMotion.matches&&age>=0&&age<1120&&peer&&g.active(t)&&g.active(peer)){
+ if(!casting&&!reduceMotion.matches&&age>=0&&age<1120&&peer&&g.active(t)&&g.active(peer)){
   const dx=g.map.slots[peer.slot][0]-g.map.slots[t.slot][0],dir=dx<0?-1:1;
   const kind=combo(t,peer).kind;
   const delay=t.slot>peer.slot?{speed:70,slow:160,power:0,load:130}[kind]:0;

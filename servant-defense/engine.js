@@ -7,7 +7,9 @@ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 export function multiplier(u,type,level){
  return type==='boss' ? .77 : u.match[0]===type ? 1.9 : u.match[1]===type ? 1.60 : level<=4 ? .55 : .36
 }
+import {gifts,signs} from './ministry.js';
 export const skills={
+ ...gifts,
  relief:['副手補位','副專長處理力 +35%，主力事件 −15%'],
  crisis:['危機專班','綜合突發處理力 +48%，一般事件 −12%'],
  precision:['精準處理','單次處理力 +25%，出手間隔 +17%'],
@@ -109,15 +111,16 @@ export class Game{
   return !peer||this.pair(this.units.at(-1),peer)
  }
  train(t,key){
-  if(!this.available(t)||t.lv!==3||t.skill||!t.offers?.includes(key)||this.money<fee)return false;
-  this.money-=fee;t.skill=key;t.promotion=this.visualTime||0;
+  const price=t?.type==="pastor"?25:fee;
+  if(!this.available(t)||t.lv!==3||t.skill||!t.offers?.includes(key)||this.money<price)return false;
+  this.money-=price;t.skill=key;t.promotion=this.visualTime||0;
   this.notify(this.unitInfo(t).name+' 習得「'+skills[key][0]+'」。');return true
  }
  price(t){return Math.round(this.unitInfo(t).cost*(t.lv===1?95:thirdRate)/100)}
  upgrade(slot){
  const t=this.units.find(u=>u.slot===slot);if(!t||t.temp||t.lv>=3||this.money<this.price(t)||this.finished()||this.state==='paused')return false;
  const p=this.price(t);this.money-=p;t.spent+=p;t.lv++;if(t.lv===3){
- this.direct=true;const pool=Object.keys(skills);t.offers=[];
+ this.direct=true;const pool=Object.keys(skills).filter(k=>(k in gifts)===(t.type==="pastor"));t.offers=[];
  while(t.offers.length<3)t.offers.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])
  }t.promotion=(this.visualTime||0);t.fatigue=Math.max(0,t.fatigue-15);this.notify(this.unitInfo(t).name+' 提升至 Lv.'+t.lv+(t.lv===3?' · 指揮技能「一鍵搭配」已啟用':''));return true;
  }
@@ -149,7 +152,7 @@ export class Game{
  start(){
  if(!['ready','between'].includes(this.state))return false;
  if(!this.units.length){this.notify('至少部署一隊再開始。');return false;}
- this.prayed=false;this.prayer=0;this.served=false;this.wave++;this.focusDone=0;this.state='running';this.remaining=this.wavePreview(this.wave);this.spawn=.5;this.waveStartDone=this.totalDone;this.notify('第 '+this.wave+' 波｜'+phaseName(this.wave,this.level.waves)+' 開始！');return true;
+ this.given=new Set();this.sermon=0;this.prayed=false;this.prayer=0;this.served=false;this.wave++;this.focusDone=0;this.state='running';this.remaining=this.wavePreview(this.wave);this.spawn=.5;this.waveStartDone=this.totalDone;this.notify('第 '+this.wave+' 波｜'+phaseName(this.wave,this.level.waves)+' 開始！');return true;
  }
  spawnEnemy(o){
  const typ=TYPES[o.type];const difficulty=this.level.scale*(1+.13*(this.wave-1))*(1+Math.max(0,this.level.id-5)*.038);
@@ -163,16 +166,27 @@ export class Game{
  this.units.forEach(t=>{t.fatigue=Math.max(0,t.fatigue-35);t.cd=0});this.enemies.forEach(e=>e.slow=6);
  this.notify('全場協調：7 秒強化、事件減速、疲勞舒緩。');this.effects.push({kind:'pulse',x:450,y:280,life:1,max:1,color:'#ffdb7f'});return true
  }
+ minister(key){
+  if(this.given.has(key)||key==='grace'&&this.saved)return false;
+  const p=this.units.find(t=>t.type==='pastor'&&t.skill===key&&this.active(t));
+  if(!p)return false;
+  this.given.add(key);p.cast=this.elapsed;p.triggers=(p.triggers||0)+1;
+  const [x,y]=this.map.slots[p.slot];
+  this.effects.push({kind:'pulse',x,y,color:signs[key][0],life:.85,max:.85});
+  this.story(key,p);this.notify('牧師 · '+gifts[key][0]+'！'+signs[key][2]+'「'+signs[key][3]+'」'+signs[key][4]);return true
+ }
  tick(dt){
  if(this.state!=='running')return;
  dt=Math.min(.12,dt*this.speed);this.elapsed+=dt;this.skillCD=Math.max(0,this.skillCD-dt);this.boost=Math.max(0,this.boost-dt);
- this.prayer=Math.max(0,this.prayer-dt);this.spawn-=dt;
+ this.sermon=Math.max(0,this.sermon-dt);this.prayer=Math.max(0,this.prayer-dt);this.spawn-=dt;
  if(this.remaining.length&&this.spawn<=0){const event=this.remaining.shift();this.spawnEnemy(event);this.spawn=event.rush&&this.remaining[0]?.rush ? .29 : Math.max(.37,1.48-this.level.id*.036-this.wave*.065);}
  if(!this.prayed&&(this.enemies.length>=5||this.enemies.some(e=>e.type==='boss'))){
   const pastor=this.units.find(t=>t.type==='pastor'&&this.active(t));
   if(pastor){
    this.prayed=true;this.prayer=4;pastor.bless=this.elapsed;this.story('prayer',pastor);
    this.notify('同心禱告 · 全場減速 4 秒');
+   if(this.minister('vigil'))this.prayer=6;
+   if(this.minister('preach'))this.sermon=4;
    const [x,y]=this.map.slots[pastor.slot];this.effects.push({kind:'pulse',x,y,color:'#ffde86',max:1,life:1})
   }
  }
@@ -180,6 +194,13 @@ export class Game{
  if(e.hp<=0)continue;e.slow=Math.max(0,e.slow-dt);const path=this.map.routes[e.route];let move=e.speed*dt*(e.slow>0?.52:this.prayer>0?(e.type==="boss"?.80:.60):1);
  while(move>0&&e.node<path.length-1){const target=path[e.node+1],delta=dist([e.x,e.y],target);if(delta<=move){e.x=target[0];e.y=target[1];move-=delta;e.node++;}else{e.x+=(target[0]-e.x)*move/delta;e.y+=(target[1]-e.y)*move/delta;move=0}}
  e.left=dist([e.x,e.y],path[Math.min(e.node+1,path.length-1)])+path.slice(e.node+2).reduce((s,p,k)=>s+dist(p,path[e.node+1+k]),0);if(e.node===path.length-1){e.leak=true;e.hp=0;this.effects.push({kind:'miss',x:859,y:e.y,life:.72,max:.72,color:'#ec6345'});this.health-=e.type==='boss'?17:7;this.totalMiss++;this.notify(TYPES[e.type].name+' 未及時處理，秩序下降。');}
+ }
+ if(!this.given.has('care')&&this.units.some(t=>t.skill==='care'&&this.active(t))){
+  const target=this.units.filter(t=>t.off||this.active(t)&&t.fatigue>=80).sort((a,b)=>b.off-a.off||b.fatigue-a.fatigue)[0];
+  if(target&&this.minister('care')){target.off=0;target.fatigue=55}
+ }
+ if(!this.given.has('renew')&&this.units.some(t=>this.active(t)&&t.fatigue>=60)&&this.minister('renew')){
+  this.units.filter(t=>this.active(t)).sort((a,b)=>b.fatigue-a.fatigue).slice(0,3).forEach(t=>t.fatigue=Math.max(0,t.fatigue-22))
  }
  for(const t of this.units)this.recover(t,dt);
  for(const [a,b] of this.pairs)if(a.linkTime===null&&this.active(a)&&this.active(b))a.linkTime=b.linkTime=this.visualTime||0;
@@ -198,7 +219,7 @@ export class Game{
  if(hit){t.spark=this.visualTime||0;t.proc=(t.proc||0)+1}
  const synergy=t.type==='program'&&this.units.some(a=>this.active(a)&&a.type==='worship'&&dist(p,this.map.slots[a.slot])<=180);
  const effective=multiplier(u,e.type,this.level.id);
- const fatigue=1-.55*(t.fatigue/100),boost=this.boost>0?1.6:1;const interference=this.level.id>=9&&this.enemies.some(v=>v.type==='weather'&&dist(p,[v.x,v.y])<95)&&t.type!=='support'&&t.type!=='welcome'&&!support;const technical=this.level.id>=13&&this.enemies.some(v=>v.type==='tech'&&dist(p,[v.x,v.y])<85)&&t.type!=='tech'&&!this.units.some(a=>this.active(a)&&a.type==='tech'&&dist(p,this.map.slots[a.slot])<155);
+ const fatigue=1-.55*(t.fatigue/100),boost=this.boost>0?1.6:this.sermon>0?1.16:1;const interference=this.level.id>=9&&this.enemies.some(v=>v.type==='weather'&&dist(p,[v.x,v.y])<95)&&t.type!=='support'&&t.type!=='welcome'&&!support;const technical=this.level.id>=13&&this.enemies.some(v=>v.type==='tech'&&dist(p,[v.x,v.y])<85)&&t.type!=='tech'&&!this.units.some(a=>this.active(a)&&a.type==='tech'&&dist(p,this.map.slots[a.slot])<155);
  const factor=t.skill==='focus'?(e.type===u.match[0]?1.28:.82):
  t.skill==='relief'?(e.type===u.match[1]?1.35:e.type===u.match[0]?.85:1):
  t.skill==='crisis'?(e.type==='boss'?1.48:.88):
@@ -219,6 +240,7 @@ export class Game{
  }
  this.enemies=this.enemies.filter(e=>e.hp>0);
  this.effects.forEach(f=>f.life-=dt);this.effects=this.effects.filter(f=>f.life>0);
+ if(this.health<=0&&this.minister('grace')){this.health=8;this.saved=true}
  if(this.health<=0){this.prayer=0;this.recallRescue();this.health=0;this.state='lost';this.notify('秩序耗盡！重新演練配置。');return}
  if(!this.remaining.length&&!this.enemies.length){this.prayer=0;this.recallRescue();
  this.money+=32+this.wave*6;this.units.forEach(t=>{t.fatigue=Math.max(0,t.fatigue-28);t.resting=false;t.off=0;if(t.bench){t.bench.off=0;t.bench.fatigue=Math.max(0,t.bench.fatigue-28)}});this.storyUntil=0;this.effects=[];

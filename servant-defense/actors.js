@@ -19,6 +19,8 @@ const handoffs=[[-14,2,40,-9],[-21,-14,29,3],[1,17,36,-12],[-18,-18,35,0],[-24,-
 colors.push('#35446a');
 moves.push([[-13,10,15,9],[-15,8,28,-26],[-23,-19,24,-21],[-10,20,13,20]]);
 handoffs.push([-16,10,33,-16]);
+// Pastor: lift both hands, fold in prayer, raise the book, reach out, open arms.
+const blessing=[[-28,-15,31,-17],[-4,-5,5,-5],[-23,-21,34,-6],[-8,12,40,10],[-36,-8,36,-8]];
 function cel(c,i,s,f){
  c.save();c.translate(64,99);c.lineJoin=c.lineCap='round';
  const paint=(col,w=2.7)=>{c.fillStyle=col;c.fill();if(w){c.strokeStyle=ink;c.lineWidth=w;c.stroke()}};
@@ -28,7 +30,7 @@ function cel(c,i,s,f){
  const poly=(col,...p)=>{path(p);c.closePath();paint(col,2)};
  const line=(col,w,...p)=>{path(p);c.strokeStyle=col;c.lineWidth=w;c.stroke()};
  const limb=(col,w,...p)=>{line(ink,w+5,...p);line(col,w,...p)};
- const tired=s===3,up=s===2,active=s===1||s===4,q=beats[s][f],k=q/(up?10:8),color=colors[i],wave=[0,2,4,2,0,-2,-4,-2][f];
+ const tired=s===3,up=s===2,active=s===1||s===4,q=s>=5?[0,1,4,7,8,8,5,2][f]:beats[s][f],k=q/(up?10:8),color=colors[i],wave=[0,2,4,2,0,-2,-4,-2][f];
  const leap=up?Math.max(0,q)*[1.1,.6,1.35,.9,1.25,.65,.55,1.45,.8][i]:0;
  const run=i===7&&active,step=run?wave*2:active?Math.max(0,k)*6:up?k*5:0;
  const waist=tired?3+k*3:up?-Math.min(0,q):active?-k*2:-q*.7;
@@ -45,7 +47,7 @@ function cel(c,i,s,f){
  poly(paper,-8,-8,8,-8,1,4);
  if(i===6)box(-12,2,25,19,3,paper);
  if([0,1,3,7].includes(i)){line(ink,1.8,-8,-5,0,9,9,-5);box(-4,8,9,7,1,paper,1)}
- let [l,b,r,h]=moves[i][0],target=s===4?handoffs[i]:moves[i][s];
+ let [l,b,r,h]=moves[i][0],target=s>=5?blessing[s-5]:s===4?handoffs[i]:moves[i][s];
  [l,b,r,h]=[l,b,r,h].map((v,j)=>v+(target[j]-v)*k);
  if(!s){if(i===0)h-=8+wave*2;if(i===1)b+=wave;if(i===2)b-=wave*1.5;if(i===3)h+=wave;if(i===4)b+=wave*.6;if(i===5)b=h=15-q;if(i===6)l+=wave*.7;if(i===7)h+=wave*2}
  if(active&&i===2)b+=wave*1.7;
@@ -67,7 +69,7 @@ function cel(c,i,s,f){
  if(i===3){line(ink,6,-20,-4,-17,-16,-8,-24,4,-25,15,-19,21,-4);box(-23,-7,10,17,4,'#605976');box(19,-6,6,13,3,'#605976')}
  for(let x of [-5,12]){
   oval(x,7,4,2,'#f5927c',0);
-  if(tired||(!s&&f===6)||up&&f>=3||i===2&&active)line(ink,2.5,x-3,2,x,tired?3:0,x+3,2);
+  if(s===6||s===9||tired||(!s&&f===6)||up&&f>=3||i===2&&active)line(ink,2.5,x-3,2,x,tired?3:0,x+3,2);
   else{oval(x,1,2.5,4,ink,0);oval(x+1,0,.9,1,'white',0)}
   if(i===8||i===1||i===5){c.strokeStyle=ink;c.lineWidth=2;c.beginPath();c.arc(x,2,7,0,6.29);c.stroke();line(ink,2,2,2,5,2)}
  }
@@ -93,8 +95,8 @@ function cel(c,i,s,f){
  c.restore()
 }
 export function sheet(i){
- if(!bank[i]){const a=document.createElement('canvas');a.width=1024;a.height=640;
- const c=a.getContext('2d');for(let s=0;s<5;s++)for(let f=0;f<8;f++){c.save();c.translate(f*128,s*128+12);cel(c,i,s,f);c.restore()}bank[i]=a}
+ if(!bank[i]){const a=document.createElement('canvas');a.width=1024;a.height=i===8?1280:640;
+ const c=a.getContext('2d');for(let s=0;s<(i===8?10:5);s++)for(let f=0;f<8;f++){c.save();c.translate(f*128,s*128+12);cel(c,i,s,f);c.restore()}bank[i]=a}
  return bank[i]
 }
 export function actor(c,i,s,f,x,y,size){c.drawImage(sheet(i),128*(f%8),128*s,128,128,x-size/2,y-size*0.9,size,size)}
