@@ -8,14 +8,64 @@ export function multiplier(u,type,level){
 }
 export class Game{
  constructor(level,practice=false){
- this.level=level;this.map=venue(level,MAPS[level.map]);this.practice=practice;this.units=[];this.enemies=[];this.effects=[];this.money=level.budget;this.health=100;this.wave=0;this.state='ready';this.speed=1;this.remaining=[];this.spawn=0;this.totalDone=0;this.totalMiss=0;this.elapsed=0;this.skillCD=0;this.boost=0;this.log=[];this.lastMsg='先部署服事小隊，再開始第一波。';this.issued=0;this.uid=0;this.waveStartDone=0;this.limit=Math.min(12,4+Math.floor((level.id-1)/3));this.notify('配置小隊，所有解決的事件將補充資源。');
+ this.level=level;this.map=venue(level,MAPS[level.map]);this.practice=practice;this.units=[];this.pairs=new Map();this.enemies=[];this.effects=[];this.money=level.budget;this.health=100;this.wave=0;this.state='ready';this.speed=1;this.remaining=[];this.spawn=0;this.totalDone=0;this.totalMiss=0;this.elapsed=0;this.skillCD=0;this.boost=0;this.log=[];this.lastMsg='先部署服事小隊，再開始第一波。';this.issued=0;this.uid=0;this.waveStartDone=0;this.limit=Math.min(12,4+Math.floor((level.id-1)/3));this.notify('配置小隊，所有解決的事件將補充資源。');
  }
  notify(message){this.lastMsg=message;this.log.unshift(message);this.log=this.log.slice(0,9);}
  unitInfo(t){return UNITS.find(u=>u.id===t.type)}
  build(slot,type){
  if(this.state==='won'||this.state==='lost'||this.state==='paused')return false;
  const u=UNITS.find(u=>u.id===type);if(this.units.length>=this.limit){this.notify("本場人力上限 "+this.limit+" 隊，請先撤回或升級隊伍。");return false;}if(!u||slot<0||slot>=this.map.slots.length||this.units.some(t=>t.slot===slot)||this.money<u.cost){this.notify('資源不足或此崗位已有人。');return false;}
- this.money-=u.cost;this.units.push({placed:this.elapsed,slot,type,lv:1,cd:.1,fatigue:0,spent:u.cost,rotation:0});this.notify(u.name+' 已就位。');return true;
+ this.money-=u.cost;this.units.push({placed:this.elapsed,slot,type,lv:1,cd:.1,fatigue:0,spent:u.cost,rotation:0,off:0,resting:false,bench:null});this.notify(u.name+' 已就位。');return true;
+ }
+ active(t){return !!t&&!t.resting&&!t.off}
+ near(a,b,r){return dist(this.map.slots[a.slot],this.map.slots[b.slot])<=r}
+ care(t){
+  const nearby=(type,r)=>this.units.some(a=>a!==t&&this.active(a)&&a.type===type&&this.near(a,t,r));
+  const meal=nearby('meal',165),support=nearby('support',175),buddy=this.pairs.get(t);
+  return {meal,support,buddy,linked:this.active(t)&&this.active(buddy),rate:(support?4.5:1.45)+(meal?2:0)}
+ }
+ story(key,t){
+  if(this.storyKey===key&&this.storyUntil>this.elapsed)return;
+  this.storyKey=key;this.storyUntil=this.elapsed+6;this.speaker=t.type
+ }
+ available(t){return this.units.includes(t)&&!this.finished()&&this.state!=='paused'}
+ unpair(t){const b=this.pairs.get(t);if(b)this.pairs.delete(b);this.pairs.delete(t)}
+ pair(a,b){
+  if(!this.available(a))return false;
+  if(!b){this.unpair(a);this.notify('已解除搭配。');return true}
+  if(!this.available(b)||a===b||this.pairs.has(b)||!this.near(a,b,210))return false;
+  this.unpair(a);this.pairs.set(a,b);this.pairs.set(b,a);this.story('pair',a);
+  this.notify('搭配成功，雙方各分擔對方 30% 新增疲勞。');return true
+ }
+ rest(t){
+  if(!this.available(t)||t.off||this.state!=='running'||(!t.resting&&t.fatigue<=0))return false;
+  t.resting=!t.resting;t.work=undefined;
+  if(t.resting)this.story('rest',t);
+  this.notify(this.unitInfo(t).name+(t.resting?' 進入休息區，休滿自動回崗。':' 已返回崗位。'));return true
+ }
+ rotate(t){
+  if(!this.available(t)||this.state!=='running'||t.bench?.off||(!t.bench&&this.money<25)||t.fatigue<=0)return false;
+  if(!t.bench){this.money-=25;t.bench={fatigue:0,off:0}}
+  const {fatigue,off}=t;
+  t.fatigue=t.bench.fatigue;t.off=0;t.bench={fatigue,off};t.resting=false;t.rotation++;t.work=undefined;
+  this.story('rotate',t);this.notify(this.unitInfo(t).name+' 已換班，原班進入休息區。');return true
+ }
+ burden(t,amount){
+  if(!this.active(t))return;
+  const old=t.fatigue;t.fatigue=Math.min(100,old+amount);
+  if(t.fatigue>=100){
+   t.off=5;t.work=undefined;this.story('overload',t);this.notify(this.unitInfo(t).name+' 過載，強制休息 5 秒，可輪班。')
+  }else if(old<80&&t.fatigue>=80&&!(this.storyUntil>this.elapsed))this.story('high',t)
+ }
+ recover(t,dt){
+  if(t.bench){
+   t.bench.off=Math.max(0,t.bench.off-dt);t.bench.fatigue=Math.max(0,t.bench.fatigue-10*dt)
+  }
+  if(t.off){t.off=Math.max(0,t.off-dt);t.fatigue=Math.max(0,t.fatigue-12*dt);return}
+  if(t.resting){t.fatigue=Math.max(0,t.fatigue-14*dt);if(!t.fatigue)t.resting=false;return}
+  const {rate,meal}=this.care(t);
+  if(meal&&t.fatigue>5&&!this.served&&!(this.storyUntil>this.elapsed)){this.served=true;this.story('food',this.units.find(a=>a!==t&&this.active(a)&&a.type==='meal'&&this.near(a,t,165)))}
+  t.fatigue=Math.max(0,t.fatigue-rate*dt)
  }
  price(t){return Math.round(this.unitInfo(t).cost*(.7+.25*t.lv))}
  upgrade(slot){
@@ -23,9 +73,9 @@ export class Game{
  const p=this.price(t);this.money-=p;t.spent+=p;t.lv++;t.promotion=(this.visualTime||0);t.fatigue=Math.max(0,t.fatigue-15);this.notify(this.unitInfo(t).name+' 提升至 Lv.'+t.lv);return true;
  }
  sell(slot){
- const j=this.units.findIndex(u=>u.slot===slot);if(j<0||this.finished()||this.state==='paused')return false;const [t]=this.units.splice(j,1);this.money+=Math.round(t.spent*.7);this.notify('隊伍撤回，返還 70% 資源。');return true;
+ const j=this.units.findIndex(u=>u.slot===slot);if(j<0||this.finished()||this.state==='paused')return false;const [t]=this.units.splice(j,1);this.unpair(t);this.money+=Math.round(t.spent*.7);this.notify('隊伍撤回，返還 70% 資源。');return true;
  }
- relocate(from,to){if(this.state==='paused'||this.finished()||this.money<15||to<0||to>=this.map.slots.length||this.units.some(t=>t.slot===to))return false;const t=this.units.find(u=>u.slot===from);if(!t)return false;t.slot=to;t.cd=.2;this.money-=15;this.notify('機動調度完成，消耗 15 資源。');return true}
+ relocate(from,to){if(this.state==='paused'||this.finished()||this.money<15||to<0||to>=this.map.slots.length||this.units.some(t=>t.slot===to))return false;const t=this.units.find(u=>u.slot===from);if(!t)return false;t.slot=to;if(this.pairs.has(t)&&!this.near(t,this.pairs.get(t),210))this.unpair(t);t.cd=.2;this.money-=15;this.notify('機動調度完成，消耗 15 資源。');return true}
  finished(){return this.state==='won'||this.state==='lost'}
  wavePreview(n=this.wave+1){
  const l=this.level,types=l.types;const waveTypes=[];const count=Math.round(7+n*2+l.id*.36);const boss=(n===l.waves&&l.id>=4);
@@ -50,7 +100,7 @@ export class Game{
  start(){
  if(!['ready','between'].includes(this.state))return false;
  if(!this.units.length){this.notify('至少部署一隊再開始。');return false;}
- this.wave++;this.focusDone=0;this.state='running';this.remaining=this.wavePreview(this.wave);this.spawn=.5;this.waveStartDone=this.totalDone;this.notify('第 '+this.wave+' 波｜'+phaseName(this.wave,this.level.waves)+' 開始！');return true;
+ this.served=false;this.wave++;this.focusDone=0;this.state='running';this.remaining=this.wavePreview(this.wave);this.spawn=.5;this.waveStartDone=this.totalDone;this.notify('第 '+this.wave+' 波｜'+phaseName(this.wave,this.level.waves)+' 開始！');return true;
  }
  spawnEnemy(o){
  const typ=TYPES[o.type];const difficulty=this.level.scale*(1+.13*(this.wave-1))*(1+Math.max(0,this.level.id-5)*.038);
@@ -74,20 +124,23 @@ export class Game{
  while(move>0&&e.node<path.length-1){const target=path[e.node+1],delta=dist([e.x,e.y],target);if(delta<=move){e.x=target[0];e.y=target[1];move-=delta;e.node++;}else{e.x+=(target[0]-e.x)*move/delta;e.y+=(target[1]-e.y)*move/delta;move=0}}
  e.left=dist([e.x,e.y],path[Math.min(e.node+1,path.length-1)])+path.slice(e.node+2).reduce((s,p,k)=>s+dist(p,path[e.node+1+k]),0);if(e.node===path.length-1){e.leak=true;e.hp=0;this.effects.push({kind:'miss',x:859,y:e.y,life:.72,max:.72,color:'#ec6345'});this.health-=e.type==='boss'?17:7;this.totalMiss++;this.notify(TYPES[e.type].name+' 未及時處理，秩序下降。');}
  }
+ for(const t of this.units)this.recover(t,dt);
  for(const t of this.units){
+ if(!this.active(t))continue;
  const u=this.unitInfo(t), p=this.map.slots[t.slot];
- const support=this.units.some(a=>a!==t&&a.type==='support'&&dist(p,this.map.slots[a.slot])<175);
- t.fatigue=clamp(t.fatigue-(support?4.5:1.45)*dt,0,100);
+ const {support,buddy,linked}=this.care(t);
  t.cd-=dt;if(t.cd>0)continue;
  const range=u.range+(t.lv-1)*20;
  let targets=this.enemies.filter(e=>e.hp>0&&dist(p,[e.x,e.y])<=range);
  targets.sort((a,b)=>{const m=e=>u.match.includes(e.type)?2:e.type==='boss'?1:0;return m(b)-m(a)||a.left-b.left||(a.hp-b.hp)});
  if(!targets.length)continue;const e=targets[0];
- const synergy=t.type==='program'&&this.units.some(a=>a.type==='worship'&&dist(p,this.map.slots[a.slot])<=180);
+ const synergy=t.type==='program'&&this.units.some(a=>this.active(a)&&a.type==='worship'&&dist(p,this.map.slots[a.slot])<=180);
  const effective=multiplier(u,e.type,this.level.id);
- const fatigue=1-.55*(t.fatigue/100),boost=this.boost>0?1.6:1;const interference=this.level.id>=9&&this.enemies.some(v=>v.type==='weather'&&dist(p,[v.x,v.y])<95)&&t.type!=='support'&&t.type!=='welcome'&&!support;const technical=this.level.id>=13&&this.enemies.some(v=>v.type==='tech'&&dist(p,[v.x,v.y])<85)&&t.type!=='tech'&&!this.units.some(a=>a.type==='tech'&&dist(p,this.map.slots[a.slot])<155);
+ const fatigue=1-.55*(t.fatigue/100),boost=this.boost>0?1.6:1;const interference=this.level.id>=9&&this.enemies.some(v=>v.type==='weather'&&dist(p,[v.x,v.y])<95)&&t.type!=='support'&&t.type!=='welcome'&&!support;const technical=this.level.id>=13&&this.enemies.some(v=>v.type==='tech'&&dist(p,[v.x,v.y])<85)&&t.type!=='tech'&&!this.units.some(a=>this.active(a)&&a.type==='tech'&&dist(p,this.map.slots[a.slot])<155);
  e.hp-=u.power*(1+(t.lv-1)*.62)*effective*fatigue*boost*(synergy?1.2:1)*(technical?.78:1);
- t.fatigue=clamp(t.fatigue+(support?2:5.8)*(1+this.level.id*.023)*(interference?1.7:1),0,100);t.work=this.elapsed;t.cd=u.interval*(1-(t.lv-1)*.09);
+ const load=(support?2:5.8)*(1+this.level.id*.023)*(interference?1.7:1);
+ this.burden(t,load*(linked?.7:1));if(linked)this.burden(buddy,load*.3);
+ t.work=this.elapsed;t.cd=u.interval*(1-(t.lv-1)*.09);
  if(t.type==='welcome'||t.type==='support')e.slow=Math.max(e.slow,.85);
  this.effects.push({kind:'line',unit:t.type,slot:t.slot,x:p[0],y:p[1],tx:e.x,ty:e.y,color:u.color,life:.38,max:.38});
  if(e.hp<=0){
@@ -101,7 +154,7 @@ export class Game{
  this.effects.forEach(f=>f.life-=dt);this.effects=this.effects.filter(f=>f.life>0);
  if(this.health<=0){this.health=0;this.state='lost';this.notify('秩序耗盡！重新演練配置。');return}
  if(!this.remaining.length&&!this.enemies.length){
- this.money+=32+this.wave*6;this.units.forEach(t=>t.fatigue=Math.max(0,t.fatigue-28));this.effects=[];
+ this.money+=32+this.wave*6;this.units.forEach(t=>{t.fatigue=Math.max(0,t.fatigue-28);t.resting=false;t.off=0;if(t.bench){t.bench.off=0;t.bench.fatigue=Math.max(0,t.bench.fatigue-28)}});this.storyUntil=0;this.effects=[];
  if(this.wave===this.level.waves){this.state='won';this.notify('任務完成！所有服事團隊同心接力。')}
  else{this.state='between';this.notify('本波結束，補充資源、調整配置後再開始。')}
  }

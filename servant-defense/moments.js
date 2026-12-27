@@ -38,7 +38,16 @@ const live={
  boss:['事情都約好一起來了，還好我們也有約。','我就常與你們同在','太 28:20']
 };
 export function scene(g){return scenes[g.level.id-1]}
+const careLines={
+ rest:['水壺終於等到主人了，先坐一下吧。','我就使你們得安息。','太 11:28'],
+ rotate:['交棒成功！請連同對講機一起交，謝謝。','各人要照所得的恩賜彼此服事','彼前 4:10'],
+ pair:['兩個人抬一張桌子，終於不用拿下巴開門。','兩個人總比一個人好','傳 4:9'],
+ food:['便當還沒打開，隔壁組已經聞到盼望了。','我就是生命的糧。','約 6:35'],
+ high:['嘴上說還可以，雙腳已經在找椅子了。','你們各人的重擔要互相擔當','加 6:2'],
+ overload:['連麥克風都有休息架，你也該坐一下啦！','凡勞苦擔重擔的人可以到我這裡來','太 11:28']
+};
 export function moment(g){
+ if(g.storyUntil>g.elapsed)return careLines[g.storyKey];
  const [kind,...special]=scene(g);
  if(g.enemies.some(e=>e.type==='boss'))return g.level.id===24?special:live.boss;
  if(g.state==='ready'||g.wave===1&&g.state!=='between'||g.state==='won')return special;

@@ -1,3 +1,4 @@
+import {tint} from './care.js';
 import {UNITS,TYPES} from './data.js';
 const round=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r);};
 const fill=(c,x,y,w,h,r,col)=>{c.fillStyle=col;round(c,x,y,w,h,r);c.fill()};
@@ -69,20 +70,25 @@ function mapBase(c,g){
 
 }
 function mini(c,x,y,u,t,selected,g,ts,tall){
- c.save();const idx=UNITS.indexOf(u),{lv,fatigue}=t;
+ c.save();const topEdge=y<100,idx=UNITS.indexOf(u),{lv,fatigue}=t;
  c.translate(x,y);c.scale(tall?1.14:1,tall?1.14/1.34:1);x=y=0;
  c.fillStyle='#382f2180';c.beginPath();c.ellipse(x+2,y+17,25,12,.1,0,Math.PI*2);c.fill();
  c.fillStyle='#544f34';c.beginPath();c.ellipse(x,y+12,25,13,0,0,Math.PI*2);c.fill();
  c.fillStyle=u.color;c.beginPath();c.ellipse(x,y+9,23,12,0,0,Math.PI*2);c.fill();c.strokeStyle=selected?'#fff3b8':'#684c32';c.lineWidth=selected?3:2;c.stroke();
  const upgraded=ts-t.promotion,work=g.elapsed-t.work;
  let state=0,frame=Math.floor(ts/185+idx+t.slot*3)%8;
- if(upgraded>=0&&upgraded<1040){state=2;frame=Math.floor(upgraded/130)}
+ if(t.off||t.resting){state=3;frame=Math.floor(ts/180+t.slot)%8}
+ else if(upgraded>=0&&upgraded<1040){state=2;frame=Math.floor(upgraded/130)}
  else if((g.state==='running'||g.state==='paused')&&work>=0&&work<.52){state=1;frame=Math.floor(work/.065)}
  else if(fatigue>=60){state=3;frame=Math.floor(ts/155+t.slot)%8}
  if(reduceMotion.matches)frame=4;
  actor(c,idx,state,frame,0,13,101);
  fill(c,x-17,y+13,34,13,5,'#38422c');txt(c,u.short+' '+lv,x,y+20,10,'#fff0be','center',900);
- if(fatigue>60){fill(c,x-18,y-66,36,4,2,'#4d4d30');fill(c,x-18,y-66,36*fatigue/100,4,2,'#d96f48')}
+ if(topEdge)c.translate(0,117);const col=tint(t);
+ const tag=t.off?'停'+Math.ceil(t.off):t.resting?'休'+Math.ceil(fatigue/14):Math.floor(fatigue)+'%';
+ fill(c,-33,-91,66,30,7,'#1c2a24f5');
+ txt(c,tag,0,-79,21,col,'center',900);
+ fill(c,-28,-69,56,5,2,'#607466');fill(c,-28,-69,56*fatigue/100,5,2,col);
  c.restore()
 }
 export function drawMap(canvas,g,selectedSlot=-1,selectedUnit=null,ts=0){
@@ -110,6 +116,13 @@ export function drawMap(canvas,g,selectedSlot=-1,selectedUnit=null,ts=0){
  const sel=g.units.find(t=>t.slot===selectedSlot),sinfo=sel?UNITS.find(u=>u.id===sel.type):selectedUnit;
  const point=g.map.slots[selectedSlot];
  if(sinfo&&point){c.fillStyle=sinfo.color+'20';c.strokeStyle=sinfo.color+'b0';c.lineWidth=2;c.setLineDash([6,6]);c.beginPath();c.arc(...point,sinfo.range+(sel?sel.lv-1:0)*20,0,Math.PI*2);c.fill();c.stroke();c.setLineDash([]);}
+ if(sel&&['meal','support'].includes(sel.type)&&g.active(sel)){
+ c.save();c.setLineDash([9,6]);c.beginPath();c.arc(...point,sel.type==='meal'?165:175,0,Math.PI*2);c.strokeStyle='#066448';c.lineWidth=4;c.stroke();c.restore()
+ }
+ for(const [a,b] of g.pairs){
+ if(a.slot>b.slot)continue;
+ c.save();c.setLineDash([9,6]);stroke(c,[g.map.slots[a.slot],g.map.slots[b.slot]],g.active(a)&&g.active(b)?'#067777':'#686859',6);c.restore()
+ }
  g.map.slots.forEach(([x,y],i)=>{
  const t=g.units.find(t=>t.slot===i);if(!t){
  c.fillStyle='#423b2666';c.beginPath();c.ellipse(x+2,y+8,23,16,0,0,6.283);c.fill();c.fillStyle=selectedSlot===i?'#ffdfa0':'#758450';c.strokeStyle=selectedSlot===i?'#fff9d3':'#f4d69a';c.lineWidth=selectedSlot===i?3:2;c.beginPath();c.ellipse(x,y,22,17,0,0,6.283);c.fill();c.stroke();txt(c,'+',x,y,23,selectedSlot===i?'#5f4b24':'#fff0c4');}

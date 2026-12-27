@@ -4,8 +4,8 @@ units.push(...units.splice(0,lead));
 function invest(){let go=true;while(go){go=false;const have=new Set(g.units.map(t=>t.type));const u=[...units].sort((a,b)=>(have.has(a.id)?1:0)-(have.has(b.id)?1:0)).find(u=>g.money>=u.cost);
 let slot=g.map.slots.map((p,i)=>({i,s:g.map.routes.reduce((sum,r)=>sum+r.slice(1).reduce((n,b,j)=>{const a=r[j],dx=b[0]-a[0],dy=b[1]-a[1],proj=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy)));return n+(Math.hypot(p[0]-a[0]-proj*dx,p[1]-a[1]-proj*dy)<115?1:0)},0),0)})).filter(x=>!g.units.some(t=>t.slot===x.i)).sort((a,b)=>b.s-a.s)[0];
 if(u&&slot&&g.units.length<Math.min(g.limit,units.length+3)){go=g.build(slot.i,u.id)}else{const t=g.units.find(t=>t.lv<3&&g.money>=g.price(t));if(t)go=g.upgrade(t.slot)}}}
-invest();while(!g.finished()){if(!g.start())throw Error('start failed');let n=0;while(g.state==='running'&&n++<30000){if(g.skillCD===0&&g.enemies.length>6)g.skill();g.tick(.05)}if(n>=30000)throw Error('loop');invest()}return [l.id,g.state,g.health,g.totalDone,g.totalMiss,g.units.length,Math.round(g.elapsed)];}
-const all=LEVELS.map(l=>sim(l,l.id===24?7:0));
+invest();while(!g.finished()){if(!g.start())throw Error('start failed');let n=0;while(g.state==='running'&&n++<30000){if(g.skillCD===0&&g.enemies.length>6)g.skill();for(const t of g.units)if(t.fatigue>=76&&(!t.bench||t.bench.fatigue<25))g.rotate(t);g.tick(.05)}if(n>=30000)throw Error('loop');invest()}return [l.id,g.state,g.health,g.totalDone,g.totalMiss,g.units.length,Math.round(g.elapsed)];}
+const all=LEVELS.map(l=>sim(l,l.id===24?7:l.id===21?1:0));
 console.table(all);
 if(all.some(l=>l[1]!=='won'))throw Error('mission failed with planned deployment');
 const first=new Game(LEVELS[0]);if(first.start())throw new Error('wave started without deployment');
@@ -65,3 +65,21 @@ for(const l of LEVELS.slice(4)){
 }
 assert.equal(paths.size,20);
 console.log('20 distinct route layouts verified');
+{
+ const g=new Game(LEVELS[0]);g.money=1000;
+ g.build(0,'welcome');g.build(1,'meal');g.build(2,'support');
+ const [a,b,d]=g.units;
+ assert(g.pair(a,b));assert.equal(g.care(a).rate,3.45);
+ assert(!g.pair(d,b));g.start();
+ g.remaining=[];g.spawnEnemy({route:0,type:'crowd'});const e=g.enemies[0];e.hp=5000;
+ [e.x,e.y]=g.map.slots[0];b.cd=d.cd=3;g.tick(.1);
+ assert(Math.abs(a.fatigue/b.fatigue-7/3)<.001);
+ b.fatigue=60;assert(g.rest(b));assert(!g.care(a).linked);assert(!g.care(a).meal);
+ g.recover(b,1);assert.equal(b.fatigue,46);assert(g.rest(b));assert(g.care(a).linked);
+ const cash=g.money;g.burden(a,100);assert.equal(a.off,5);assert(!g.active(a));
+ assert(g.rotate(a));assert.equal(g.money,cash-25);assert.equal(a.fatigue,0);assert.equal(a.bench.off,5);
+ a.fatigue=40;assert(!g.rotate(a));g.recover(a,5);assert(g.rotate(a));assert.equal(a.fatigue,50);assert.equal(g.money,cash-25);
+ g.burden(a,100);g.recover(a,5);assert.equal(a.fatigue,40);assert(g.active(a));
+ g.sell(b.slot);assert(!g.pairs.size);
+ console.log('Care tests passed: sharing, meals, rest, overload, reserve swap and recall')
+}

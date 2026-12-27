@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172a34"><title>服事大作戰｜Servant Defense</title><meta property="og:type" content="website"><meta property="og:url" content="https://shinwei0623.github.io/ylsh-arcade/servant-defense/"><meta property="og:image" content="https://shinwei0623.github.io/ylsh-arcade/servant-defense/keyart.webp"><meta property="og:title" content="服事大作戰｜Servant Defense"><meta property="og:description" content="從主日到百週年聯合禮拜，24 關服事策略塔防。"><meta name="description" content="從主日新手到百週年聯合禮拜，部署同工、協調支援、守護每一次聚會。"><link rel="stylesheet" href="style.css?v=15"></head>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172a34"><title>服事大作戰｜Servant Defense</title><meta property="og:type" content="website"><meta property="og:url" content="https://shinwei0623.github.io/ylsh-arcade/servant-defense/"><meta property="og:image" content="https://shinwei0623.github.io/ylsh-arcade/servant-defense/keyart.webp"><meta property="og:title" content="服事大作戰｜Servant Defense"><meta property="og:description" content="從主日到百週年聯合禮拜，24 關服事策略塔防。"><meta name="description" content="從主日新手到百週年聯合禮拜，部署同工、協調支援、守護每一次聚會。"><link rel="stylesheet" href="style.css?v=16"></head>
 <body>
-<header class="mast"><button id="homeLogo" class="brand" aria-label="回戰役地圖"><span class="brandmark">✚</span><span><strong>服事大作戰</strong><small>SERVANT DEFENSE</small></span></button><div class="header-actions"><button id="music" class="ghost" aria-pressed="false" aria-label="開啟配樂">♫ 音樂</button><button id="help" class="ghost">玩法手冊</button><button id="campaignBtn" class="ghost hide" >戰役地圖</button><span class="version">v1.5</span></div></header>
+<header class="mast"><button id="homeLogo" class="brand" aria-label="回戰役地圖"><span class="brandmark">✚</span><span><strong>服事大作戰</strong><small>SERVANT DEFENSE</small></span></button><div class="header-actions"><button id="music" class="ghost" aria-pressed="false" aria-label="開啟配樂">♫ 音樂</button><button id="help" class="ghost">玩法手冊</button><button id="campaignBtn" class="ghost hide" >戰役地圖</button><span class="version">v1.6</span></div></header>
 <main id="home">
  <section class="hero">
  <div class="herotext"><div class="kicker">SERVANT DEFENSE</div><h1>服事<span>大作戰</span></h1><p class="tagline">同心同行 · 守護每一場聚會</p><div class="heroactions"><button class="primary" id="continueBtn">開始服事</button><button class="ghost" id="practiceBtn">自由演練</button></div><button id="gallery" class="ghost">同工圖鑑</button><div class="progressline"><strong id="homeProgress">0 / 24</strong><span>關完成</span><span id="starTotal">☆ 0 / 72</span></div></div>
@@ -22,17 +22,17 @@
  <div class="boardwrap"><div class="board"><canvas id="map" aria-label="服事小隊配置地圖，點選加號部署隊伍"></canvas><span class="boardtag" id="boardTag">配置階段</span><div class="mapkey"><span>▣ 配置點</span><span>● 突發事件</span><span>▪ 路線</span></div></div>
  </div>
  <div class="battlecontrols"><button id="startWave" class="primary">開始第一波</button><button id="pause" class="ghost">暫停</button><button id="speed" class="ghost">速度 ×1</button><button id="skill" class="skill">✚ 全場協調</button></div>
- <div id="gospel"><span class="portrait uniticon has-sprite" aria-hidden="true"></span><div><strong id="quip"></strong><div id="verse"></div></div></div>
+ <div class="station"><span>疲勞　<i>正常</i> · <i>吃力</i> · <i>疲勞</i> · <i>危急</i></span><button class="ghost" id="lounge">休息區</button></div><div id="gospel"><span class="portrait uniticon has-sprite" aria-hidden="true"></span><div><strong id="quip"></strong><div id="verse"></div></div></div>
  <div id="toast" class="notice" role="status">點地圖 ＋ 選擇同工。</div>
 
  </div>
  <aside class="side">
  <section class="panel"><div class="panelhead"><h2>當前任務</h2><span id="phase">會前準備</span></div><p id="challenge"></p><p id="missionDesc"></p></section>
- <section class="panel selectedpanel"><div class="panelhead"><h2 id="selectedTitle">崗位配置</h2><span id="selectedTag"></span></div><div id="selectedDetail">選擇地圖上的空崗位或小隊。</div><div class="actionrow"><button id="unpick" class="ghost" aria-label="收起小隊操作">×</button><button id="deploy" class="primary hide">部署</button><button id="upgrade" class="primary hide">訓練升級</button><button id="move" class="ghost hide">調度</button><button id="sell" class="ghost hide">撤回</button></div></section>
+ <section class="panel selectedpanel"><div class="panelhead"><h2 id="selectedTitle">崗位配置</h2><span id="selectedTag"></span></div><div id="careInfo"></div><div class="carebuttons"><button id="rest">休息</button><button id="rotate">輪班</button><button id="pair">搭配</button></div><div id="selectedDetail">選擇地圖上的空崗位或小隊。</div><div class="actionrow"><button id="unpick" class="ghost" aria-label="收起小隊操作">×</button><button id="deploy" class="primary hide">部署</button><button id="upgrade" class="primary hide">訓練升級</button><button id="move" class="ghost hide">調度</button><button id="sell" class="ghost hide">撤回</button></div></section>
  <section class="panel"><div class="panelhead"><h2>服事紀錄</h2><span id="eventPhase"></span></div><div id="log" class="log"></div></section>
  </aside></div>
 </main>
 <dialog id="modal"><div class="modalinner"><button id="closeModal" class="close" aria-label="關閉">×</button><div id="modalContent"></div></div></dialog>
 <footer>依教會服事分工改編。場景、人數和事件為虛構演練，不含真實同工名單。</footer>
-<script type="module" src="app.js?v=15"></script>
+<script type="module" src="app.js?v=16"></script>
 </body></html>

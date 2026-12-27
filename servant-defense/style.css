@@ -106,3 +106,14 @@ body{background:radial-gradient(ellipse at 47% 0,#526d4c 0,#243e34 38%,#172b29 7
 }
 @media(max-width:365px){.candidate canvas{width:30%}.candidate small{font-size:10px}}
 @media(orientation:landscape) and (max-height:540px){.castgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.candidate small{font-size:10px}.candidate canvas{width:32%}.candidate strong,.candidate b{font-size:12px}.modalinner:has(.casting){padding:10px}}
+.station{display:flex;align-items:center;justify-content:space-between;gap:4px;color:#f8e1b4;font-size:13px;margin-bottom:6px}
+.station i{font-style:normal;font-weight:800;color:#a6efa0}.station i:nth-child(2){color:#ffe372}.station i:nth-child(3){color:#ffac63}.station i:nth-child(4){color:#ff8571}
+.station button{padding:7px 13px;font-size:13px;min-height:35px}
+.carebuttons{display:flex;gap:6px;margin:6px 0}
+.carebuttons button,.carecard{background:#203d32;border:1px solid #9bb48a;border-radius:7px;color:#f9e8c5;font-size:14px;padding:9px 3px;flex:1;font-weight:700}
+#careInfo{font-size:13px;color:#ffdc8f;line-height:1.55}
+.carecard{display:block;text-align:left;padding:12px;width:100%;margin:10px 0}
+.carecard small{display:block;color:#d4e4b8;margin-top:6px}
+.careguide dt{color:#ffda89;font-weight:750;margin-top:15px}
+.careguide dd{margin:4px 0 0;line-height:1.65;color:#f1ead0;font-size:14px}
+@media(max-width:700px){.station{font-size:12px;padding:0 3px}.carebuttons button{font-size:13px}#careInfo{font-size:12px}.selectedpanel .panelhead span{font-size:12px}}
