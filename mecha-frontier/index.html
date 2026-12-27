@@ -7,9 +7,13 @@
 #grip{color:#ffbd2c;pointer-events:auto;cursor:grab;width:83px;height:83px;border-style:solid;box-shadow:0 0 18px #ffb10055}
 #spot[hidden],#grip[hidden]{display:none}
 @media(max-height:540px){#tools,#rack{position:absolute;bottom:65px;left:1%;width:105px}#rack{left:auto;right:1%}#tools button,#rack button{margin:2px;padding:8px}#msg{font-size:11px;left:28%;right:31%}}
+#fight{position:absolute;inset:0;pointer-events:none}body:has(#fight:not([hidden])) footer,body:has(#fight:not([hidden])) #msg{display:none}
+#hud,#pad{position:absolute;left:4%;right:4%;text-align:center}#hud{top:18%}#pad{bottom:6%}#pad button{padding:16px 13px;margin:2px}#pad button:active{background:#76f6df;color:#102331}#hud progress{width:32%;accent-color:#47fbd5;height:16px}#hud #foe{accent-color:#ff4866}#status{margin-top:12px;text-shadow:0 2px 4px black}#duel{background:#a63a24;border-color:#f97}
+@media(max-height:540px){#hud{top:3%;left:27%;right:29%;font-size:12px}#hud progress{width:24%}#pad{bottom:1%}#pad button{padding:8px 16px}#status{margin-top:2px}#tools{bottom:40px}}
+@media(max-width:375px){#tools button{padding:8px;font-size:13px}}
 </style><body><script src="engine.js">
-</script><header><div><small id=tag>MF–01 / V0.3</small><h1 id=title1>機甲紀元</h1></div><div><button id=sound>音效 開</button> <button id=reset>↺ 復位</button></div></header>
-<div id=msg></div><div id=spot hidden>＋</div><div id=grip hidden></div><footer><div id=tools><button id=manual>手動組裝</button><button id=dress>自由換裝</button></div><div id=rack hidden></div><button id=exit hidden>離開組裝</button><div id=info></div><nav id=bar></nav> <button id=go class=hot></button></footer>
+</script><header><div><small id=tag>MF–01 / V0.4</small><h1 id=title1>機甲紀元</h1></div><div><button id=sound>音效 開</button> <button id=reset>↺ 復位</button></div></header>
+<div id=msg></div><div id=spot hidden>＋</div><div id=grip hidden></div><section id=fight hidden><div id=hud>我方 <progress id=mine max=100></progress>　<progress id=foe max=120></progress> 敵方<div id=status></div></div><div id=pad><button id=back>機庫</button><button id=again>重戰</button><br><button id=left>◀</button><button id=right>▶</button>　<button id=leap></button><button id=strike class=hot></button></div></section><footer><div id=tools><button id=duel>鐵甲擂台</button><button id=manual>手動組裝</button><button id=dress>自由換裝</button></div><div id=rack hidden></div><button id=exit hidden>離開組裝</button><div id=info></div><nav id=bar></nav> <button id=go class=hot></button></footer>
 <script>
 const T=THREE,$=id=>document.getElementById(id),r=new T.WebGLRenderer({alpha:true,antialias:true}),c=r.domElement,S=new T.Scene,C=new T.OrthographicCamera(-5,5,5,-5,.1,120)
 document.body.prepend(c);r.setPixelRatio(Math.min(devicePixelRatio,1.7))
@@ -91,14 +95,14 @@ let warm=new T.PointLight(0xffad42,19,9);lamp.add(warm);warm.position.set(-.5,1.
 for(let i=0;i<3;i++){let book=group(world,-4,-.32+i*.34,6.87);book.rotation.y=i*.09;box(book,[O,D,Y][i],0,0,0,4.7,.31,2.44,.04);box(book,W,0,0,.1,4.58,.21,2.28)}
 disc(world,W,4.39,.11,6.81,1,1.4);disc(world,0x492b1a,4.39,.84,6.81,.86,.04);mesh(world,new T.TorusGeometry(.51,.14,8,28),W,5.43,.32,6.81).rotation.x=1.57
 
-let play=false,n=10,auto=0,yaw=-.48,pitch=.28,zoom=1,drag=null
-function camera(){let ratio=innerWidth/innerHeight,size=play?Math.max(7.4,8.25/ratio):Math.max(5.2,4.22/ratio)*zoom
+let battle=false;let play=false,n=10,auto=0,yaw=-.48,pitch=.28,zoom=1,drag=null
+function camera(){let ratio=innerWidth/innerHeight,size=battle?Math.max(5,6.45/ratio):play?Math.max(7.4,8.25/ratio):Math.max(5.2,4.22/ratio)*zoom
 C.top=size;C.bottom=-size;C.left=-size*ratio;C.right=size*ratio
-C.up.set(0,1,0);if(play)C.position.set(0,22,14);else C.position.set(0,Math.sin(pitch)*30,Math.cos(pitch)*30)
+C.up.set(0,1,0);if(battle)C.position.set(0,5,30);else if(play)C.position.set(0,22,14);else C.position.set(0,Math.sin(pitch)*30,Math.cos(pitch)*30)
 C.lookAt(0,0,0);C.setViewOffset(innerWidth,innerHeight,0,innerHeight*(innerHeight<540?.044:.036),innerWidth,innerHeight);C.updateProjectionMatrix()}
 onresize=()=>{r.setSize(innerWidth,innerHeight);camera()};onresize()
 function ui(){
-$('tag').textContent=play?'01 / MIDNIGHT DESK':'MF–01 / V0.3'
+$('tag').textContent=play?'01 / MIDNIGHT DESK':'MF–01 / V0.4'
 $('title1').textContent=play?'午夜書桌':'機甲紀元'
 $('reset').textContent=play?'↺ 重玩':'↺ 復位'
 $('bar').replaceChildren()
@@ -126,7 +130,7 @@ let scan=group(world);disc(scan,D,0,.4,0,.93,.7);disc(scan,R,0,.77,0,.85,.07);di
 let units=[bot,head,hand],active=0,win=false,key=false,open=false,hits=0,start=0,dest=null,notice='',until=0,clock=0
 function say(t){notice=t;until=performance.now()+1800}
 function attach(i){let g=units[i];bot.add(g);g.position.copy(g.home);g.scale.setScalar(1);g.rotation.set(0,0,0)}
-function mode(v){setup();beep("motor");play=v;auto=0;lab.visible=!v;world.visible=v;attach(1);attach(2);(v?world:lab).add(bot);bot.scale.setScalar(v?.32:1);bot.position.set(v?-5:0,v?.93:0,v?2:0);bot.rotation.set(0,0,0);n=10;parts.forEach(g=>{g.position.copy(g.home);g.rotation.set(0,0,0)});zoom=1;pitch=.28;yaw=-.48;active=hits=until=clock=0;key=open=win=false;gate.visible=true;dest=null;start=performance.now();camera();ui()}
+function mode(v){leave();setup();beep("motor");play=v;auto=0;lab.visible=!v;world.visible=v;attach(1);attach(2);(v?world:lab).add(bot);bot.scale.setScalar(v?.32:1);bot.position.set(v?-5:0,v?.93:0,v?2:0);bot.rotation.set(0,0,0);n=10;parts.forEach(g=>{g.position.copy(g.home);g.rotation.set(0,0,0)});zoom=1;pitch=.28;yaw=-.48;active=hits=until=clock=0;key=open=win=false;gate.visible=true;dest=null;start=performance.now();camera();ui()}
 $('reset').onclick=()=>mode(play);$('go').onclick=()=>mode(!play||win)
 function select(i){beep(i===3?"lock":"motor");if(win)return;dest=null
 if(i===3){if(bot.position.x<1&&open){say('先讓本體完全通過閘門！');return}attach(1);attach(2);i=0;open=false;gate.visible=true;say('部件已歸位')}
@@ -146,15 +150,15 @@ if(!play){let m=ray.intersectObjects(parts,true)[0]?.object;if(m)$('info').textC
 if(win)return;ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-.2),pt);dest={x:Math.max(-6.28,Math.min(6.28,pt.x)),z:Math.max(-4,Math.min(4,pt.z))}}
 let last=0
 function tick(t){requestAnimationFrame(tick);let dt=Math.min(.05,(t-last)/1000);last=t
-if(manual){stage();r.render(S,C);return}if(!play){if(auto&&t>=auto){n++;beep(n===10?"lock":"snap");fx=1;auto=n===10?0:t+560;ui()}
+if(battle){fightFrame(dt);r.render(S,C);return}if(manual){stage();r.render(S,C);return}if(!play){if(auto&&t>=auto){n++;beep(n===10?"lock":"snap");fx=1;auto=n===10?0:t+560;ui()}
 if(auto){
 let u=Math.max(0,Math.min(1,(n-film+1-(auto-t)/560)/(11-film)))
 yaw=-1.53+1.99*(.5-.5*Math.cos(Math.PI*u));pitch=.12+.42*Math.sin(Math.PI*u);zoom=1.08-.13*Math.sin(Math.PI*u);camera()
 }
 fx*=Math.exp(-dt*5);flash.intensity=fx*9;halo.scale.setScalar(1+fx*.17)
 bot.rotation.y=yaw;bot.position.y=.05*Math.sin(t*.002)
-parts.forEach((g,i)=>{let target=g.home.clone();if(i>=n)target.add(g.delta);g.rotation.y+=((i>=n?g.delta.x*.26:0)-g.rotation.y)*dt*7;g.position.lerp(target,1-Math.exp(-dt*9))})
-bot.scale.setScalar(bot.scale.x+((n===10?1:.79)-bot.scale.x)*dt*6)
+parts.forEach((g,i)=>{g.rotation.x=g.rotation.z=0;let target=g.home.clone();if(i>=n)target.add(g.delta);g.rotation.y+=((i>=n?g.delta.x*.26:0)-g.rotation.y)*dt*7;g.position.lerp(target,1-Math.exp(-dt*9))})
+if(n===10&&!auto)idle(t);bot.scale.setScalar(bot.scale.x+((n===10?1:.79)-bot.scale.x)*dt*6)
 }else if(!win){
 let g=units[active],p=g.position,b=bot.position
 function near(o,x,z){return Math.hypot(o.position.x-x,o.position.z-z)<(o===head&&gear[0]?1.96:o===hand&&gear[1]?1.8:.96)}
@@ -224,7 +228,7 @@ function kitUI(){
  if(custom){
  $('rack').replaceChildren()
  gear.forEach((on,i)=>{let btn=document.createElement('button');btn.className=on?'on':'';btn.textContent=[['標準眼','廣域鏡'],['標準拳','磁力爪'],['步行腿','噴射靴']][i][+on]
- btn.onclick=()=>{gear[i]=!gear[i];try{localStorage.mf03=JSON.stringify(gear)}catch{}beep('lock');fx=1;kitUI();$('msg').textContent=gear[i]?['頭艙展開掃描波，範圍加倍','右臂遠距供電，移速降低','移動時騰空加速，可飛越掃地機'][i]:['近距離掃描','快速移動，貼近圓台供電','地面步行，需閃避掃地機'][i]};$('rack').append(btn)})
+ btn.onclick=()=>{gear[i]=!gear[i];try{localStorage.mf03=JSON.stringify(gear)}catch{}beep('lock');fx=1;kitUI();$('msg').textContent=gear[i]?['掃描加倍 · 擂台提前鎖定弱點 +10','遠距供電 · 擂台遠距拉敵，攻速較慢','飛越掃地機 · 擂台高速長跳'][i]:['近距離掃描','快速移動，貼近圓台供電','地面步行，需閃避掃地機'][i]};$('rack').append(btn)})
  $('info').textContent='點選切換裝備 · 配置自動保留'
  }
  if(manual){$('msg').textContent='拖曳黃色零件到青色定位圈';$('info').textContent=n+' / 9　'+parts[order[n]].label;spot.style.borderColor='#5bffe4'}
@@ -255,6 +259,101 @@ grip.onpointerup=e=>{
  if(Math.hypot(x-e.clientX,y-e.clientY)>48){beep('hit');$('msg').textContent='再靠近青色圈一點，放手即可吸附';return}
  parts[order[n]].position.copy(parts[order[n]].home);n++;fx=1;beep('snap')
  if(n===9){setup();yaw=-.48;n=10;beep('win');ui();$('msg').textContent='九組零件已鎖定，可以出擊！'}else {kitUI();stage()}
+}
+
+const pit=group(S),enemy=group(pit),controls=$('fight'),titan=group(enemy),keys=new Set()
+pit.visible=false
+box(pit,0x101e34,0,0,-5,40,30,.5)
+for(let i=-8;i<=8;i++){
+ let x=i*1.6,h=2+Math.cos(i*37)
+ box(pit,0x253c55,x,h/2-2,-4,1.51,h,1)
+ for(let j=0;j<3;j++)box(pit,j?B:F,x,h-2.25-j*.35,-3.48,.9,.07,.04)
+ box(pit,i%2?B:D,x,-1.78,0,1.59,.55,5)
+ box(pit,i%3?F:Y,x,-1.71,2.52,1.28,.065,.06)
+ box(pit,i%2?O:Y,x,-1.45,-2,.73,.13,.17)
+}
+disc(pit,0xffb137,3,2,-4.5,1.74,.1).rotation.x=Math.PI/2
+for(let i of [-1,1]){
+ box(titan,D,i*.85,-.19,0,.65,1.82,1,.16)
+ box(titan,O,i*.89,.17,0,.71,.87,1.14,.13)
+ disc(titan,B,i*.72,-.98,0,.52,.5).rotation.z=Math.PI/2
+ box(titan,W,i*.54,.88,0,.19,.76,.25).rotation.z=-i*.45
+}
+box(titan,0xa82d36,0,0,0,1.67,1.82,1.33,.22)
+box(titan,D,0,.22,.71,1.45,.61,.36,.12);box(titan,R,0,.24,.91,1.16,.16,.05)
+for(let i=-1;i<=1;i++)box(titan,D,i*.28,-.47,.72,.16,.34,.1)
+let wave=mesh(pit,new T.TorusGeometry(.54,.07,6,30),R,0,-1,0),burst=group(pit),beam=box(pit,F,0,0,0,1,.09,.09),shadow=disc(pit,0x10202c,0,-1.49,0,1,.02)
+for(let i=0;i<12;i++){let a=i*.524;box(burst,i%2?F:Y,Math.cos(a),Math.sin(a),0,.52,.098,.08).rotation.z=a}
+let x,ex,hp,eh,v,jump,atk,next,step,impact,shot,shotV,stun,dir,land,charging,ended,elapsed,hitLabel,hitTime,struck
+function resetPose(){parts.forEach(g=>{g.position.copy(g.home);g.rotation.set(0,0,0)});keys.clear()}
+function idle(t){
+ let breath=Math.sin(t*.0027)
+ head.position.y=head.home.y+.05*breath;head.rotation.y=.12*Math.sin(t*.0015);core.rotation.x=.032*breath
+ for(let i of [4,7,5,8]){parts[i].position.y=parts[i].home.y+.045*breath;parts[i].rotation.x=-.09+.05*breath}
+}
+function arena(){
+ mode(false);battle=true;lab.visible=false;pit.visible=true;pit.add(bot);bot.scale.setScalar(.49);camera()
+ x=-3.8;ex=3.8;hp=100;eh=120;v=jump=atk=step=impact=stun=land=elapsed=hitTime=0;next=2.6;shot=charging=ended=false;dir=1
+ $('tag').textContent='02 / IRON DECK';$('title1').textContent='鐵甲擂台';$('reset').textContent='↺ 重戰';controls.hidden=false
+ $('strike').textContent=gear[1]?'磁力爪':'重拳';$('leap').textContent=gear[2]?'噴射跳':'跳躍'
+}
+function leave(){battle=false;pit.visible=false;controls.hidden=true;resetPose()}
+$('duel').onclick=arena;$('back').onclick=()=>mode(false);$('again').onclick=arena
+$('reset').onclick=()=>battle?arena():mode(play)
+for(let id of ['left','right','leap','strike']){
+ let el=$(id);el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);keys.add(id)}
+ el.onlostpointercapture=el.onpointercancel=el.onpointerup=()=>keys.delete(id)
+}
+const mapped={ArrowLeft:'left',ArrowRight:'right',Space:'leap',KeyZ:'strike'}
+onkeydown=e=>{if(battle&&mapped[e.code]){e.preventDefault();keys.add(mapped[e.code])}}
+onkeyup=e=>keys.delete(mapped[e.code]);onblur=()=>keys.clear()
+function fightFrame(dt){
+ if(ended)return
+ elapsed+=dt;hitTime-=dt;next-=dt;stun=Math.max(0,stun-dt);land=Math.max(0,land-dt);impact=Math.max(0,impact-dt)
+ let mag=gear[1],jet=gear[2],sense=gear[0],speed=jet?5.9:4.4,span=mag?.82:.59,reach=mag?4.1:2.6
+ if(!stun&&keys.has('leap')&&!jump&&!land){jump=1.01;beep('motor')}
+ let air=0
+ if(jump){jump=Math.max(0,jump-dt/(jet?1.05:.81));air=jump>.85?-.26*Math.sin((1.01-jump)*19.63):4*jump*(.85-jump)*(jet?3.65:2.85);if(!jump){land=.18;beep('hit')}}
+ if(!stun&&keys.has('strike')&&atk<=0){atk=span;struck=false;beep('motor')}
+ let move=+keys.has('right')-keys.has('left')
+ v+=(move*speed*(stun?0:atk>0?.38:1)-v)*(1-Math.exp(-dt*10));step+=dt*Math.abs(v)*3.7
+ x=T.MathUtils.clamp(x+v*dt,-5,5);dir=ex>=x?1:-1
+ if(Math.abs(ex-x)<1.78&&air<1)x=T.MathUtils.clamp(ex-dir*1.78,-5,5)
+ let gap=Math.abs(ex-x)
+ if(next>.78&&gap>2.15)ex-=dir*dt*(eh<=60?1.74:1.25)
+ charging=next<(sense?1.46:.8)
+ if(next<=0){shot=true;shotV=-dir*(eh<=60?7.4:5.9);wave.position.x=ex;next=eh<=60?2.02:2.72;beep('scan')}
+ if(shot){wave.position.x+=shotV*dt;wave.rotation.z+=dt*9
+ if(Math.abs(wave.position.x-x)<.69&&air<.94&&!stun){hp=Math.max(0,hp-20);shot=false;stun=.37;v=-dir*6;beep('hit');hitTime=.45;hitLabel='受擊 −20'}
+ if(Math.abs(wave.position.x)>6.4)shot=false}
+ wave.visible=shot
+ atk=Math.max(0,atk-dt);let f=1-atk/span,punch=atk?Math.max(0,1-Math.abs(f-.44)*4):0,wind=atk?Math.sin(Math.min(1,f/.27)*Math.PI):0
+ if(atk&&f>=.39&&!struck){struck=true
+ if(gap<=reach&&air<1.45&&!stun){
+ let damage=(mag?14:22)+(sense&&charging?10:0)+(air>.3?7:0)
+ eh=Math.max(0,eh-damage);impact=.19;hitLabel=(sense&&charging?'弱點！ ':'命中 ')+ '−'+damage;hitTime=.37;beep('lock')
+ ex=T.MathUtils.clamp(ex+dir*(mag?-.46:.57),-4.7,4.7);burst.position.set(ex-dir,-.07,1)
+ }}
+ let run=Math.min(1,Math.abs(v)/speed),s=Math.sin(step)*run
+ bot.position.set(x,-.18+air-(land?.22*Math.sin(land*17):0)+.12*Math.abs(s),0);bot.rotation.set(0,dir*1.15,dir*(stun*.72+wind*.11-punch*.14-run*.09))
+ resetBody()
+ function resetBody(){for(let g of parts){g.position.copy(g.home);g.rotation.set(0,0,0)}}
+ idle(elapsed*1000)
+ core.rotation.y=.65*punch-.42*wind;core.rotation.x=.16*run+.31*punch-.32*(stun>0)
+ head.rotation.x=core.rotation.x*.45;head.rotation.y=sense&&charging?.39:0
+ for(let i=0;i<2;i++){let leg=legs[i],a=parts[i?7:4],h=parts[i?8:5],swing=s*(i?1:-1)
+ leg.rotation.x=jump?(i?.73:-.86):jet?-.5*run:swing*.85
+ leg.position.y+=jump&&i?.46:Math.max(0,swing)*.37;leg.position.z-=swing*.66
+ a.rotation.x=-.25+swing*.48;h.position.z+=.55-swing*.66;h.position.y+=.43+Math.abs(swing)*.19
+ if(!i){a.rotation.x-=punch*1.15;h.position.z+=2.35*punch-wind*.82;h.position.y+=punch*.75;h.rotation.x=-1.4*punch;h.rotation.z=mag?wind:0}
+ jets[i].scale.y=jet&&jump?1.45:.09}
+ shadow.position.x=x;shadow.scale.setScalar(.95-air*.16)
+ enemy.position.set(ex,-.17+.09*Math.sin(elapsed*5),0);enemy.rotation.y=-dir*.83;titan.rotation.z=impact?-dir*impact*1.8:0;titan.scale.y=charging?.83:1
+ burst.visible=impact>0;burst.scale.setScalar(1.45-impact*5)
+ beam.visible=!!mag&&punch>.28;beam.scale.x=reach*punch;beam.position.set(x+dir*reach*punch/2,air,.6)
+ $('mine').value=hp;$('foe').value=eh
+ $('status').textContent=hitTime>0?hitLabel:shot?'跳躍避開紅環！':charging?(sense?'鎖定弱點！現在攻擊 +10':'敵人蓄力，準備跳！'):gap>reach?'按住方向靠近，長按攻擊連擊':'進入射程！長按攻擊'
+ if(!hp||!eh){burst.visible=beam.visible=false;if(!eh)titan.rotation.z=dir*1.45;else bot.rotation.z=-dir*1.3;ended=true;keys.clear();$('status').textContent=eh?'機甲離線 · 跳過紅環再反擊':'勝利！ '+elapsed.toFixed(1)+' 秒 · 剩餘裝甲 '+hp;beep(eh?'hit':'win')}
 }
 
 mode(false);requestAnimationFrame(tick)
