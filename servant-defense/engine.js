@@ -1,4 +1,5 @@
 import { TYPES, UNITS, MAPS, phaseName } from './data.js';
+import {scene} from './moments.js';
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 export class Game{
@@ -10,7 +11,7 @@ export class Game{
  build(slot,type){
  if(this.state==='won'||this.state==='lost'||this.state==='paused')return false;
  const u=UNITS.find(u=>u.id===type);if(this.units.length>=this.limit){this.notify("本場人力上限 "+this.limit+" 隊，請先撤回或升級隊伍。");return false;}if(!u||slot<0||slot>=this.map.slots.length||this.units.some(t=>t.slot===slot)||this.money<u.cost){this.notify('資源不足或此崗位已有人。');return false;}
- this.money-=u.cost;this.units.push({slot,type,lv:1,cd:.1,fatigue:0,spent:u.cost,rotation:0});this.notify(u.name+' 已就位。');return true;
+ this.money-=u.cost;this.units.push({placed:this.elapsed,slot,type,lv:1,cd:.1,fatigue:0,spent:u.cost,rotation:0});this.notify(u.name+' 已就位。');return true;
  }
  price(t){return Math.round(this.unitInfo(t).cost*(.7+.25*t.lv))}
  upgrade(slot){
@@ -29,18 +30,29 @@ export class Game{
  waveTypes.push({type:types[rotate],route:(i+n-1)%this.map.routes.length});
  }
  if(boss)waveTypes.push({type:"boss",route:(n+1)%this.map.routes.length});
+ // The highlighted team faces a concentrated arrival at a rotating gate.
+ const focus=scene(this)[0],gate=(l.id+n-2)%this.map.routes.length;
+ if(l.id===24)return waveTypes; // 百週年壓軸以四路交錯取代單一入口集中。
+ if(!waveTypes.some(e=>e.type===focus)){waveTypes[0].type=focus;waveTypes[1].type=focus}
+ if(l.id>1 && n>1){
+  const group=waveTypes.filter(e=>e.type===focus).slice(0,l.chapter>=3?3:2);
+  const rest=waveTypes.filter(e=>!group.includes(e));
+  for(const e of group){e.route=gate;e.rush=true}
+  rest.splice(Math.floor(rest.length*.38),0,...group);
+  return rest
+ }
  return waveTypes;
  }
  start(){
  if(!['ready','between'].includes(this.state))return false;
  if(!this.units.length){this.notify('至少部署一隊再開始。');return false;}
- this.wave++;this.state='running';this.remaining=this.wavePreview(this.wave);this.spawn=.5;this.waveStartDone=this.totalDone;this.notify('第 '+this.wave+' 波｜'+phaseName(this.wave,this.level.waves)+' 開始！');return true;
+ this.wave++;this.focusDone=0;this.state='running';this.remaining=this.wavePreview(this.wave);this.spawn=.5;this.waveStartDone=this.totalDone;this.notify('第 '+this.wave+' 波｜'+phaseName(this.wave,this.level.waves)+' 開始！');return true;
  }
  spawnEnemy(o){
  const typ=TYPES[o.type];const difficulty=this.level.scale*(1+.13*(this.wave-1))*(1+Math.max(0,this.level.id-5)*.038);
  const hp=typ.hp*difficulty*(o.type==='boss'?(1+this.level.id*.018):1);
  const path=this.map.routes[o.route];
- this.enemies.push({id:++this.uid,type:o.type,route:o.route,node:0,x:path[0][0],y:path[0][1],hp,maxHp:hp,speed:typ.speed*(1+this.level.id*.016),slow:0});this.issued++;
+ this.enemies.push({id:++this.uid,type:o.type,route:o.route,rush:o.rush,node:0,x:path[0][0],y:path[0][1],hp,maxHp:hp,speed:typ.speed*(1+this.level.id*.016),slow:0});this.issued++;
  }
  skill(){
  if(this.state!=='running'||this.skillCD>0)return false;
@@ -52,11 +64,11 @@ export class Game{
  if(this.state!=='running')return;
  dt=Math.min(.12,dt*this.speed);this.elapsed+=dt;this.skillCD=Math.max(0,this.skillCD-dt);this.boost=Math.max(0,this.boost-dt);
  this.spawn-=dt;
- if(this.remaining.length&&this.spawn<=0){this.spawnEnemy(this.remaining.shift());this.spawn=Math.max(.37,1.48-this.level.id*.036-this.wave*.065);}
+ if(this.remaining.length&&this.spawn<=0){const event=this.remaining.shift();this.spawnEnemy(event);this.spawn=event.rush&&this.remaining[0]?.rush ? .29 : Math.max(.37,1.48-this.level.id*.036-this.wave*.065);}
  for(const e of this.enemies){
  if(e.hp<=0)continue;e.slow=Math.max(0,e.slow-dt);const path=this.map.routes[e.route];let move=e.speed*dt*(e.slow>0?.52:1);
  while(move>0&&e.node<path.length-1){const target=path[e.node+1],delta=dist([e.x,e.y],target);if(delta<=move){e.x=target[0];e.y=target[1];move-=delta;e.node++;}else{e.x+=(target[0]-e.x)*move/delta;e.y+=(target[1]-e.y)*move/delta;move=0}}
- if(e.node===path.length-1){e.leak=true;e.hp=0;this.health-=e.type==='boss'?17:7;this.totalMiss++;this.notify(TYPES[e.type].name+' 未及時處理，秩序下降。');}
+ if(e.node===path.length-1){e.leak=true;e.hp=0;this.effects.push({kind:'miss',x:859,y:e.y,life:.72,max:.72,color:'#ec6345'});this.health-=e.type==='boss'?17:7;this.totalMiss++;this.notify(TYPES[e.type].name+' 未及時處理，秩序下降。');}
  }
  for(const t of this.units){
  const u=this.unitInfo(t), p=this.map.slots[t.slot];
@@ -73,8 +85,13 @@ export class Game{
  e.hp-=u.power*(1+(t.lv-1)*.62)*effective*fatigue*boost*(synergy?1.2:1)*(technical?.78:1);
  t.fatigue=clamp(t.fatigue+(support?2:5.8)*(1+this.level.id*.023)*(interference?1.7:1),0,100);t.cd=u.interval*(1-(t.lv-1)*.09);
  if(t.type==='welcome'||t.type==='support')e.slow=Math.max(e.slow,.85);
- this.effects.push({kind:'line',x:p[0],y:p[1],tx:e.x,ty:e.y,color:u.color,life:.22,max:.22});
- if(e.hp<=0){this.totalDone++;this.money+=e.type==='boss'?45:Math.max(6,Math.round(10-this.level.id*.12));this.effects.push({kind:'resolve',x:e.x,y:e.y,color:u.color,life:.62,max:.62});}
+ this.effects.push({kind:'line',unit:t.type,slot:t.slot,x:p[0],y:p[1],tx:e.x,ty:e.y,color:u.color,life:.38,max:.38});
+ if(e.hp<=0){
+ if(e.type===scene(this)[0]&&++this.focusDone===1){
+  this.money+=12;this.notify(TYPES[e.type].name+' 首次化解！本波加碼 12 資源。');
+  this.effects.push({kind:'bonus',x:e.x,y:e.y,life:1.1,max:1.1,color:'#ffe294'});
+ }
+ this.totalDone++;this.money+=e.type==='boss'?45:Math.max(6,Math.round(10-this.level.id*.12));this.effects.push({kind:'resolve',x:e.x,y:e.y,color:u.color,life:.62,max:.62});}
  }
  this.enemies=this.enemies.filter(e=>e.hp>0);
  this.effects.forEach(f=>f.life-=dt);this.effects=this.effects.filter(f=>f.life>0);

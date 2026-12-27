@@ -13,3 +13,8 @@
 
 ## 測試基準
 24 場戰役、六章節，單至四入口，七個地圖模板、八支隊伍、十類待處理事件、最高三級訓練、資源／疲勞／人力／秩序、分波次、戰役存檔與不計分演練。
+
+## v1.3 場景與動作
+- 參考 PlayCraft 的 Dawn of Defense 戰鬥介面研究（https://playcraft.space/gallery/dawn-of-defense/battle-hud-resources-wave/），將波次、現場資源、速度控制與部署介面分區。OpenGame GUI 的 Kitebreak Defense 為生成概念稿，僅研究資訊安排。未複製素材，未連接 GamRef MCP。
+- 每關一則原創旁白，下行為和合本經文短摘與章節。第 2 波起依在場事件替換台詞，分波之間休息提示。不可將改寫的笑話放進經文引號。
+- 單波首次解決金框事件另加 12 資源。第 2 至 23 關從第二波起安排焦點事件，集中入口以圈號標示。壓軸四路交錯。以 node simulation-test.mjs 驗證。

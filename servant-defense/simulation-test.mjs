@@ -14,3 +14,21 @@ if(!first.upgrade(0)||first.units[0].lv!==2)throw new Error('upgrade failed');
 if(!first.relocate(0,1)||first.units[0].slot!==1)throw new Error('redeploy failed');
 if(!first.sell(1)||first.units.length!==0)throw new Error('recall failed');
 console.log('24 missions and deployment controls passed baseline simulation');
+import {scene,moment} from './moments.js';
+import assert from 'node:assert/strict';
+const lines=new Set();
+for(const level of LEVELS){
+ const g=new Game(level);
+ const [kind,joke,verse,ref]=scene(g);
+ assert(joke&&verse&&ref);lines.add(joke);
+ assert.equal(moment(g)[0],joke);
+ for(let wave=1;wave<=level.waves;wave++){
+  const preview=g.wavePreview(wave);
+  assert(preview.some(e=>e.type===kind),'missing focus '+level.id+' '+wave);
+  const group=preview.filter(e=>e.rush);
+  if(group.length)assert(group.every(e=>e.type===kind&&e.route===group[0].route));
+  for(const event of preview)assert(g.map.routes[event.route]);
+ }
+}
+assert.equal(lines.size,24);
+console.log('24 unique scene lines, focus rewards and gate forecasts OK');

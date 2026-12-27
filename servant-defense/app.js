@@ -1,6 +1,7 @@
 import {UNITS,TYPES,LEVELS,CHAPTERS,MAPS,guideFor,phaseName} from './data.js';
-import {Game} from './engine.js';
-import {drawMap} from './render.js';
+import {Game} from './engine.js?v=13';
+import {drawMap} from './render.js?v=13';
+import {scene,moment} from './moments.js';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const soundtrack=new Audio('soundtrack.mp3');soundtrack.loop=true;soundtrack.volume=.24;
@@ -53,7 +54,7 @@ $('practiceBtn').onclick=()=>{practice=!practice;renderHome();$('chapters').scro
 function help(){
  const was=g?.state;if(was==='running')g.state='paused';
  const cards=UNITS.map(u=>`<div class="guideunit"><strong style="color:${u.color}">${u.icon} ${u.name}</strong><p>${u.roles}</p><p>${u.desc}。擅長：${u.match.map(t=>TYPES[t].name).join('、')}。</p></div>`).join('');
- modal(`<h2>服事大作戰・玩法手冊</h2><p>這是一場不對人作戰的塔防：地圖上的移動圖標是待解決的突發事件，目標是讓聚會安穩運作。</p><ol><li>選一支小隊，點地圖上的 ＋ 配置崗位。適配職務處理事件更快。</li><li>開始一波，隊伍會自動處理範圍內的事件。成功化解可取得資源；未處理的事件會消耗聚會秩序。</li><li>點現有小隊即可升級（最高 Lv.3）、調度或撤回。各關人力上限不同；每波之間可補強，機動支援可減輕疲勞。</li><li>戶外天候會加速鄰近隊伍疲勞；進階場館技術故障會降低附近未受控台支援的小隊效率。全場協調能暫時強化、延緩事件並恢復部分秩序。通關依剩餘秩序獲得 1–3 星。</li><li>戰役模式逐關解鎖；自由演練可直接試玩所有場景，不計入通關紀錄。</li></ol><h3>真實服事分工</h3><p>依照服事項目整理成 7 支核心團隊與 1 支遊戲擴充機動支援。服事表中也包含人力調度、家庭服事頻率、家庭愛宴與臨時異動原則。遊戲的點數、疲勞及輪替是抽象機制，不代表實際排班。</p><div class="guidegrid">${cards}</div><h3>存檔</h3><p>關卡星等及解鎖進度保存在此瀏覽器。未同步其他手機或電腦。</p><button class="primary" id="guideOK">了解</button>`,()=>{if(g&&was==='running'&&g.state==='paused')g.state='running'});$('guideOK').onclick=dismiss;
+ modal(`<h2>服事大作戰・玩法手冊</h2><p>這是一場不對人作戰的塔防：地圖上的移動圖標是待解決的突發事件，目標是讓聚會安穩運作。</p><p>金框事件每波首次化解多得 12 資源。圈號代表集中湧入的入口。地圖下方是同工的玩笑話，引號內為聖經和合本節錄。</p><ol><li>選一支小隊，點地圖上的 ＋ 配置崗位。適配職務處理事件更快。</li><li>開始一波，隊伍會自動處理範圍內的事件。成功化解可取得資源；未處理的事件會消耗聚會秩序。</li><li>點現有小隊即可升級（最高 Lv.3）、調度或撤回。各關人力上限不同；每波之間可補強，機動支援可減輕疲勞。</li><li>戶外天候會加速鄰近隊伍疲勞；進階場館技術故障會降低附近未受控台支援的小隊效率。全場協調能暫時強化、延緩事件並恢復部分秩序。通關依剩餘秩序獲得 1–3 星。</li><li>戰役模式逐關解鎖；自由演練可直接試玩所有場景，不計入通關紀錄。</li></ol><h3>真實服事分工</h3><p>依照服事項目整理成 7 支核心團隊與 1 支遊戲擴充機動支援。服事表中也包含人力調度、家庭服事頻率、家庭愛宴與臨時異動原則。遊戲的點數、疲勞及輪替是抽象機制，不代表實際排班。</p><div class="guidegrid">${cards}</div><h3>存檔</h3><p>關卡星等及解鎖進度保存在此瀏覽器。未同步其他手機或電腦。</p><button class="primary" id="guideOK">了解</button>`,()=>{if(g&&was==='running'&&g.state==='paused')g.state='running'});$('guideOK').onclick=dismiss;
 }
 $('help').onclick=help;
 $('forecast').onclick=e=>{
@@ -61,7 +62,7 @@ $('forecast').onclick=e=>{
  if(!g||!k)return;
  const teams=UNITS.filter(u=>u.match.includes(k));
  const tip=k==='boss'?'集中火力在路線交會處，善用全場協調。':teams.map(u=>u.name).join('、')+' 可支援。';
- g.notify(TYPES[k].name+'｜'+tip);refresh();
+ g.notify(TYPES[k].name+'｜'+tip+(k===scene(g)[0]?' 每波首次化解加 12。':''));refresh();
 };
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&g?.state==='running'){g.state='paused';g.notify('已自動暫停，點繼續返回聚會。');refresh()}
@@ -93,6 +94,12 @@ function refresh(){
  $('money').textContent=g.money;$('health').textContent=g.health+'%';$('healthBar').style.width=g.health+'%';$('healthBar').style.background=g.health<45?'#f68c7b':'#a1d39d';$('wave').textContent=g.wave+' / '+g.level.waves;$('resolved').textContent=g.totalDone;
  const status={ready:'配置階段',between:'整備階段',running:'事件處理中',paused:'已暫停',won:'任務完成',lost:'挑戰失敗'};
  $('boardTag').textContent=status[g.state];$('phase').textContent=phaseName(Math.max(1,g.wave+(g.state==='between'?1:0)),g.level.waves);$('eventPhase').textContent=status[g.state];
+ const [quip,verse,ref]=moment(g),focus=scene(g)[0];
+ if($('quip').textContent!==quip){
+  $('quip').textContent=quip;$('verse').textContent='「'+verse+'」 '+ref;
+  const i=Math.max(0,UNITS.findIndex(u=>u.match.includes(g.enemies.at(-1)?.type||focus)));
+  const face=document.querySelector('.portrait');face.style.cssText='--sx:'+i%4*100/3+'%;--sy:'+Math.floor(i/4)*100+'%;--uc:'+UNITS[i].color;
+ }
  $('toast').textContent=g.lastMsg;
  $('startWave').disabled=!['ready','between'].includes(g.state);$('startWave').textContent=g.state==='ready'?'開始第一波':g.state==='between'?'開始第 '+(g.wave+1)+' 波':g.state==='paused'?'已暫停':g.finished()?'已結束':'處理中';
  $('pause').textContent=g.state==='paused'?'繼續':'暫停';$('pause').disabled=!['paused','running'].includes(g.state);$('speed').textContent='速度 ×'+g.speed;
@@ -101,10 +108,13 @@ function refresh(){
  const active=['running','paused'].includes(g.state);const next=active?[...g.enemies,...g.remaining]:g.finished()?[]:g.wavePreview(g.wave+1);const counts={};next.forEach(e=>counts[e.type]=(counts[e.type]||0)+1);
  const eventTypes=[...new Set(g.wavePreview(active||g.finished()?g.wave:g.wave+1).map(e=>e.type))];
  $('waveLabel').textContent=active?'剩餘 '+next.length:g.finished()?'結束':'第 '+(g.wave+1)+' 波';
- const forecast=$('forecast'),key=JSON.stringify([eventTypes,counts]);
+ const forecastWave=active||g.finished()?g.wave:g.wave+1;
+ const rush=g.wavePreview(forecastWave).find(o=>o.rush);
+ $('challenge').textContent=(rush?'第 '+(rush.route+1)+' 入口將連續湧入'+TYPES[focus].name+'。':'本關焦點是'+TYPES[focus].name+'。')+'每波首次化解加 12 資源。';
+ const forecast=$('forecast'),key=JSON.stringify([eventTypes,counts,focus,rush?.route]);
  if(forecast.dataset.key!==key){
    forecast.dataset.key=key;
-   forecast.innerHTML=eventTypes.map(t=>`<button class="eventchip ${counts[t]?"":"done"}" data-threat="${t}" style="--ec:${TYPES[t].color}" aria-label="查看${TYPES[t].name}的建議小隊"><i>${TYPES[t].icon}</i>${TYPES[t].name}<small>×${counts[t]||0}</small></button>`).join('');
+   forecast.innerHTML=eventTypes.map(t=>`<button class="eventchip ${t===focus?"focus":""} ${counts[t]?"":"done"}" data-threat="${t}" style="--ec:${TYPES[t].color}" aria-label="查看${TYPES[t].name}的建議小隊"><i>${t===focus&&rush?["①","②","③","④"][rush.route]:TYPES[t].icon}</i>${TYPES[t].name}<small>×${counts[t]||0}</small></button>`).join('');
  }
  document.querySelector('.mapcol').classList.toggle('inspecting',!!g.units.find(t=>t.slot===slot));
  $('teamCount').textContent=g.units.length+' / '+g.limit+' 隊 · 選隊後點 ＋';$('unitList').querySelectorAll('button').forEach(b=>{const u=UNITS.find(v=>v.id===b.dataset.unit);b.classList.toggle('selected',choice===u.id&&moving<0);b.classList.toggle('low',g.money<u.cost)});
