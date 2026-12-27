@@ -1,3 +1,4 @@
+import {venue} from './routes.js';
 import { TYPES, UNITS, MAPS, phaseName } from './data.js';
 import {scene} from './moments.js';
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -7,7 +8,7 @@ export function multiplier(u,type,level){
 }
 export class Game{
  constructor(level,practice=false){
- this.level=level;this.map=MAPS[level.map];this.practice=practice;this.units=[];this.enemies=[];this.effects=[];this.money=level.budget;this.health=100;this.wave=0;this.state='ready';this.speed=1;this.remaining=[];this.spawn=0;this.totalDone=0;this.totalMiss=0;this.elapsed=0;this.skillCD=0;this.boost=0;this.log=[];this.lastMsg='先部署服事小隊，再開始第一波。';this.issued=0;this.uid=0;this.waveStartDone=0;this.limit=Math.min(12,4+Math.floor((level.id-1)/3));this.notify('配置小隊，所有解決的事件將補充資源。');
+ this.level=level;this.map=venue(level,MAPS[level.map]);this.practice=practice;this.units=[];this.enemies=[];this.effects=[];this.money=level.budget;this.health=100;this.wave=0;this.state='ready';this.speed=1;this.remaining=[];this.spawn=0;this.totalDone=0;this.totalMiss=0;this.elapsed=0;this.skillCD=0;this.boost=0;this.log=[];this.lastMsg='先部署服事小隊，再開始第一波。';this.issued=0;this.uid=0;this.waveStartDone=0;this.limit=Math.min(12,4+Math.floor((level.id-1)/3));this.notify('配置小隊，所有解決的事件將補充資源。');
  }
  notify(message){this.lastMsg=message;this.log.unshift(message);this.log=this.log.slice(0,9);}
  unitInfo(t){return UNITS.find(u=>u.id===t.type)}
@@ -71,7 +72,7 @@ export class Game{
  for(const e of this.enemies){
  if(e.hp<=0)continue;e.slow=Math.max(0,e.slow-dt);const path=this.map.routes[e.route];let move=e.speed*dt*(e.slow>0?.52:1);
  while(move>0&&e.node<path.length-1){const target=path[e.node+1],delta=dist([e.x,e.y],target);if(delta<=move){e.x=target[0];e.y=target[1];move-=delta;e.node++;}else{e.x+=(target[0]-e.x)*move/delta;e.y+=(target[1]-e.y)*move/delta;move=0}}
- if(e.node===path.length-1){e.leak=true;e.hp=0;this.effects.push({kind:'miss',x:859,y:e.y,life:.72,max:.72,color:'#ec6345'});this.health-=e.type==='boss'?17:7;this.totalMiss++;this.notify(TYPES[e.type].name+' 未及時處理，秩序下降。');}
+ e.left=dist([e.x,e.y],path[Math.min(e.node+1,path.length-1)])+path.slice(e.node+2).reduce((s,p,k)=>s+dist(p,path[e.node+1+k]),0);if(e.node===path.length-1){e.leak=true;e.hp=0;this.effects.push({kind:'miss',x:859,y:e.y,life:.72,max:.72,color:'#ec6345'});this.health-=e.type==='boss'?17:7;this.totalMiss++;this.notify(TYPES[e.type].name+' 未及時處理，秩序下降。');}
  }
  for(const t of this.units){
  const u=this.unitInfo(t), p=this.map.slots[t.slot];
@@ -80,7 +81,7 @@ export class Game{
  t.cd-=dt;if(t.cd>0)continue;
  const range=u.range+(t.lv-1)*20;
  let targets=this.enemies.filter(e=>e.hp>0&&dist(p,[e.x,e.y])<=range);
- targets.sort((a,b)=>{const m=e=>u.match.includes(e.type)?2:e.type==='boss'?1:0;return m(b)-m(a)||b.node-a.node||(a.hp-b.hp)});
+ targets.sort((a,b)=>{const m=e=>u.match.includes(e.type)?2:e.type==='boss'?1:0;return m(b)-m(a)||a.left-b.left||(a.hp-b.hp)});
  if(!targets.length)continue;const e=targets[0];
  const synergy=t.type==='program'&&this.units.some(a=>a.type==='worship'&&dist(p,this.map.slots[a.slot])<=180);
  const effective=multiplier(u,e.type,this.level.id);

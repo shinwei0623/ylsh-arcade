@@ -1,7 +1,8 @@
+import {venue} from './routes.js';
 import {UNITS,TYPES,LEVELS,CHAPTERS,MAPS,guideFor,phaseName} from './data.js';
 import {actor} from './actors.js';
-import {Game,multiplier} from './engine.js?v=14';
-import {drawMap} from './render.js?v=14';
+import {Game,multiplier} from './engine.js?v=15';
+import {drawMap} from './render.js?v=15';
 import {scene,moment} from './moments.js';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -23,12 +24,12 @@ function renderHome(){
  const ch=CHAPTERS[chapter];$('chapterName').textContent=ch.name;$('chapterDesc').textContent=ch.sub;$('chapterCount').textContent=LEVELS.filter(l=>l.chapter===chapter&&progress.stars[l.id]).length+' / 4 完成';
  $('levels').innerHTML=LEVELS.filter(l=>l.chapter===chapter).map(l=>{
  const locked=!practice&&l.id>progress.unlocked,st=progress.stars[l.id]||0;
- return `<button class="level" data-level="${l.id}" ${locked?'disabled':''}><div class="leveltop"><span class="lvnum">${String(l.id).padStart(2,'0')}</span><span class="tag">${l.tag}</span></div><h4>${l.name}</h4><p>${l.desc}</p><div class="levelmeta"><span>約 ${l.attendance} 人</span><span>${l.waves} 波</span><span>${MAPS[l.map].routes.length} 入口</span></div><div class="stars">${locked?'<span class="locked">🔒 未解鎖</span>':'★'.repeat(st)+'☆'.repeat(3-st)}</div></button>`
+ return `<button class="level" data-level="${l.id}" ${locked?'disabled':''}><div class="leveltop"><span class="lvnum">${String(l.id).padStart(2,'0')}</span><span class="tag">${l.tag}</span></div><h4>${l.name}</h4><p>${l.desc}</p><div class="levelmeta"><span>約 ${l.attendance} 人</span><span>${l.waves} 波</span><span>${venue(l,MAPS[l.map]).routes.length} 入口</span></div><div class="stars">${locked?'<span class="locked">🔒 未解鎖</span>':'★'.repeat(st)+'☆'.repeat(3-st)}</div></button>`
  }).join('');$('levels').querySelectorAll('button:not(:disabled)').forEach(b=>b.onclick=()=>loadLevel(+b.dataset.level,practice));
 }
 function loadLevel(id,asPractice=false){
  const level=LEVELS[id-1];if(!level)return;
- practice=asPractice; chapter=level.chapter; g=new Game(level,asPractice);g.lastMsg='點地圖 ＋ 選同工，點上場同工可升級。';slot=-1;choice=null;moving=-1;resultShown=false;dirty=true;
+ practice=asPractice; chapter=level.chapter; g=new Game(level,asPractice);g.lastMsg=g.map.network?'點入口數字追蹤路線，點 ＋ 部署同工。':'點地圖 ＋ 選同工，點上場同工可升級。';slot=-1;choice=null;moving=-1;resultShown=false;dirty=true;
  currentScreen='battle';$('home').classList.add('hide');$('battle').classList.remove('hide');$('campaignBtn').classList.remove('hide');
  $('missionChapter').textContent=CHAPTERS[level.chapter].name+(asPractice?' · 自由演練':' · 第 '+id+' 關');
  $('missionTitle').textContent=level.name;$('missionDetail').textContent=g.map.name+' · 模擬 '+level.attendance+' 人 · '+g.map.routes.length+' 個入口 · '+g.limit+' 隊上限';
@@ -53,7 +54,7 @@ $('practiceBtn').onclick=()=>{practice=!practice;renderHome();$('chapters').scro
 function help(){
  const was=g?.state;if(was==='running')g.state='paused';
  const cards=UNITS.map(u=>`<div class="guideunit"><strong style="color:${u.color}">${u.icon} ${u.name}</strong><p>${u.roles}</p><p>${u.desc}。擅長：${u.match.map(t=>TYPES[t].name).join('、')}。</p></div>`).join('');
- modal(`<h2>服事大作戰・玩法手冊</h2><p>這是一場不對人作戰的塔防：地圖上的移動圖標是待解決的突發事件，目標是讓聚會安穩運作。</p><p>金框事件每波首次化解多得 12 資源。圈號代表集中湧入的入口。地圖下方是同工的玩笑話，引號內為聖經和合本節錄。</p><ol><li>點地圖 ＋ 再選同工，選人時暫停計時。主力事件 ×1.9、副專長 ×1.6、綜合突發 ×0.77，其餘事件前四關 ×0.55、之後 ×0.36。</li><li>開始一波，隊伍會自動處理範圍內的事件。成功化解可取得資源；未處理的事件會消耗聚會秩序。</li><li>點現有小隊即可升級（最高 Lv.3）、調度或撤回。各關人力上限不同；每波之間可補強，機動支援可減輕疲勞。</li><li>戶外天候會加速鄰近隊伍疲勞；進階場館技術故障會降低附近未受控台支援的小隊效率。全場協調能暫時強化、延緩事件並恢復部分秩序。通關依剩餘秩序獲得 1–3 星。</li><li>戰役模式逐關解鎖；自由演練可直接試玩所有場景，不計入通關紀錄。</li></ol><h3>真實服事分工</h3><p>依照服事項目整理成 7 支核心團隊與 1 支遊戲擴充機動支援。服事表中也包含人力調度、家庭服事頻率、家庭愛宴與臨時異動原則。遊戲的點數、疲勞及輪替是抽象機制，不代表實際排班。</p><div class="guidegrid">${cards}</div><h3>存檔</h3><p>關卡星等及解鎖進度保存在此瀏覽器。未同步其他手機或電腦。</p><button class="primary" id="guideOK">了解</button>`,()=>{if(g&&was==='running'&&g.state==='paused')g.state='running'});$('guideOK').onclick=dismiss;
+ modal(`<h2>服事大作戰・玩法手冊</h2><p>這是一場不對人作戰的塔防：地圖上的移動圖標是待解決的突發事件，目標是讓聚會安穩運作。</p><p>第 5 關起，點地圖入口數字可追蹤路線，再點一次取消。所有出口共用聚會秩序。</p><p>金框事件每波首次化解多得 12 資源。圈號代表集中湧入的入口。地圖下方是同工的玩笑話，引號內為聖經和合本節錄。</p><ol><li>點地圖 ＋ 再選同工，選人時暫停計時。主力事件 ×1.9、副專長 ×1.6、綜合突發 ×0.77，其餘事件前四關 ×0.55、之後 ×0.36。</li><li>開始一波，隊伍會自動處理範圍內的事件。成功化解可取得資源；未處理的事件會消耗聚會秩序。</li><li>點現有小隊即可升級（最高 Lv.3）、調度或撤回。各關人力上限不同；每波之間可補強，機動支援可減輕疲勞。</li><li>戶外天候會加速鄰近隊伍疲勞；進階場館技術故障會降低附近未受控台支援的小隊效率。全場協調能暫時強化、延緩事件並恢復部分秩序。通關依剩餘秩序獲得 1–3 星。</li><li>戰役模式逐關解鎖；自由演練可直接試玩所有場景，不計入通關紀錄。</li></ol><h3>真實服事分工</h3><p>依照服事項目整理成 7 支核心團隊與 1 支遊戲擴充機動支援。服事表中也包含人力調度、家庭服事頻率、家庭愛宴與臨時異動原則。遊戲的點數、疲勞及輪替是抽象機制，不代表實際排班。</p><div class="guidegrid">${cards}</div><h3>存檔</h3><p>關卡星等及解鎖進度保存在此瀏覽器。未同步其他手機或電腦。</p><button class="primary" id="guideOK">了解</button>`,()=>{if(g&&was==='running'&&g.state==='paused')g.state='running'});$('guideOK').onclick=dismiss;
 }
 $('help').onclick=help;
 $('forecast').onclick=e=>{
@@ -67,8 +68,18 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&g?.state==='running'){g.state='paused';g.notify('已自動暫停，點繼續返回聚會。');refresh()}
 });
 function pickAt(e){
- if(open||!g||g.finished()||g.state==='paused')return;
+ if(open||!g||g.finished())return;
  const c=$('map'),r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*900,y=(e.clientY-r.top)/r.height*560;
+ if(g.map.network){
+ const gate=g.map.routes.findIndex(([[a,b]])=>Math.hypot((x-Math.max(25,a))*r.width/900,(y-Math.max(24,Math.min(536,b)))*r.height/560)<22);
+ if(gate>=0){
+ g.trace=g.trace===gate?null:gate;
+ const path=g.map.routes[gate];
+ g.notify(g.trace==null?'顯示全部路線。':'入口 '+(gate+1)+' → '+(path.at(-1)[1]<200?'上方':'下方')+'出口 · 再點一次取消追蹤');
+ refresh();return
+ }
+ }
+ if(g.state==='paused')return;
  let best=-1,d=Math.max(22,34*r.width/900);g.map.slots.forEach((p,i)=>{let dx=(p[0]-x)*r.width/900,dy=(p[1]-y)*r.height/560;let dd=Math.hypot(dx,dy);if(g.units.some(u=>u.slot===i))dd=Math.min(dd,Math.hypot(dx,dy-15));if(dd<d){best=i;d=dd}});
  if(best<0){const en=g.enemies.find(v=>Math.hypot(v.x-x,v.y-y)<23);if(en){g.notify(TYPES[en.type].name+'：'+TYPES[en.type].desc);refresh()}return}
  const t=g.units.find(t=>t.slot===best);

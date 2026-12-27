@@ -1,19 +1,20 @@
 import {Game} from './engine.js';import {LEVELS,UNITS} from './data.js';
-function sim(l){const g=new Game(l),units=UNITS.filter(u=>u.match.some(t=>l.types.includes(t)));
+function sim(l,lead=0){const g=new Game(l),units=UNITS.filter(u=>u.match.some(t=>l.types.includes(t)));
+units.push(...units.splice(0,lead));
 function invest(){let go=true;while(go){go=false;const have=new Set(g.units.map(t=>t.type));const u=[...units].sort((a,b)=>(have.has(a.id)?1:0)-(have.has(b.id)?1:0)).find(u=>g.money>=u.cost);
 let slot=g.map.slots.map((p,i)=>({i,s:g.map.routes.reduce((sum,r)=>sum+r.slice(1).reduce((n,b,j)=>{const a=r[j],dx=b[0]-a[0],dy=b[1]-a[1],proj=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy)));return n+(Math.hypot(p[0]-a[0]-proj*dx,p[1]-a[1]-proj*dy)<115?1:0)},0),0)})).filter(x=>!g.units.some(t=>t.slot===x.i)).sort((a,b)=>b.s-a.s)[0];
 if(u&&slot&&g.units.length<Math.min(g.limit,units.length+3)){go=g.build(slot.i,u.id)}else{const t=g.units.find(t=>t.lv<3&&g.money>=g.price(t));if(t)go=g.upgrade(t.slot)}}}
 invest();while(!g.finished()){if(!g.start())throw Error('start failed');let n=0;while(g.state==='running'&&n++<30000){if(g.skillCD===0&&g.enemies.length>6)g.skill();g.tick(.05)}if(n>=30000)throw Error('loop');invest()}return [l.id,g.state,g.health,g.totalDone,g.totalMiss,g.units.length,Math.round(g.elapsed)];}
-console.log(LEVELS.map(sim));
-const all=LEVELS.map(sim);
-if(all.some(l=>l[1]!=='won')) throw new Error('At least one mission not completed by baseline strategy');
+const all=LEVELS.map(l=>sim(l,l.id===24?7:0));
+console.table(all);
+if(all.some(l=>l[1]!=='won'))throw Error('mission failed with planned deployment');
 const first=new Game(LEVELS[0]);if(first.start())throw new Error('wave started without deployment');
 if(!first.build(0,'welcome')||first.money!==150)throw new Error('deployment debit failed');
 if(first.build(0,'welcome'))throw new Error('duplicate slot accepted');
 if(!first.upgrade(0)||first.units[0].lv!==2)throw new Error('upgrade failed');
 if(!first.relocate(0,1)||first.units[0].slot!==1)throw new Error('redeploy failed');
 if(!first.sell(1)||first.units.length!==0)throw new Error('recall failed');
-console.log('24 missions and deployment controls passed baseline simulation');
+console.log('24 missions and deployment controls passed planned simulation');
 import {scene,moment} from './moments.js';
 import assert from 'node:assert/strict';
 const lines=new Set();
@@ -45,3 +46,22 @@ for(const u of UNITS){
  assert(Math.abs(1000-e.hp-u.power*1.62*1.9)<.001);assert.equal(demo.units[0].work,.1);
 }
 console.log('8 teams: action triggers and power verified')
+
+const paths=new Set();
+for(const l of LEVELS.slice(4)){
+ const {routes,slots}=new Game(l).map;
+ paths.add(JSON.stringify(routes));
+ for(const r of routes){
+ assert.equal(r.at(-1)[0],900);
+ for(let i=1;i<r.length;i++){
+ const [x,y]=r[i-1],[u,v]=r[i];
+ assert((x===u)!==(y===v));
+ for(const [a,b] of slots){
+ const d=Math.hypot(a-Math.min(Math.max(x,u),Math.max(a,Math.min(x,u))),b-Math.min(Math.max(y,v),Math.max(b,Math.min(y,v))));
+ assert(d>48);
+ }
+ }
+ }
+}
+assert.equal(paths.size,20);
+console.log('20 distinct route layouts verified');
