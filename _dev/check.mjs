@@ -19,10 +19,16 @@ await p.click('#star');await p.reload();await p.click('#fav')
 assert.equal(await p.locator('.cart').count(),1)
 await p.click('#all')
 for(let i=0;i<7;i++){
+ let title
+ if(i===3){
+ const cart=p.locator('.cart').nth(3)
+ assert.ok(await cart.isDisabled());assert.match(await cart.innerText(),/（建置中）/);assert.ok(await cart.locator('svg').count())
+ await p.goto(base+'噶瑪蘭尼亞/')
+ }else{
  await p.locator('.cart').nth(i).click()
- const title=await p.innerText('h2')
- await p.click('#play');await p.waitForSelector('#return')
- console.log(title,(await p.innerText('body')).slice(0,15))
+ title=await p.innerText('h2')
+ await p.click('#play')}await p.waitForSelector('#return')
+ console.log(await p.title(),(await p.innerText('body')).slice(0,15))
  await p.waitForTimeout(300)
  if(i===3){await p.click('#solo');assert.equal(await p.locator('.role').count(),4)}
  if(i===0){
@@ -54,9 +60,9 @@ for(let i=0;i<7;i++){
  assert.ok(await p.evaluate(()=>DeckTime.now())>freeze)
  await p.click('#return');await p.click('#exit')
  await p.waitForSelector('.cart')
- assert.equal(await p.innerText('h2'),title);if(i===0)assert.match(await p.innerText('strong'),/1\/10/)
+ if(i!==3)assert.equal(await p.innerText('h2'),title);if(i===0)assert.match(await p.innerText('strong'),/1\/10/)
 }
-await p.click('#recent');assert.equal(await p.locator('.cart').count(),7)
+await p.click('#recent');assert.equal(await p.locator('.cart').count(),6)
 await p.click('#all')
 await p.locator('.cart').nth(0).click()
 await p.click('#plus')

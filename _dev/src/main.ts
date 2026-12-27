@@ -6,10 +6,11 @@ const el=(s:string)=>document.querySelector<HTMLElement>(s)!
 const id=document.currentScript?.getAttribute('data-game')
 const key=(i:string)=>'deck-'+i
 function hub(){
-let mode='all',selected=games.find(g=>g.id===location.hash.slice(1))||games[0],list=games
+const playable=(g:typeof games[number])=>g.id!=='land'
+let mode='all',selected=games.find(g=>playable(g)&&g.id===location.hash.slice(1))||games[0],list=games
 const info=(g:typeof selected)=>read(key(g.id))
 function draw(){
- list=games.filter(g=>mode==='all'||(mode==='fav'?info(g).fav:info(g).time))
+ list=games.filter(g=>mode==='all'||playable(g)&&(mode==='fav'?info(g).fav:info(g).time))
  if(mode==='recent')list.sort((a,b)=>info(b).time-info(a).time)
  if(list.length&&!list.includes(selected))selected=list[0]
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(mode===b.id)))
@@ -20,13 +21,17 @@ function draw(){
  const b=document.createElement('button');b.className='cart';b.style.setProperty('--c',g.color)
  b.innerHTML='<span class="paper"><b>NO. 0'+(games.indexOf(g)+1)+'<span>'+(info(g).fav?'★ ':'')+g.genre+'</span></b><em>'+stamp(g.id)+'</em>'+g.name.replace('-','・')+'</span>'
  b.setAttribute('aria-pressed',String(g===selected));b.setAttribute('aria-label',g.name)
- b.onclick=()=>{selected=g;draw();el('.cart[aria-pressed=true]').focus({preventScroll:true});if(innerHeight<=510)el('article').scrollIntoView({block:'nearest'})}
+ if(!playable(g)){
+ b.disabled=true;b.style.cursor='default';b.setAttribute('aria-label',g.name+'（建置中）')
+ const tag=document.createElement('small');tag.textContent='（建置中）';tag.style.cssText='display:block;font:900 12px/1.3 system-ui'
+ b.querySelector('.paper')!.append(tag)
+ }else b.onclick=()=>{selected=g;draw();el('.cart[aria-pressed=true]').focus({preventScroll:true});if(innerHeight<=510)el('article').scrollIntoView({block:'nearest'})}
  el('#rack').append(b)
  }
  if(mode==='all'){
  const lucky=document.createElement('button')
  lucky.className='lucky';lucky.textContent='⚄　隨機抽卡'
- lucky.onclick=()=>{const pool=list.filter(game=>game!==selected);selected=pool[Math.floor(Math.random()*pool.length)];draw();el('article').scrollIntoView({block:'nearest'})}
+ lucky.onclick=()=>{const pool=list.filter(game=>playable(game)&&game!==selected);selected=pool[Math.floor(Math.random()*pool.length)];draw();el('article').scrollIntoView({block:'nearest'})}
  el('#rack').append(lucky)
  }
  const g=selected
@@ -42,12 +47,12 @@ function draw(){
 for(const m of ['all','fav','recent'])el('#'+m).onclick=()=>{mode=m;draw()}
 el('#star').onclick=()=>{if(!write(key(selected.id),{...info(selected),fav:!info(selected).fav}))alert('瀏覽器無法儲存收藏');draw()}
 el('#plus').onclick=()=>location.assign(selected.id==='eco'?'./校園回收十關/fair.html':'./墨彩對決/index.html?poetry=1')
-el('#play').onclick=()=>location.assign('./'+selected.name+'/')
+el('#play').onclick=()=>{if(playable(selected))location.assign('./'+selected.name+'/')}
 addEventListener('keydown',e=>{
  if(!list.length)return
  const n=matchMedia('(max-width:740px)').matches?2:4
  const dir:Record<string,number>={ArrowRight:1,ArrowLeft:-1,ArrowDown:n,ArrowUp:-n}
- if(dir[e.key]){e.preventDefault();selected=list[(list.indexOf(selected)+dir[e.key]+list.length)%list.length];draw();el('.cart[aria-pressed=true]').focus()}
+ if(dir[e.key]){e.preventDefault();do{selected=list[(list.indexOf(selected)+dir[e.key]+list.length)%list.length]}while(!playable(selected));draw();el('.cart[aria-pressed=true]').focus()}
  if(e.key==='Enter'&&(document.activeElement===document.body||document.activeElement?.matches('.cart'))){e.preventDefault();el('#play').click()}
 })
 let previous=false
