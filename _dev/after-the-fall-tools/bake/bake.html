@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body style="margin:0;background:#888">
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+
+const S=256;
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setSize(S,S);renderer.setClearColor(0x000000,0);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const gltf=await new GLTFLoader().loadAsync('./model/AnimationLibrary_Godot_Standard.gltf');
+const gltf2=await new GLTFLoader().loadAsync('./model/UAL2.glb');
+const clips=Object.fromEntries([...gltf.animations,...gltf2.animations].map(a=>[a.name,a]));
+const src2=new Set(gltf2.animations.map(a=>a.name));
+const box=new THREE.Box3().setFromObject(gltf.scene);
+window.info={size:box.getSize(new THREE.Vector3()).toArray(),min:box.min.toArray()};
+
+function toon(c){const g=new Uint8Array([90,170,255]);const t=new THREE.DataTexture(g,3,1,THREE.RedFormat);t.needsUpdate=true;t.minFilter=t.magFilter=THREE.NearestFilter;return new THREE.MeshToonMaterial({color:c,gradientMap:t})}
+
+function build(role,useB){
+  const root=SkeletonUtils.clone(useB?gltf2.scene:gltf.scene);
+  root.traverse(o=>{
+    if(o.isMesh){
+      const n=o.material.name;
+      o.material=toon(n==='M_Joints'?role.joints:role.body);
+      o.frustumCulled=false;
+    }
+  });
+  const MAPB={'DEF-head':'Head','DEF-hand.R':'hand_r','DEF-hand.L':'hand_l','DEF-spine.001':'spine_02','DEF-hips':'pelvis','DEF-upper_arm.L':'upperarm_l'};
+  const bone=n=>useB?root.getObjectByName(MAPB[n]):root.getObjectByName(n.replace(/[\[\]\.:\/]/g,''));
+  const H=window.info.size[1];
+  const acc=role.acc||[];
+  const alignAdd=(bn,m)=>{if(!useB){bone(bn).add(m);return}const pv=new THREE.Group();bone(bn).add(pv);root.updateMatrixWorld(true);pv.quaternion.copy(pv.getWorldQuaternion(new THREE.Quaternion()).invert());pv.add(m)};
+  if(acc.includes('hat')){ // 斗笠
+    const m=new THREE.Mesh(new THREE.ConeGeometry(H*.17,H*.07,20),toon(role.hatColor||0x6b5a3a));
+    m.position.set(0,H*.11,0);alignAdd('DEF-head',m);
+  }
+  if(acc.includes('sword')){
+    const g=new THREE.Group();
+    const blade=new THREE.Mesh(new THREE.BoxGeometry(H*.012,H*.42,H*.03),toon(0xd8d8d8));blade.position.y=H*.26;
+    const guard=new THREE.Mesh(new THREE.BoxGeometry(H*.05,H*.012,H*.03),toon(0x222222));guard.position.y=H*.05;
+    g.add(blade,guard);g.position.set(0,H*.05,0);
+    bone('DEF-hand.R').add(g);
+  }
+  if(acc.includes('sash')){ // 朱色腰帶與飄帶
+    const s=new THREE.Mesh(new THREE.TorusGeometry(H*.085,H*.02,8,24),toon(0xc8322b));s.rotation.x=Math.PI/2;
+    bone('DEF-spine.001').add(s);
+    const tail=new THREE.Mesh(new THREE.BoxGeometry(H*.04,H*.22,H*.01),toon(0xc8322b));tail.position.set(0,-H*.1,-H*.09);tail.rotation.x=.35;
+    bone('DEF-spine.001').add(tail);
+  }
+  if(acc.includes('robe')){ // 長衫下擺
+    const r=new THREE.Mesh(new THREE.CylinderGeometry(H*.09,H*.15,H*.32,16,1,true),toon(role.robe??role.body));
+    r.material.side=THREE.DoubleSide;if(useB){const pv=new THREE.Group();bone('DEF-hips').add(pv);pv.updateWorldMatrix(true,false);const q=pv.getWorldQuaternion(new THREE.Quaternion()).invert();pv.quaternion.copy(q);r.position.y=-H*.1;pv.add(r)}else{r.position.y=-H*.1;bone('DEF-hips').add(r)}
+  }
+  if(acc.includes('band')){ // 清算小隊袖上細黑線
+    const b=new THREE.Mesh(new THREE.TorusGeometry(H*.035,H*.012,6,16),toon(0x050505));b.rotation.x=Math.PI/2;b.position.y=H*.05;
+    bone('DEF-upper_arm.L').add(b);
+  }
+  if(acc.includes('hood')){ // 黑衣蒙面
+    const h=new THREE.Mesh(new THREE.SphereGeometry(H*.075,16,12),toon(0x0b0b0c));h.position.y=H*.07;h.scale.set(1.05,1.1,1.05);
+    alignAdd('DEF-head',h);
+  }
+  if(acc.includes('scroll')){ // 文書的冊子
+    const b=new THREE.Mesh(new THREE.BoxGeometry(H*.12,H*.02,H*.09),toon(0xd9d3c5));b.position.set(0,H*.08,H*.03);
+    bone('DEF-hand.L').add(b);
+  }
+  return root;
+}
+
+const scene=new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xffffff,0x444444,1.6));
+const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(2,4,3);scene.add(key);
+const rim=new THREE.DirectionalLight(0xffffff,1.4);rim.position.set(-2,3,-4);scene.add(rim);
+const cam=new THREE.PerspectiveCamera(28,1,.1,100);
+
+window.bake=async(role,anim,frames,view,opt={})=>{
+  const H=window.info.size[1];
+  const obj=build(role,src2.has(anim));scene.add(obj);
+  const mixer=new THREE.AnimationMixer(obj);
+  const clip=clips[anim];const act=mixer.clipAction(clip);act.play();
+  const d=H*3.4,el=opt.el??0.42;
+  const sgn=view==='back'?-1:1;
+  cam.position.set(0,H*.5+Math.sin(el)*d,sgn*Math.cos(el)*d);cam.lookAt(0,H*.5,0);
+  const atlas=document.createElement('canvas');atlas.width=S*frames;atlas.height=S;
+  const ac=atlas.getContext('2d');
+  const len=opt.len??clip.duration;
+  for(let i=0;i<frames;i++){
+    mixer.setTime((opt.start||0)+len*i/frames);
+    obj.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.update()});
+    renderer.render(scene,cam);
+    // outline: dilate silhouette
+    const tmp=document.createElement('canvas');tmp.width=S;tmp.height=S;const tc=tmp.getContext('2d');
+    tc.drawImage(renderer.domElement,0,0);tc.globalCompositeOperation='source-in';tc.fillStyle=opt.outline||'#0a0a0a';tc.fillRect(0,0,S,S);
+    for(const [dx,dy] of [[-2,0],[2,0],[0,-2],[0,2],[-1.5,-1.5],[1.5,1.5],[-1.5,1.5],[1.5,-1.5]])ac.drawImage(tmp,i*S+dx,dy);
+    ac.drawImage(renderer.domElement,i*S,0);
+  }
+  scene.remove(obj);
+  return atlas.toDataURL('image/webp',.9);
+};
+window.ready=true;
+</script></body></html>

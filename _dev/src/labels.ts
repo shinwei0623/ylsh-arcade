@@ -1,5 +1,7 @@
 // Hand-drawn 16-unit cartridge stamps
 const shapes:Record<string,string>={
+ wing:"M1 1h3v2h3v2h3v2h2V4h3v5h-3v2h-2v2H7v2H4v-3H2v-3H0V6h3V4H1z",
+ servant:"M7 0h2v2h2v2H9v2l6 5v5h-5v-4H6v4H1v-5l6-5V4H5V2h2z",
  eco:'M6 1h4v1h2v2h2v2h-4V4H6v2H3V4h1V2h2zM2 7h4v4H5v1h3v3H3v-2H1V9H0V8h2zM11 8h3v2h2v3h-2v2H9v-3h3v-1h-1z',
  ink:'M12 0h3v3h-2v2h-2v2H9v2H7V7h-1V5h2V3h2V2h2zM5 7l4 4v2H7v1H4v1H0l2-3V9h2V7zM10 14h6v2h-6z',
  note:'M5 3h4V2h4V1h2v11h-1v1h-4v-1H9V9h1V8h3V5H9v1H7v8H6v1H2v-1H1v-3h1v-1h3z',

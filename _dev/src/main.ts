@@ -25,7 +25,7 @@ function draw(){
  b.disabled=true;b.style.cursor='default';b.setAttribute('aria-label',g.name+'（建置中）')
  const tag=document.createElement('small');tag.textContent='（建置中）';tag.style.cssText='display:block;font:900 12px/1.3 system-ui'
  b.querySelector('.paper')!.append(tag)
- }else b.onclick=()=>{selected=g;draw();el('.cart[aria-pressed=true]').focus({preventScroll:true});if(innerHeight<=510)el('article').scrollIntoView({block:'nearest'})}
+ }else b.onclick=()=>{selected=g;draw();el('.cart[aria-pressed=true]').focus({preventScroll:true});if(innerHeight<=510||g.id==='wing'||g.id==='servant')el('article').scrollIntoView({block:'nearest'})}
  el('#rack').append(b)
  }
  if(mode==='all'){
@@ -47,7 +47,7 @@ function draw(){
 for(const m of ['all','fav','recent'])el('#'+m).onclick=()=>{mode=m;draw()}
 el('#star').onclick=()=>{if(!write(key(selected.id),{...info(selected),fav:!info(selected).fav}))alert('瀏覽器無法儲存收藏');draw()}
 el('#plus').onclick=()=>location.assign(selected.id==='eco'?'./校園回收十關/fair.html':'./墨彩對決/index.html?poetry=1')
-el('#play').onclick=()=>{if(playable(selected))location.assign('./'+selected.name+'/')}
+el('#play').onclick=()=>{if(selected.id==='wing'){location.assign('./after-the-fall/');return}if(selected.id==='servant'){const a=info(selected);write(key(selected.id),{...a,count:(a.count||0)+1,time:Date.now()});location.assign('./servant-defense/');return}if(playable(selected))location.assign('./'+selected.name+'/')}
 addEventListener('keydown',e=>{
  if(!list.length)return
  const n=matchMedia('(max-width:740px)').matches?2:4
@@ -78,7 +78,7 @@ write(k,{...read(k),time:Date.now(),count:(read(k).count||0)+1})
 addEventListener('deck-result',e=>write(k,{...read(k),result:String((e as CustomEvent).detail).slice(0,60)}))
 const host=document.createElement('div');document.body.append(host)
 const root=host.attachShadow({mode:'open'})
-root.innerHTML=`<style>:host{all:initial}button{cursor:pointer;border:0;border-radius:10px;font:700 15px system-ui;background:#232946;color:white;padding:12px}#return{font-size:13px;position:fixed;right:0;top:36%;min-width:44px;min-height:48px;z-index:2147483647;touch-action:none;opacity:.83;padding:13px 7px;border:1px solid #fff8}dialog{font:16px/1.6 system-ui;background:#1c2038;color:white;border:2px solid ${g.color};border-radius:18px;width:min(78vw,330px);padding:22px}dialog::backdrop{background:#090d20b0}b{font-size:22px;color:${g.color}}#exit{background:${g.color};color:#161b2f}small{display:block;margin:14px 0;color:#d3d8f0}</style><button id="return">Ⅱ<br>目錄</button><dialog><div style="font-size:13px;margin-bottom:6px">已暫停　／　YLSH ARCADE</div><b>${g.name}</b><p>${g.tip}</p><small></small><button id="cancel">繼續玩</button> <button id="exit">返回合輯</button></dialog>`
+root.innerHTML=`<style>:host{all:initial}button{cursor:pointer;border:0;border-radius:10px;font:700 15px system-ui;background:#232946;color:white;padding:12px}#return{font-size:13px;position:fixed;right:0;top:36%;min-width:44px;min-height:48px;z-index:2147483647;touch-action:none;opacity:.83;padding:13px 7px;border:1px solid #fff8}dialog{font:16px/1.6 system-ui;background:#1c2038;color:white;border:2px solid ${g.color};border-radius:18px;width:min(78vw,330px);padding:22px}dialog::backdrop{background:#090d20b0}b{font-size:22px;color:${g.color}}#exit{background:${g.color};color:#161b2f}small{display:block;margin:14px 0;color:#d3d8f0}</style><button id="return">Ⅱ<br>目錄</button><dialog><div style="font-size:13px;margin-bottom:6px">已暫停　／　遊戲研發部</div><b>${g.name}</b><p>${g.tip}</p><small></small><button id="cancel">繼續玩</button> <button id="exit">返回合輯</button></dialog>`
 const btn=root.querySelector('button')!,dialog=root.querySelector('dialog')!
 const pos=read('arcade-pos')
 function move(left:boolean,y:number){

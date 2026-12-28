@@ -1,0 +1,13 @@
+R={
+ 'luqi_run':({'body':0x18181a,'joints':0x26262a,'acc':['sword','sash','robe']},'Jog_Fwd_Loop',8,'back'),
+ 'luqi_atk':({'body':0x18181a,'joints':0x26262a,'acc':['sword','sash','robe']},'Sword_Attack',6,'back'),
+ 'ally_run':({'body':0x4b5849,'joints':0x39433a,'acc':['sword','hat','robe'],'hatColor':0x8a7a55},'Jog_Fwd_Loop',8,'back'),
+ 'vill_run':({'body':0xb7ab92,'joints':0x8e846f,'acc':['robe'],'robe':0x9d927b},'Jog_Fwd_Loop',8,'back'),
+ 'vill_idle':({'body':0xb7ab92,'joints':0x8e846f,'acc':['robe'],'robe':0x9d927b},'Idle_Loop',4,'front'),
+ 'patrol_walk':({'body':0x56636f,'joints':0x3a444e,'acc':['sword','hat','robe'],'robe':0x46525d},'Walk_Loop',8,'front'),
+ 'patrol_die':({'body':0x56636f,'joints':0x3a444e,'acc':['sword','hat','robe'],'robe':0x46525d},'Death01',6,'front'),
+ 'black_run':({'body':0x0e0e10,'joints':0x1c1c20,'acc':['sword','hood']},'Sprint_Loop',8,'front'),
+ 'black_die':({'body':0x0e0e10,'joints':0x1c1c20,'acc':['sword','hood']},'Death01',6,'front'),
+ 'elite_walk':({'body':0x34353a,'joints':0x222327,'acc':['sword','band','robe'],'robe':0x2b2c30},'Walk_Formal_Loop',8,'front'),
+ 'boss_sit':({'body':0x5c7c84,'joints':0x45616a,'acc':['scroll','robe','hat'],'hatColor':0x222222},'Sitting_Idle_Loop',4,'front'),
+}

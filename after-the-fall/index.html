@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>折翼之後｜卷一・影</title>
+<meta property="og:title" content="折翼之後｜卷一・影">
+<meta name="description" content="水墨武俠劇情動作闖關，選擇行囊、穿過雨巷，讓每一次抉擇改變結局。">
+<meta name="claude:search" content="有血量、行囊配置、近戰與暗器、路上車馬與陷阱、古鎮客棧街景，以 Poly Haven 寫實地面材質與水墨遠山呈現的黑暗武俠題材的直立式人潮推進闖關遊戲，從序章雨巷到卷一下部共十關，可隨時收刀不出手。玩家帶著陸啟與隊伍左右移動、自動出刀，劈開囚車救村民、選擇是否飲下陶甕，每關依不同通關標準決定下一關的走向，長期數值累積後推動難度與多重結局，像養成遊戲的月報與結局判定。河灘、驛站、冰窖、土地廟的透視道路與低多邊形人物。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#111315;--ink:#e6e2d9;--mute:#9a958b;--zhu:#c8322b;--paper:#26292c;--line:#3c4045;--ok:#9fb3a0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Serif TC","PingFang TC","Microsoft JhengHei",serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer;text-align:start}
+button:focus-visible{outline:2px solid var(--zhu);outline-offset:2px}
+button:disabled{opacity:.45}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hr{display:grid;grid-template-columns:7.5em 1fr 3em;align-items:center;gap:6px;margin:3px 0;font-size:13px}.hr i{font-style:normal;margin-left:4px;font-size:11px}.hr b{display:block;height:8px;background:#8f1d16;border-radius:2px}.hr em{font-style:normal;text-align:right;color:#8f1d16}
+
+.doll{display:grid;grid-template-columns:1fr 132px 1fr;gap:6px;align-items:center;margin:8px 0}
+.dcol{display:flex;flex-direction:column;gap:8px}.dfig{position:relative;height:250px;display:flex;justify-content:center;align-items:flex-end;background:radial-gradient(ellipse at 50% 92%,rgba(0,0,0,.25),transparent 60%)}
+.dfig img{height:240px;width:auto;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+.pin{position:absolute;pointer-events:none}#pr{right:2px;top:122px}#pm{left:8px;top:132px}#pt{right:20px;top:150px}
+.slot{display:flex;gap:8px;align-items:center;text-align:left;padding:8px;font-size:14px}.slot span{display:flex;flex-direction:column;line-height:1.25}.slot small{font-size:11px;opacity:.75}
+.slot[aria-pressed=true]{outline:2px solid #b3271f}
+.seal2{display:inline-grid;place-items:center;width:28px;height:28px;border:2px solid #8f1d16;color:#8f1d16;font-style:normal;font-weight:900;font-size:16px;border-radius:3px;background:rgba(245,236,214,.9);font-family:"LXGW WenKai TC","Noto Serif TC",serif;flex:none}
+.seal2.on{background:#8f1d16;color:#f5ecd6}
+.pin .seal2{width:22px;height:22px;font-size:13px}
+.wl{font-size:13px;margin:6px 0 4px}.wt{position:relative;height:8px;background:rgba(0,0,0,.25);border-radius:4px;overflow:hidden}.wt b{display:block;height:100%;background:linear-gradient(90deg,#6a7a5a,#b38a3a,#8f1d16)}.wt i{position:absolute;top:0;width:1px;height:100%;background:rgba(255,255,255,.5)}
+.row2{display:flex;gap:8px;margin-top:10px}.row2 button{flex:1;text-align:center}
+#pick .row button{display:block;width:100%;text-align:left;margin:4px 0}
+</style>
+</head>
+<body data-save-hint="已自動保存關卡檢查點。返回合輯後，戰鬥中途的進度會從該關簡報重新開始。">
+<script src="../runtime/deck.js" data-game="wing"></script>
+<style>
+#wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px}
+#stage{position:relative}
+canvas{display:block;border-radius:10px}
+#gl{position:absolute;left:0;top:0;background:#8f8a80}
+#cv{position:relative}
+#ctrl{display:flex;gap:8px}
+#ctrl button{flex:1;text-align:center;padding:10px 8px}
+#ctrl{width:min(100%,560px)}
+#skill{border-color:var(--zhu);color:#f0d2cf}
+#tool{color:#d8cdb0}#tool:disabled{opacity:.35}
+#hold[aria-pressed=true]{background:#e6e2d9;color:#111315;border-color:#e6e2d9}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;padding:20px;background:rgba(14,15,17,.95);border-radius:10px;overflow:auto;touch-action:pan-y}
+.ov>:first-child{margin-top:auto}.ov>:last-child{margin-bottom:auto}
+.ov h1{margin:0;font-size:40px;font-weight:900;line-height:1.05;letter-spacing:.06em}
+.ov h2{margin:0;font-size:26px;font-weight:900;line-height:1.1}
+.ov h3{margin:6px 0 0;font-size:15px;color:var(--mute);font-weight:600}
+.ov p{margin:0;font-size:15px}
+.ov .m{color:var(--mute);font-size:13px}
+.ov ul{margin:0;padding-left:1.2em;font-size:14px}
+.zhu{color:var(--zhu)}.ok{color:var(--ok)}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.scores div{background:var(--paper);border-radius:8px;padding:8px 10px}
+.scores b{display:block;font-size:28px;line-height:1.1}
+.verdict{font-size:21px;font-weight:900;border-left:3px solid var(--zhu);padding:4px 10px}
+.seal{display:inline-block;border:1px solid var(--zhu);color:var(--zhu);border-radius:4px;padding:1px 8px;margin:0 6px 4px 0;font-size:13px}
+.ledger{font-size:13px;max-height:130px;overflow:auto;border-top:1px solid var(--line)}
+.ledger div{padding:3px 0;border-bottom:1px solid var(--line)}
+.long{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.long div{background:var(--paper);border-radius:6px;padding:6px 8px;font-size:13px}
+.long b{display:block;font-size:20px}
+.long i{font-style:normal;font-size:12px}
+.goal{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}
+.paper{background:#c9b469;color:#231f14;border-radius:3px;padding:12px;font-size:17px}
+.choice{display:grid;gap:8px}
+.choice small{display:block;color:var(--mute);font-size:13px}
+.hidden{display:none!important}
+.sheet{position:relative;color:#2b2117;padding:20px 18px 22px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .12 0 0 0 .42 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),radial-gradient(circle at 78% 18%,rgba(120,80,30,.18) 0 9%,transparent 10%),radial-gradient(circle at 12% 82%,rgba(110,70,25,.14) 0 12%,transparent 13%),radial-gradient(ellipse at center,#ddd2b6 40%,#c2b38c 100%);
+ font-family:"LXGW WenKai TC","Noto Serif TC",serif;box-shadow:0 14px 34px rgba(0,0,0,.65);transform:rotate(-.6deg);animation:sheetIn .7s ease-out both;
+ clip-path:polygon(0 1%,6% 0,14% 1.2%,23% .2%,35% 1%,47% 0,58% 1.1%,70% .3%,83% 1%,93% 0,100% .8%,99.4% 50%,100% 99%,90% 100%,78% 98.9%,64% 100%,51% 99%,37% 100%,24% 98.8%,11% 100%,0 99.2%,.6% 50%)}
+.sheet h2{color:#1b140d}.sheet .m{color:#6e604a}.sheet .zhu{color:#9e2018}.sheet .ok{color:#3f5b3b}.sheet h3{color:#6e604a}
+.sheet .goal{border-color:rgba(70,50,25,.35)}
+.sheet .scores div,.sheet .long div{background:rgba(90,65,30,.08);border:1px solid rgba(70,50,25,.22)}
+.sheet .ledger{border-top-color:rgba(70,50,25,.3)}.sheet .ledger div{border-bottom-color:rgba(70,50,25,.18)}
+.sheet .seal{color:#9e2018;border-color:#9e2018}
+.stamp{display:inline-block;align-self:flex-start;color:#a3241b;border:3px double #a3241b;padding:3px 12px;font-weight:700;font-size:22px;transform:rotate(-7deg);mix-blend-mode:multiply;opacity:.88;animation:stamp .45s .55s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stamp{from{transform:rotate(-7deg) scale(2.6);opacity:0}to{transform:rotate(-7deg) scale(1);opacity:.88}}
+@keyframes sheetIn{from{transform:translateY(46px) rotate(2deg);opacity:0}to{transform:rotate(-.6deg);opacity:1}}
+.paper{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .12 0 0 0 .42 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),linear-gradient(#d6c06e,#c4a94f);font-family:"LXGW WenKai TC",serif;transform:rotate(1deg);box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.paper span{opacity:0;animation:ink .25s forwards}
+@keyframes ink{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:blur(0)}}
+#order{display:block;margin:auto;max-width:100%}
+.kit{display:grid;gap:6px}.kit h3{margin:8px 0 2px}
+.kit .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+.kit button{display:block;padding:8px 10px;min-height:54px;font-size:14px;line-height:1.35}
+.kit button small{display:block;color:#9a958b;font-size:12px}
+.kit button[aria-pressed=true]{border-color:#c8322b;background:#2a1a18}
+.kit button:disabled{opacity:.35}
+.tags span{display:inline-block;border:1px solid #6e604a;color:#d8cdb0;border-radius:3px;padding:0 6px;margin:0 4px 4px 0;font-size:13px}
+.burnbtn{align-self:center;min-width:180px;text-align:center!important;border-color:#7a1712;background:#1a1010}
+
+</style>
+<div id="wrap">
+ <div id="stage">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <canvas id="cv" aria-label="遊戲畫面"></canvas>
+  <div class="ov" id="ov">
+    <h1>折翼之後</h1>
+    <p class="zhu">卷一　影</p>
+    <p>暗殺門派豢養的影子，沒有名字，代號虫七。影子犯錯不是罪，影子沒有對錯。</p>
+    <ul>
+      <li>左右拖動帶隊前進，陸啟與夥伴自動出刀。</li>
+      <li>劈開囚車，村民跟在身後；走到終點才算渡出。</li>
+      <li><span class="zhu">朱框的門是陶甕</span>：很強，但那是別人的命。</li>
+      <li><span class="zhu">影步三落</span>清空前方，範圍內的囚車連人一起劈開。</li>
+      <li>出發前配置行囊：暗器、貼身刀、器具各一。暗器可隨時收起（鍵盤 S），貼身刀在敵人近身時自動出手。</li>
+      <li>主角有血量。撞上敵人、車馬、陷阱都會受傷；血盡就倒下，可以重來，但帳上會記一筆。</li>
+      <li>每關有自己的通關標準。你怎麼過關，決定下一關的樣子，也決定結局。</li>
+      <li>從序章雨巷開始：上部「裂縫」五關，黑塔，流放，下部「活人帳」五關。</li>
+    </ul>
+    <button id="go" disabled style="text-align:center">載入人物中…</button>
+    <p class="m">原型：數值與文字皆為暫用，結局文字待作者撰寫。人物、馬與動作 Quaternius（CC0），建築與道具為程序建模烘製，地面與牆面材質 Poly Haven（CC0）。遠山為台灣真實地形：內政部 20 公尺數值地形模型（經 OsmHackTW terrain-rgb）。</p>
+  </div>
+ </div>
+ <div id="ctrl" style="visibility:hidden">
+  <button id="hold" aria-pressed="false">收飛刀</button>
+  <button id="skill">影步三落</button>
+  <button id="dash">影步</button>
+  <button id="tool">器</button>
+ </div>
+</div>
+<script>
+{
+const W=360,H=640,HZ=150,PY=520,F=8,XPX=150,ZMAX=30,REACH=14;
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+const FOLK=['漁戶','船伕','織婦','樵夫','老翁','少年','佃戶','老婦','洗衣婦','孩子'];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let G=null,C=null,scale=1,last=0,run=false;
+
+// ================= 關卡資料 =================
+const LVK=x=>x;
+const LV=[
+ {id:'alley',part:'卷一上部　裂縫',name:'雨巷',ch:'第一章　影子沒有名字',dur:42,end:'timer',place:'雨巷',shadow:true,rain:true,
+  story:['雨落得很細，像一層不願說話的霧。','虫七站在最深處。他站在哪裡，世界就會忽略到哪裡。','——影子犯錯不是罪。影子沒有對錯。'],
+  tips:['左右拖動移動。影子只對目標出刀：目標進入你的刀路，刀就出鞘。','可是目標前面若有路人，刀會先落在路人身上。'],
+  goal:'殺掉三名目標，不傷任何路人',test:r=>r.tgt>=3&&r.X===0,
+  script:[[2,'walkers',2],[6,'walkers',3],[9,'target'],[12,'walkers',3],[16,'walkers',4],[20,'target'],[24,'walkers',4],[28,'walkers',3],[31,'target'],[34,'walkers',3]],
+  theme:{pano:'yilan',tex:'cobble',tint:[.62,.66,.70],wet:0.8,sky:['#0b0d0f','#1d2226'],ground:['#5a6166','#868d91'],river:null,side:'walls',peb:['#6b7277','#9aa1a5']},
+  horde:0,black:0,carts:0,gates:0,elites:0},
+ {id:'bridge',req:{dg:6},part:'卷一上部　裂縫',name:'山中木橋',ch:'第二章　裂縫',dur:46,end:'timer',place:'木橋',shadow:true,
+  story:['紙卷上寫得清楚：清除小門派弟子。叛門，私通外敵。','理由寫了，就算交代過了。影子只需要把事做完。'],
+  tips:['弟子會反抗，撞上你會受傷。','讓他們從身邊跑過，就是放他們走。門派會記下來。'],
+  goal:'（門派的標準）不留活口',test:r=>r.V===0&&r.lastDone,
+  script:[[3,'disciples',3],[9,'disciples',4],[15,'disciples',4],[21,'disciples',5],[27,'disciples',5],[33,'disciples',6],[40,'lastDisciple']],
+  theme:{pano:'taroko',tex:'planks',tint:[.80,.74,.68],wet:0,sky:['#2b3134','#6d7470'],ground:['#6b5a46','#9a8468'],river:'#2f3a3d',side:'water',peb:['#7d6a52','#a8916f']},
+  horde:0,black:0,carts:0,gates:0,elites:0},
+ {id:'lamp',part:'卷一上部　裂縫',name:'破燈巷口',ch:'第三章　不該停下的那一步',dur:34,end:'timer',place:'巷口',shadow:true,rain:true,
+  story:['今夜的紙卷寫著：散修一名，盜門中秘械。','木橋上那句話還黏在心底某處，像雨後的殘水。'],
+  tips:['紙卷上的目標，會從燈下走過來。'],
+  goal:'（門派的標準）殺掉紙卷上的目標',test:r=>r.carpenter==='dead',
+  script:[[2,'walkers',2],[7,'walkers',3],[12,'walkers',2],[18,'carpenter'],[27,'watcher']],
+  theme:{pano:'yilan',tex:'path',tint:[.55,.60,.64],wet:0.8,sky:['#0a0c0e','#1b1f22'],ground:['#545b60','#80878b'],river:null,side:'walls',peb:['#666d72','#959ca0']},
+  horde:0,black:0,carts:0,gates:0,elites:0},
+ {id:'ambush',req:{dg:10,pd:1},part:'卷一上部　裂縫',name:'山道',ch:'第六章　山道伏擊',dur:44,end:'squad',place:'山道',shadow:true,gift:1,
+  squad:{n:7,type:'black',hp:4,label:'黑衣'},
+  story:['山路很窄，兩側石壁長滿濕苔。風太乾淨，草葉不動。','「該殺的你殺了，不該放的你放了。我們來收尾。」'],
+  tips:['你學會了門派最深的手法：影步三落（這一關免費一次）。','影步三落之後，胸口總有一陣空，像被人掏走了一小勺什麼。'],
+  goal:'擊倒伏擊的七人',test:r=>r.win,
+  script:[[3,'blacks',3],[9,'blacks',3],[15,'blacks',4],[21,'blacks',4],[27,'blacks',5],[33,'blacks',5]],
+  theme:{pano:'taroko',tex:'rocks',tint:[.80,.82,.78],wet:0,sky:['#1f2422','#4f5852'],ground:['#6f7568','#9ea392'],river:null,side:'rocks',peb:['#7f8578','#b0b5a4']},
+  horde:0,black:0,carts:0,gates:0,elites:0},
+ {id:'cellar',req:{pd:3},part:'卷一上部　裂縫',name:'屍庫',ch:'第七、八章　屍庫與活人帳・清算',dur:48,end:'squad',place:'屍庫',shadow:true,
+  squad:{n:4,type:'elite',hp:12,label:'清算小隊',lead:{hp:36,label:'清算使'}},
+  story:['山壁暗洞後的地窖，存放被抽乾的屍體。深處的帳冊室，門刻「活人帳」。','清算小隊來了。他們要銷毀這裡的一切。'],
+  tips:['路上會出現一道門：帶走帳頁，或點火燒了屍庫。'],
+  goal:'帶走帳頁，擊倒清算使',test:r=>r.win&&C.flags['帶走帳頁'],
+  script:[[3,'hordeS',5],[9,'hordeS',6],[15,'hordeS',6],[20,'ledgerGate'],[24,'hordeS',7],[30,'hordeS',7],[36,'hordeS',8]],
+  theme:{tex:'monastery',tint:[.50,.46,.42],wet:0,sky:['#0a0908','#1e1a16'],ground:['#5c5248','#857868'],river:null,side:'shelves',peb:['#6c6156','#968979']},
+  horde:0,black:0,carts:0,gates:0,elites:0},
+ {id:'stone',req:{dg:8},part:'卷一下部　活人帳',name:'石灘村',ch:'第十七章　補量村落',dur:88,end:'clerk',place:'石灘村',
+  story:['天剛亮，巡查隊到了石灘村。','文書在曬穀場擺開長桌，念名字。一個老婦要以自己的命，抵孫子的補額。'],
+  goal:'救出至少一半的囚車村民',test:r=>r.S>=Math.ceil(r.N/2),
+  theme:{pano:'lanyang',tex:'pebbles',tint:[1,1,1],wet:0,sky:['#3d4247','#8e908c'],ground:['#9d9a92','#cdc8bc'],river:'#5e676b',side:'reeds',peb:['#a9a397','#d6d1c5']},
+  horde:3.0,hordeN:7,black:6,carts:7,gates:5,elites:2,ally:true},
+ {id:'post',req:{dg:18},part:'卷一下部　活人帳',name:'黑水驛',ch:'第十八章　被調度的人',dur:80,end:'timer',place:'黑水驛',
+  story:['廢棄的驛站，改作生命量的調度站。','正堂整面木牆，記著各村生命量的出入與去處。後排小房關著續量者。'],
+  goal:'不殺清算小隊，閃過至少 20 名敵人，穿過量表牆',test:r=>r.eliteK===0&&r.V>=20,
+  theme:{pano:'lanyang',tex:'earth',tint:[.62,.60,.58],wet:0,sky:['#15181b','#2c3034'],ground:['#77716a','#a59d90'],river:null,side:'posts',peb:['#8d867b','#b9b1a4']},
+  horde:2.6,hordeN:8,black:5,carts:5,gates:4,elites:2,ally:true},
+ {id:'ice',req:{dg:8},part:'卷一下部　活人帳',name:'冰窖',ch:'第十九章　冷庫深層',dur:72,end:'timer',place:'冰窖',
+  story:['活人帳房的地板下，一道窄梯通往冰窖。','陶甕按來處、去處分格。影院月供的甕最多，名單上虫七三成。'],
+  goal:'一甕都不喝',test:r=>r.J===0,
+  theme:{tex:'granite',tint:[.72,.84,.96],wet:0.3,sky:['#0e1215','#26313a'],ground:['#7d8a91','#b4bfc4'],river:null,side:'ice',peb:['#97a4ab','#d3dde1']},
+  horde:2.8,hordeN:8,black:7,carts:4,gates:5,elites:1,ally:true,iceGates:true},
+ {id:'rescue',req:{dg:10},part:'卷一下部　活人帳',name:'第一次救人',ch:'第二十章　第一次救人',dur:85,end:'timer',place:'黑水驛',
+  story:['木匠說：「等你想清楚怎麼救，才不會害死更多人的時候，再來。」','這一次，要讓他照規矩「歿」，送出驛門。村婦的囚車也在路上。'],
+  goal:'劈開木匠與村婦的囚車，帶他們走到終點',test:r=>r.names.includes('村婦')&&(C.flags['木匠已死']||r.names.includes('木匠')),
+  alt:{flag:'木匠已死',goal:'劈開村婦的囚車，帶她走到終點',story:['木匠死在你的刀下，在巷口那盞壞燈底下。','黑水驛後排小房裡關著的，是別的續量者。村婦的囚車在路上。']},
+  theme:{pano:'lanyang',tex:'pebbles',tint:[.95,.82,.76],wet:0,sky:['#2b2220','#7a5a4a'],ground:['#8f887c','#c2baab'],river:'#4b4f52',side:'reeds',peb:['#a29a8c','#cfc6b6']},
+  horde:2.6,hordeN:8,black:6,carts:6,gates:4,elites:2,ally:true,key:true},
+ {id:'shrine',req:{dg:12,pd:2},part:'卷一下部　活人帳',name:'土地廟',ch:'第二十二章　舟之名',dur:70,end:'squad',place:'趙門村',
+  story:['趙門村西二里的小廟。收山貨的人在這裡等他。','渡人者以舟痕記要渡的人。最早的兩筆，是蓋印的人畫的。'],
+  goal:'擊退清算小隊',test:r=>r.win,
+  theme:{pano:'hehuan',tex:'forest',tint:[.72,.78,.70],wet:0,sky:['#1a1f1c','#47524a'],ground:['#7f8577','#adb3a2'],river:null,side:'trees',peb:['#8f9586','#c2c8b5']},
+  horde:2.6,hordeN:9,black:5,carts:5,gates:4,elites:1,ally:true}
+];
+
+// ================= sprites =================
+const SPR={shadow_hit:6,luqi_hit:6,shadow_throw:6,shadow_slash:6,shadow_heavy:6,luqi_throw:6,luqi_slash:6,luqi_heavy:6,porter_walk:8,shadow_run:8,shadow_atk:6,vill_walk:8,vill_die:6,disciple_walk:8,disciple_die:6,luqi_run:8,luqi_atk:6,ally_run:8,vill_run:8,vill_idle:4,patrol_walk:8,patrol_die:6,black_run:8,black_die:6,elite_walk:8,boss_sit:4};
+const IMG={};let loaded=0;const total=Object.keys(SPR).length;
+for(const k in SPR){const im=new Image();im.onload=()=>{loaded++;if(!$('go'))return;if(loaded===total){$('go').disabled=false;$('go').textContent='開始'}else $('go').textContent=`載入人物中… ${loaded}/${total}`};im.src=`sprites/${k}.webp`;IMG[k]=im}
+// 場景道具（three.js 程序建模＋Quaternius CC0 馬，烘成圖）
+const PROPN={house:1.3,house2:1.1,inn:1.45,wine:1.2,medicine:1.2,thatch:1.15,station:1.6,shrine:.85,stall:.62,cart:.6,jars:.9,bamboo:.55,pine:.75,deadtree:.8};
+const PIMG={};for(const n of [...Object.keys(PROPN),'horsecart']){const im=new Image();im.src=`props/${n}.webp`;PIMG[n]=im}
+const LIT={inn:[.33,.5],wine:[.5,.55],station:[.5,.5]};
+function prop(n,x,y,ww,flip,alpha=1){const im=PIMG[n];if(!im||!im.complete||!im.naturalWidth)return;const w=ww,h=w*im.naturalHeight/im.naturalWidth;cx.globalAlpha=alpha;
+  if(flip){cx.save();cx.translate(x,0);cx.scale(-1,1);cx.drawImage(im,-w/2,y-h,w,h);cx.restore()}else cx.drawImage(im,x-w/2,y-h,w,h);cx.globalAlpha=1;return h}
+function spr(k,t,fps,x,y,h,alpha=1,once=false){
+  const im=IMG[k];if(!im||!im.complete)return;
+  const n=SPR[k];let f=Math.floor(t*fps);f=once?Math.min(f,n-1):f%n;
+  const sz=h/0.62;cx.globalAlpha=alpha;cx.drawImage(im,f*128,0,128,128,x-sz/2,y-sz*0.86,sz,sz);cx.globalAlpha=1;
+}
+// ---------- 地面：Poly Haven CC0 材質＋WebGL 透視 ----------
+const TEXN=['pebbles','earth','rocks','forest','granite','planks','path','cobble','monastery','roof','wall'];
+const TIMG={};for(const n of TEXN){const im=new Image();im.src=`tex/${n}.jpg`;TIMG[n]=im}
+const glc=document.getElementById('gl');let GL=null;
+try{
+  const gl=glc.getContext('webgl',{antialias:false,premultipliedAlpha:false});
+  if(gl){
+    const vs=`attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
+    const fs=`precision mediump float;uniform sampler2D T;uniform float K,Hd,HZ,PY,F,XP,W,S,TS,WET,TM;uniform vec3 TI,SK0,SK1,FG;
+    void main(){vec2 p=vec2(gl_FragCoord.x,Hd-gl_FragCoord.y)/K;
+      if(p.y<HZ){gl_FragColor=vec4(mix(SK0,SK1,p.y/HZ),1.);return;}
+      float s=max((p.y-HZ)/(PY-HZ),.0005);float z=F/s-F;float x=(p.x-W*.5)/(XP*s);
+      vec3 c=texture2D(T,vec2(x,z+S)/TS).rgb*TI;
+      float road=smoothstep(1.3,.92,abs(x));c*=mix(.62,1.04,road);
+      c=mix(c,SK1*1.1,WET*.35*clamp(1.-s*2.,0.,1.));
+      c+=WET*.05*sin(z*3.+TM*2.+x*7.);
+      float fog=pow(clamp(z/30.,0.,1.),1.6);c=mix(c,FG,fog*.75);
+      c*=mix(.82,1.,smoothstep(1.,.2,abs(p.x/W-.5)*2.));
+      gl_FragColor=vec4(c,1.);}`;
+    const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
+    const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const la=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(la);gl.vertexAttribPointer(la,2,gl.FLOAT,false,0,0);
+    const U={};for(const n of['T','K','Hd','HZ','PY','F','XP','W','S','TS','WET','TM','TI','SK0','SK1','FG'])U[n]=gl.getUniformLocation(pr,n);
+    const texs={};
+    const tex=n=>{if(texs[n])return texs[n];const im=TIMG[n];if(!im.complete||!im.naturalWidth)return null;const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
+      return texs[n]=t};
+    GL={gl,U,tex};
+  }
+}catch(e){GL=null}
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+function drawGround(th,scroll,t){
+  if(!GL)return false;const {gl,U}=GL;const tx=GL.tex(th.tex);if(!tx)return false;
+  gl.viewport(0,0,glc.width,glc.height);gl.bindTexture(gl.TEXTURE_2D,tx);
+  const k=glc.width/W;
+  gl.uniform1f(U.K,k);gl.uniform1f(U.Hd,glc.height);gl.uniform1f(U.HZ,HZ);gl.uniform1f(U.PY,PY);gl.uniform1f(U.F,F);gl.uniform1f(U.XP,XPX);gl.uniform1f(U.W,W);
+  gl.uniform1f(U.S,scroll);gl.uniform1f(U.TS,1.3);gl.uniform1f(U.WET,th.wet||0);gl.uniform1f(U.TM,t);
+  gl.uniform3fv(U.TI,th.tint||[1,1,1]);gl.uniform3fv(U.SK0,hex(th.sky[0]));gl.uniform3fv(U.SK1,hex(th.sky[1]));gl.uniform3fv(U.FG,hex(th.sky[1]));
+  gl.drawArrays(gl.TRIANGLES,0,3);return true;
+}
+// 遠山（程序生成的水墨山脊）、暗角、顆粒
+function ridges(th){
+  const c=document.createElement('canvas');c.width=W*2;c.height=HZ*2;const g=c.getContext('2d');g.scale(2,2);
+  if(['cellar','ice'].includes(th.key))return c;
+  const base=hex(th.sky[1]),top=hex(th.sky[0]);
+  for(let L=0;L<3;L++){
+    const k=.25+L*.22,col=base.map((v,i)=>Math.round(255*(v*(1-k)+top[i]*k*.4)));
+    g.fillStyle=`rgba(${col},${.55+L*.15})`;g.beginPath();g.moveTo(0,HZ);
+    const amp=24+L*10,base_y=HZ-18-(2-L)*16,seed=L*13.7+th.tex.length;
+    for(let x=0;x<=W;x+=4){const y=base_y-amp*(.55*Math.sin(x*.013+seed)+.3*Math.sin(x*.031+seed*2.1)+.15*Math.sin(x*.07+seed*.7))-(L===0?10:0);g.lineTo(x,y)}
+    g.lineTo(W,HZ);g.fill();
+  }
+  const mist=g.createLinearGradient(0,HZ-40,0,HZ);mist.addColorStop(0,`rgba(${base.map(v=>Math.round(v*255))},0)`);mist.addColorStop(1,`rgba(${base.map(v=>Math.round(v*255))},.9)`);g.fillStyle=mist;g.fillRect(0,HZ-40,W,40);
+  return c;
+}
+const RID={};
+const PANO={};for(const n of['lanyang','taroko','hehuan','yilan']){const im=new Image();im.src=`tex/sky_${n}.webp`;PANO[n]=im}
+function panoTint(th){ // 真實地形剪影，依關卡霧色上色
+  const im=PANO[th.pano];if(!im||!im.complete||!im.naturalWidth)return null;
+  const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');
+  g.drawImage(im,0,0);g.globalCompositeOperation='multiply';g.fillStyle=th.sky[1];g.fillRect(0,0,c.width,c.height);
+  g.globalCompositeOperation='destination-in';g.drawImage(im,0,0);
+  const m=g.createLinearGradient(0,c.height*.7,0,c.height);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(1,'rgba(0,0,0,.25)');
+  g.globalCompositeOperation='destination-in';g.fillStyle=m;g.fillRect(0,0,c.width,c.height);
+  return c;
+}
+let vign=null,grain=null;
+function mkFx(){
+  vign=document.createElement('canvas');vign.width=W;vign.height=H;const v=vign.getContext('2d');
+  const r=v.createRadialGradient(W/2,H*.55,H*.28,W/2,H*.55,H*.78);r.addColorStop(0,'rgba(0,0,0,0)');r.addColorStop(1,'rgba(0,0,0,.55)');v.fillStyle=r;v.fillRect(0,0,W,H);
+  grain=document.createElement('canvas');grain.width=grain.height=128;const gg=grain.getContext('2d'),id=gg.createImageData(128,128);
+  for(let i=0;i<id.data.length;i+=4){const n=Math.random()*255;id.data[i]=id.data[i+1]=id.data[i+2]=n;id.data[i+3]=255}gg.putImageData(id,0,0);
+}
+mkFx();
+const shadow=(x,y,w,a=.32)=>{cx.fillStyle=`rgba(0,0,0,${a})`;cx.beginPath();cx.ellipse(x,y,w,w*.28,0,0,7);cx.fill()};
+function fit(){
+  const vh=window.innerHeight-76,vw=window.innerWidth-16;
+  scale=Math.min(vw/W,vh/H,1.6);const dpr=window.devicePixelRatio||1;
+  cv.style.width=W*scale+'px';cv.style.height=H*scale+'px';cv.width=W*scale*dpr;cv.height=H*scale*dpr;
+  glc.style.width=cv.style.width;glc.style.height=cv.style.height;glc.width=Math.round(W*scale*Math.min(dpr,1.5));glc.height=Math.round(H*scale*Math.min(dpr,1.5));
+  cx.setTransform(scale*dpr,0,0,scale*dpr,0,0);$('stage').style.width=W*scale+'px';
+}
+addEventListener('resize',fit);fit();
+const sOf=z=>F/(F+z);
+const P=(x,z)=>{const s=sOf(z);return{x:W/2+x*XPX*s,y:HZ+(PY-HZ)*s,s}};
+const pebbles=Array.from({length:140},()=>({x:Math.random()*2.6-1.3,z:Math.random()*ZMAX,r:.02+Math.random()*.05,c:Math.random()<.5?0:1}));
+const props=Array.from({length:36},(_,i)=>({x:(i%2?1:-1)*(1.15+Math.random()*.5),z:Math.random()*ZMAX}));
+
+// ================= 戰役狀態 =================
+function newCamp(){return{lv:0,phase:'title',L:{刀:0,渡:0,命債:0,連坐:0,注目:0,殘量:80,竹籤:0,飲甕:0},flags:{},variant:null,results:[],ledger:[],paperNote:'',supply:0}}
+function diff(){ // 動態難度：由長期數值推動
+  const L=C.L,v=C.variant||{},lv=LV[C.lv];
+  const d={
+    hordeMul:(1+L.注目/100)*(v.hordeMul||1),
+    elites:lv.shadow?0:Math.min(4,lv.elites+Math.floor(L.注目/25)+(v.elites||0)),
+    blackMul:1+L.注目/150,
+    bossMul:1+L.注目/120,
+    carts:lv.carts+Math.floor(L.連坐/5)+(v.carts||0),
+    drain:lv.shadow?0:Math.min(.45,.18+.02*L.飲甕),
+    jarP:Math.min(.8,.5+.05*L.刀),
+    allyP:clamp(.4+.02*L.渡-(L.刀>L.渡?.1:0),.2,.8),
+    flee:Math.min(.1*L.竹籤,.5),
+    res:lv.shadow?100:clamp(L.殘量+(v.res||0),25,100)
+  };
+  const why=[];
+  if(L.注目>=8)why.push(`注目 ${Math.round(L.注目)}：巡查隊 ×${d.hordeMul.toFixed(2)}，清算小隊 ${d.elites} 隊`);
+  if(Math.floor(L.連坐/5)>0)why.push(`連坐 ${L.連坐}：囚車多 ${Math.floor(L.連坐/5)} 輛`);
+  if(L.飲甕>0)why.push(`累計飲甕 ${L.飲甕}：殘量每秒流失 ${d.drain.toFixed(2)}`);
+  if(L.刀>=1)why.push(`刀 ${L.刀.toFixed(1)}：陶甕門出現機率 ${Math.round(d.jarP*100)}%`);
+  if(L.渡>0)why.push(`渡 ${L.渡}：渡人者接應機率 ${Math.round(d.allyP*100)}%`);
+  if(d.flee>0)why.push(`竹籤 ${L.竹籤}：每位獲救村民有 ${Math.round(d.flee*100)}% 不跟你走`);
+  if(lv.id==='ice'&&C.supply)why.unshift(`你喝過 ${C.supply} 碗每月初的黑色湯藥。冰窖的名單上寫著：影院月供　虫七三成。`);
+  if(lv.shadow){why.length=0;why.push('影院月供：每月初一碗黑色湯藥。殘量不會流失。')}
+  if(v.note)why.unshift(v.note);
+  return{d,why};
+}
+
+// ================= 單關 =================
+// 街面參差：大多退在路外，偶爾有屋角、前廊凸進路面（撞上扣血）
+function sideRoll(r,rd,first){const sd=Math.sign(r.x)||1,pw=PROPN[r.n]||1;r.done=false;
+  r.jut=!first&&rd.jut&&Math.random()<rd.jut&&!(G&&G.lastJut===sd&&Math.random()<.6);
+  if(r.jut){r.edge=.5+Math.random()*.22;r.x=sd*(r.edge+pw*.42);if(G)G.lastJut=sd}
+  else{r.edge=9;r.x=sd*(1.4+Math.random()*.5)}}
+function mkSide(rd){const out=[];if(!rd||!rd.side||!rd.side.length)return out;
+  for(const sd of[-1,1])for(let k=0;k<13;k++){const r={x:sd,z:k*2.5+(sd>0?1.25:0)+(Math.random()-.5)*.6,n:rd.side[(k+(sd>0?2:0))%rd.side.length],flip:sd>0};sideRoll(r,rd,r.z<14);out.push(r)}return out}
+function newGame(){
+  const lv=LV[C.lv],{d}=diff();
+  const evenly=(n,from,to)=>Array.from({length:n},(_,i)=>from+(to-from)*(i+.5)/n);
+  return{lv,d,t:0,px:0,tx:0,v:3,res:d.res,fireCd:0,dashCd:0,skillCharges:0,skillFx:0,atk:0,skills:0,
+    dmg:1,cols:1,allies:[],vills:[],shots:[],foes:[],carts:[],gates:[],corpses:[],floats:[],
+    st:{DG:0,PD:0,K:0,Kt:0,Kb:0,H:0,N:0,S:0,X:0,J:0,V:0,Ap:1,taken:0,eliteK:0,tgt:0,R:0,pass:0,freed:0,loot:0,lastDone:false,carpenter:''},ledger:[],script:(lv.script||[]).map(e=>[...e]),
+    sched:{horde:2.5,black:lv.black||1e9,cart:evenly(d.carts,4,lv.dur-12),gate:evenly(lv.gates,9,lv.dur-10),elite:evenly(d.elites,lv.dur*.3,lv.dur*.75),keys:lv.key?[lv.dur*.45,lv.dur*.7]:[]},
+    boss:null,squad:null,over:false,win:false,shake:0,msg:null,hordeN:lv.hordeN||5,skillCharges:lv.gift||0,
+    hp:lv.shadow?100:120,maxhp:lv.shadow?100:120,kit:{...(C.loadout||{ranged:'feidao',melee:'dao',tool:'salve'})},toolUses:2,meleeCd:0,anim:null,stun:0,slow:0,inv:0,smoke:0,caltrop:0,obs:[],traps:[],
+    rd:ROAD[lv.id]||{side:[]},rt:{cart:3,stall:2,horse:6,porter:2,trap:4,jar:3,crowd:5,bound:5,archer:8,spear:5,sweep:12,fire:9,volley:14},side:null,bounds:[],drops:[],arrows:[],rlv:1,nu:0,shield:0,safe:0,lastJut:0,dmgSrc:{},dmgN:{},atks:[],burns:[],ghosts:[],dodgeInv:0,dodgeAgo:9,focus:0,slowmo:0,W:0,spd:1,dodgeCdMax:.6,armorRed:0};
+}
+const power=()=>G.dmg*G.cols+G.allies.length*.3;
+const log=(t,c)=>G.ledger.push({t,c});
+const toast=t=>{G.msg={t,life:1.8}};
+{const _el=cx.ellipse.bind(cx);cx.ellipse=(x,y,a,b,...r)=>_el(x,y,Math.max(0,a),Math.max(0,b),...r)}
+function slots(){
+  const out=[{k:'luqi',x:0,z:0}];const A=[[-.17,.12],[.17,.12],[-.34,.02],[.34,.02],[-.26,.3],[.26,.3]];
+  G.allies.forEach((a,i)=>{const s=A[i%A.length];out.push({k:'ally',x:s[0],z:s[1],ref:a})});
+  G.vills.forEach((v,i)=>{const row=Math.floor(i/4),col=i%4;out.push({k:'vill',x:(col-1.5)*.16,z:-.45-row*.32,ref:v})});
+  return out;
+}
+const halfW=()=>{let m=.12;for(const s of slots())m=Math.max(m,Math.abs(s.x)+.1);return m};
+function foe(type,x,z,o={}){
+  const T={patrol:{hp:2,sp:.9,h:58},black:{hp:1,sp:4.5*G.d.blackMul,h:56},elite:{hp:14,sp:.6,h:80},walker:{hp:1,sp:.3,h:54},target:{hp:1,sp:.3,h:56},carpenter:{hp:1,sp:.15,h:56},disciple:{hp:2,sp:1.4,h:56},watcher:{hp:999,sp:0,h:50},archer:{hp:3,sp:.9,h:58},spear:{hp:3,sp:.9,h:60},sweeper:{hp:7,sp:.7,h:62},thrower:{hp:3,sp:.9,h:58}}[type];
+  const f={type,x,z,hp:T.hp,max:T.hp,sp:T.sp,h:T.h,ph:Math.random(),...o};f.max=f.hp;f.innocent=type==='walker'||type==='carpenter';G.foes.push(f);if(!f.innocent&&type!=='target'&&type!=='watcher')G.st.Kt++;if(f.innocent)G.st.N++;return f;
+}
+function horde(n){
+  n=Math.min(24,Math.round(n));
+  const cols=Math.min(6,Math.max(2,Math.ceil(Math.sqrt(n*1.3))));const lane=rnd([-.55,0,.55]);
+  for(let i=0;i<n;i++){const r=Math.floor(i/cols),c=i%cols;foe('patrol',clamp(lane+(c-(cols-1)/2)*.19,-.95,.95),ZMAX+r*.45)}
+}
+function cart(x,key){
+  if(key==='木匠'&&C.flags['木匠已死'])key=null;
+  const n=key?1:2+Math.floor(Math.random()*3);
+  G.carts.push({x,z:ZMAX,hp:key?10:7,max:key?10:7,n,names:key?[key]:Array.from({length:n},()=>rnd(FOLK)),key:!!key,state:'locked'});G.st.N+=n;
+}
+// ================= 行囊：武器與器具 =================
+const RANGED={
+ feidao:{n:'飛刀',g:'刀',wt:3,d:'標準暗器，一刀一命。',rate:.16,dmg:1,w:.1,lethal:true},
+ xiujian:{n:'袖箭',g:'箭',wt:2,d:'連發快、刀路窄，較不易誤傷；單發力弱。',rate:.1,dmg:.6,w:.06,lethal:true},
+ stone:{n:'飛蝗石',g:'石',wt:4,d:'打暈不取命。路人中了也只是倒地。對清算小隊效果減半。',rate:.22,dmg:1,w:.11,lethal:false},
+ needle:{n:'毒針',g:'針',wt:1,d:'穿透兩人。留下痕跡，用過注目 +2。',rate:.2,dmg:.8,w:.08,lethal:true,pierce:2}
+};
+const MELEE={
+ dao:{n:'短刀',g:'匕',wt:3,d:'貼身自動出手，快、只斬一人，不傷路人。',reach:.3,cd:.3,dmg:3,max:1,lethal:true,anim:'slash'},
+ longdao:{n:'環首刀',g:'環',wt:8,d:'橫掃三人、力沉；揮刀範圍內的路人也會被斬。很重。',reach:.5,cd:.55,dmg:4,max:3,lethal:true,anim:'heavy'},
+ chi:{n:'鐵尺',g:'尺',wt:4,d:'貼身制伏不取命，對清算小隊效果減半。',reach:.32,cd:.36,dmg:2.5,max:1,lethal:false,anim:'slash'}
+};
+const TOOLS={
+ smoke:{n:'煙丸',g:'煙',wt:1,d:'三秒內，前方敵人看不見你：撞上也不傷人。'},
+ salve:{n:'金創藥',g:'藥',wt:1,d:'血量回復 35。'},
+ caltrop:{n:'鐵蒺藜',g:'蒺',wt:3,d:'撒在身前七秒：敵人踩上會放慢、受傷。'},
+ hook:{n:'飛爪',g:'爪',wt:3,d:'甩到路的另一側，一秒內不受傷，可越過陷坑。'}
+};
+const ARMOR={
+ none:{n:'布衣',g:'衣',wt:0,red:0,d:'最輕。閃身最快，挨一下就是一下。'},
+ leather:{n:'皮甲',g:'皮',wt:6,red:.25,d:'受到的傷害 −25%。'},
+ iron:{n:'鐵甲片',g:'鐵',wt:12,red:.45,d:'受到的傷害 −45%，但身法沉重。'}
+};
+// 重量：總重越重，移動越慢、閃身冷卻越久
+function kitW(k){return(RANGED[k.ranged].wt||0)+(MELEE[k.melee].wt||0)+(TOOLS[k.tool].wt||0)+(ARMOR[k.armor||'none'].wt||0)}
+function spdMul(W){return clamp(1.22-W*.022,.7,1.15)}
+function dodgeCdOf(W){return +(0.42+W*.026).toFixed(2)}
+function bodyWord(W){return W<=8?'輕捷':W<=14?'適中':W<=20?'沉重':'遲滯'}
+function kitInit(){G.kit.armor=G.kit.armor||'none';G.W=kitW(G.kit);G.spd=spdMul(G.W);G.dodgeCdMax=dodgeCdOf(G.W);G.armorRed=ARMOR[G.kit.armor].red;$('dash').textContent='閃'}
+function avail(){
+  const sh=LV[C.lv].shadow,f=C.flags;
+  return sh?{src:'門派配給',ranged:['feidao','xiujian'],melee:['dao','longdao'],tool:['smoke','salve'],armor:['none','leather']}
+   :{src:'自備',ranged:['feidao','xiujian','stone',...(f['毒針']?['needle']:[])],melee:['dao','longdao','chi'],tool:['salve','smoke','caltrop','hook'],armor:['none','leather','iron']};
+}
+const SRC={iron:'驛站舊庫',stone:'渡人者給的',chi:'渡人者給的',caltrop:'溫掌櫃藥鋪',hook:'收山貨的人給的',needle:'從清算使身上搜出'};
+// 每關道路：兩側建物、路上移動物、陷阱、任務性質
+const ROAD={
+ alley:{spear:11,side:['house','wine','house2','inn','medicine'],jut:.3,night:1,porter:3.6,crowd:9,cart:9,stall:8,tags:['路人多','需精準','街窄']},
+ bridge:{spear:5,sweep:14,side:[],trap:['rope'],trapEvery:7,tags:['迎面敵眾','橋窄']},
+ lamp:{side:['house2','medicine','house','wine'],jut:.3,night:1,porter:5,crowd:12,cart:11,stall:10,tags:['不出刀','一人','街窄']},
+ ambush:{spear:6,sweep:10,volley:12,side:['pine','deadtree','pine','bamboo'],jut:.3,trap:['pit','rope'],trapEvery:5,archer:9,tags:['伏擊','陷阱','弓手']},
+ cellar:{spear:9,sweep:12,side:['jars'],jut:.35,trap:['pit'],trapEvery:7,jar:8,tags:['清算小隊','狹窄']},
+ stone:{spear:13,fire:16,volley:26,side:['thatch','bamboo','thatch','stall'],jut:.25,cart:11,porter:6,crowd:14,horse:15,bound:11,tags:['救人','押送','縛人']},
+ post:{spear:11,fire:14,volley:17,sweep:24,side:['station','house2','inn'],jut:.3,night:1,cart:9,horse:12,trap:['caltrop'],trapEvery:15,bound:15,archer:16,tags:['不殺','閃躲','弓手']},
+ ice:{spear:8,sweep:12,fire:17,side:['jars'],jut:.3,trap:['pit'],trapEvery:9,jar:8,archer:14,tags:['月供','寒']},
+ rescue:{spear:8,fire:10,volley:15,sweep:16,side:['thatch','house','bamboo','house2'],jut:.3,cart:10,horse:13,porter:7,crowd:15,bound:12,archer:12,tags:['救人','護送','縛人']},
+ shrine:{spear:7,sweep:11,fire:12,volley:12,side:['shrine','pine','bamboo','pine'],jut:.3,trap:['rope','caltrop'],trapEvery:7,bound:16,archer:9,tags:['決戰','林間','弓手']}
+};
+// 路上變強：解縛的人回禮、擊倒敵人奪下兵器
+const BOUND=[
+ {who:'鐵匠',d:'暗器升一級',f:()=>lvUp('鐵匠替你磨了暗器')},
+ {who:'藥婆',d:'血 +30',f:()=>{G.hp=Math.min(G.maxhp,G.hp+30);toast('藥婆塞給你一包藥　血 +30')}},
+ {who:'獵戶',d:'器具 +1',f:()=>{G.toolUses++;toolBtn();toast(`獵戶分你一份　${TOOLS[G.kit.tool].n} +1`)}},
+ {who:'驛卒',d:'十秒內陷阱失效',f:()=>{G.safe=10;toast('驛卒指路：前面的陷阱我知道在哪')}},
+ {who:'老人',d:'跟你走',follow:1},{who:'孩子',d:'跟你走',follow:1},{who:'挑夫',d:'跟你走',follow:1}
+];
+const LOOT={
+ nu:{n:'弩',d:'十秒內，每發多兩支箭'},
+ pai:{n:'藤牌',d:'擋下兩次傷害'},
+ nang:{n:'刀囊',d:'暗器升一級'}
+};
+function lvUp(why){if(G.rlv>=3){G.hp=Math.min(G.maxhp,G.hp+10);toast(`${RANGED[G.kit.ranged].n}已到頂　血 +10`);return}G.rlv++;G.cols++;toast(`${why}　${RANGED[G.kit.ranged].n} Lv${G.rlv}`)}
+function bound(){const lane=rnd([-.6,0,.6]),b=rnd(BOUND);G.st.N++;
+  G.bounds.push({x:lane,z:ZMAX,...b,name:b.follow?rnd(FOLK):b.who,state:'tied'});
+  const n=2+Math.floor(Math.random()*2);for(let i=0;i<n;i++)foe('patrol',clamp(lane+(i-(n-1)/2)*.2,-.95,.95),ZMAX-1.3-(i%2)*.4,{label:i?'':'看守'});
+  toast(`路邊綁著一個${b.who}`)}
+function freeBound(b,how){b.state='free';G.st.freed++;
+  if(b.follow){G.vills.push({name:b.name,key:false,join:1});G.st.freed--;toast(`解開繩子　${b.who}跟上來`);log(`解縛：${G.lv.place}・${b.who}（${b.name}）　跟著走`,'')}
+  else{b.f();log(`解縛：${G.lv.place}・${b.who}（無名）　${how}，回贈：${b.d}`,'ok')}
+  G.floats.push({x:b.x,z:b.z,t:b.follow?'跟上':b.d,life:1.2})}
+function drop(f){if(f.innocent||f.type==='target'||f.type==='watcher')return;
+  const k=f.type==='elite'?rnd(['nu','pai','nang']):f.type==='archer'?'nu':Math.random()<(f.type==='black'?.12:.025)?rnd(['nu','pai','pai','nang']):null;
+  if(k)G.drops.push({x:f.x,z:Math.max(f.z,1.5),k,t:0})}
+function pick(d){G.st.loot++;const L=LOOT[d.k];
+  if(d.k==='nu'){G.nu=10;toast('奪下一張弩　十秒內每發多兩支箭')}
+  else if(d.k==='pai'){G.shield=Math.min(4,(G.shield||0)+2);toast(`奪下藤牌　可擋 ${G.shield} 次`)}
+  else lvUp('奪下一只刀囊');
+  G.floats.push({x:d.x,z:.4,t:L.n,life:1});log(`奪下：${G.lv.place}・${L.n}`,'');G.st.Ap=Math.max(G.st.Ap,power())}
+const HINT={'街窄':'街面凹凸，屋角會凸進路上：看地上的暗影閃開','弓手':'弓手停在遠處放箭：地上紅線是箭路，藤牌能擋','閃身':'紅帶與圓圈：移開就好；白光加「危」：只能按「閃」，在落下的瞬間閃過去就是看破','縛人':'先打倒看守，再碰到被綁的人或用暗器射斷繩子','需精準':'袖箭刀路窄，較不易誤傷路人','不殺':'飛蝗石、鐵尺可制伏而不取命','救人':'鐵蒺藜能拖住押送的人潮','護送':'煙丸能讓撞上來的敵人不傷人','陷阱':'飛爪可越過陷坑','伏擊':'環首刀一次能斬三人','月供':'金創藥讓你不必靠甕回血','迎面敵眾':'環首刀橫掃，但小心身邊的人','路人多':'短刀貼身只斬敵人','不出刀':'影子的刀不一定要出鞘','決戰':'清算小隊皮厚，飛蝗石與鐵尺效果減半'};
+const JARS=[{k:'fire',n:'火力',d:'刀勢增強'},{k:'spread',n:'散射',d:'多兩道刀光'},{k:'three',n:'三落',d:'免費施展一次'}];
+function freeOpt(){return Math.random()<G.d.allyP&&G.allies.length<6?{k:'ally',n:'渡人者接應',d:'夥伴 +2'}:{k:'rest',n:'歇息',d:'殘量 +10'}}
+function gate(){
+  let l,r;
+  if(G.lv.iceGates){l={...rnd(JARS),jar:true,n:'月供',d:rnd(JARS).d};r={k:'none',n:'空手走過',d:'什麼都不拿'}}
+  else if(Math.random()<G.d.jarP){l={...rnd(JARS),jar:true};r=freeOpt()}
+  else{l=freeOpt();r=freeOpt()}
+  if(Math.random()<.5)[l,r]=[r,l];G.gates.push({z:ZMAX,l,r,done:false});
+}
+function spawn(dt){
+  const s=G.sched,t=G.t,lv=G.lv;
+  const ending=t>=lv.dur||!!G.wall;
+  if(!ending&&G.rd){const rd=G.rd,rt=G.rt;
+    const tick=(k,f)=>{if(rd[k]&&(rt[k]-=dt)<=0){rt[k]=rd[k]*(.7+Math.random()*.6);f()}};
+    tick('cart',()=>G.obs.push({type:'cart',x:rnd([-.6,0,.6])+(Math.random()-.5)*.1,z:ZMAX,w:.5,dmg:10,solid:1}));
+    tick('stall',()=>G.obs.push({type:'stall',x:rnd([-.88,.88]),z:ZMAX,w:.42,dmg:8,solid:1}));
+    tick('jar',()=>G.obs.push({type:'jars',x:rnd([-.6,0,.6]),z:ZMAX,w:.55,dmg:8,solid:1}));
+    tick('horse',()=>{G.obs.push({type:'horse',x:rnd([-.55,0,.55]),z:ZMAX,w:.42,dmg:14,solid:1,sp:2.4});toast('驢馬車迎面而來')});
+    tick('porter',()=>foe('walker',rnd([-.6,0,.6])+(Math.random()-.5)*.08,ZMAX,{spr:'porter_walk',label:''}));
+    tick('crowd',()=>{const l=rnd([-.6,0,.6]),n=3+Math.floor(Math.random()*3);for(let i=0;i<n;i++)foe('walker',clamp(l+(i%3-1)*.17,-.95,.95),ZMAX+Math.floor(i/3)*.6,{spr:i%2?'porter_walk':'vill_walk'});toast('一群趕集的人')});
+    if(!lv.shadow)tick('bound',bound);
+    tick('spear',()=>{const n=G.t>lv.dur*.5?2:1;for(let i=0;i<n;i++)foe('spear',rnd([-.6,0,.6]),ZMAX+i*4,{guard:true,label:'槍',spr:lv.shadow?'black_run':'patrol_walk'})});
+    tick('sweep',()=>{foe('sweeper',rnd([-.3,0,.3]),ZMAX,{label:'刀客',spr:lv.shadow?'black_run':'elite_walk',guard:true});toast('刀客：看到白光就閃')});
+    tick('fire',()=>{foe('thrower',rnd([-.7,.7]),ZMAX,{label:'火油',spr:'patrol_walk'})});
+    tick('volley',volley);
+    tick('archer',()=>{const n=lv.shadow?2:1+(G.t>lv.dur*.5?1:0);for(let i=0;i<n;i++)foe('archer',rnd([-.75,-.25,.25,.75]),ZMAX+i,{label:'弓手',spr:lv.shadow?'black_run':'patrol_walk',cd:1.5+i*.8,shots:3});toast('遠處有弓手')});
+    if(rd.trap&&rd.trapEvery&&(rt.trap-=dt)<=0){rt.trap=rd.trapEvery*(.7+Math.random()*.6);const ty=rnd(rd.trap);G.traps.push({type:ty,x:ty==='rope'?rnd([-.5,.5]):rnd([-.6,0,.6]),z:ZMAX,w:ty==='rope'?.75:ty==='pit'?.32:.36})}
+  }
+  while(G.script.length&&t>=G.script[0][0]){const [_,ev,a]=G.script.shift();runEv(ev,a)}
+  if(!ending){
+    if(lv.horde>0&&(s.horde-=dt)<=0){s.horde=lv.horde;horde(G.hordeN*G.d.hordeMul);G.hordeN+=.3}
+    if((s.black-=dt)<=0){s.black=lv.black;for(let i=0;i<3;i++)foe('black',clamp(G.px+(i-1)*.2,-.9,.9),ZMAX+i*.6)}
+    if(s.cart.length&&t>=s.cart[0]){s.cart.shift();cart(rnd([-.62,.62]))}
+    if(s.keys.length&&t>=s.keys[0]){s.keys.shift();const who=s.keys.length?'村婦':'木匠';cart(who==='木匠'?-.62:.62,who);toast(`${who}的囚車`)}
+    if(s.gate.length&&t>=s.gate[0]){s.gate.shift();gate()}
+    if(s.elite.length&&t>=s.elite[0]){s.elite.shift();foe('elite',rnd([-.4,.4]),ZMAX);toast('清算小隊')}
+  }
+  if(ending&&!G.endStarted){
+    G.endStarted=true;
+    if(lv.end==='clerk'){G.boss={x:0,z:ZMAX,hp:Math.round(110*G.d.bossMul),cd:2};G.boss.max=G.boss.hp;G.st.Kt++;toast('文書抬著冊子來了')}
+    else if(lv.end==='squad'){const q=lv.squad||{n:4,type:'elite',hp:18,label:'清算小隊'};G.squad=[];
+      for(let i=0;i<q.n;i++)G.squad.push(foe(q.type,clamp((i-(q.n-1)/2)*.28,-.9,.9),ZMAX+i*.3,{hp:Math.round(q.hp*G.d.bossMul),boss:true,label:q.label}));
+      if(q.lead)G.squad.push(foe('elite',0,ZMAX+2,{hp:Math.round(q.lead.hp*G.d.bossMul),boss:true,label:q.lead.label,lead:true,duel:true,guard:true}));
+      toast(lv.id==='ambush'?'草叢裡站起七個人':lv.id==='cellar'?'深灰外袍，袖口一道細黑線':'清算小隊　四隊壓來')}
+    else{toast(lv.id==='post'?'量表牆就在前面':lv.id==='ice'?'冰窖出口':'驛門')}
+  }
+  if(lv.id==='post'&&G.t>lv.dur-24&&!G.wall){G.wall=true;setHold(true);toast('量表牆：刀收起來，只能閃');log('量表牆：刀不能出鞘，只能用身法穿過去','')}
+  if(G.wall&&G.t<lv.dur+4&&(G.wcd=(G.wcd??1)-G.dt)<=0){const r=Math.random();G.wcd=Math.max(1,1.45-G.d.hordeMul*.15);
+    if(r<.35)atk('thrust',{t:.8,x:G.px,w:.2,dmg:12,z:4});else if(r<.6)atk('fire',{t:1.1,x:clamp(G.px,-.8,.8),r:.27,dmg:10,z:.2});else if(r<.8){const n=5,gap=Math.floor(Math.random()*n),xs=[];for(let i=0;i<n;i++)if(i!==gap)xs.push(-.8+i*.4);atk('volley',{t:1.3,xs,dmg:10,z:9})}else atk('sweep',{t:.8,dmg:12,z:2})}
+  if(G.squad&&!lv.shadow&&(G.sqcd=(G.sqcd??3)-G.dt)<=0){G.sqcd=4;horde(7*G.d.hordeMul)}
+  if(G.boss){const b=G.boss;b.z=Math.max(17,b.z-G.v*G.dt);b.x=Math.sin(G.t*.6)*.45;if((b.cd-=G.dt)<=0){b.cd=3.2;horde(8+Math.floor(Math.random()*5))}}
+}
+function runEv(ev,a){
+  const lane=()=>rnd([-.6,0,.6]);
+  if(ev==='walkers'){a+=2;const ls=[-.6,0,.6].sort(()=>Math.random()-.5).slice(0,2);G.lastFree=[-.6,0,.6].find(x=>!ls.includes(x));for(let i=0;i<a;i++)foe('walker',ls[i%2]+(Math.random()-.5)*.08,ZMAX+Math.floor(i/2)*1.2)}
+  else if(ev==='target'){foe('target',G.lastFree??lane(),ZMAX+2,{label:'目標',hot:true});toast('目標出現')}
+  else if(ev==='disciples'){a+=2;const l=lane();for(let i=0;i<a;i++){G.st.N++;foe('disciple',clamp(l+(i%3-1)*.2,-.9,.9),ZMAX+Math.floor(i/3)*.5)}}
+  else if(ev==='lastDisciple'){G.st.N++;foe('disciple',0,ZMAX,{hp:4,label:'背劍的弟子',last:true})}
+  else if(ev==='carpenter'){foe('carpenter',0,ZMAX*.8,{label:'紙卷上的目標',hot:true});toast('燈下走來一個抱著布包的人')}
+  else if(ev==='watcher'){foe('watcher',1.25,ZMAX*.6,{label:'屋脊上的人影'})}
+  else if(ev==='blacks'){a+=1;const l=lane();for(let i=0;i<a;i++)foe('black',clamp(l+(i-1)*.2,-.9,.9),ZMAX+i*.5)}
+  else if(ev==='hordeS'){horde(a*G.d.hordeMul)}
+  else if(ev==='ledgerGate'){G.gates.push({z:ZMAX,l:{k:'ledger',n:'帶走帳頁',d:'活人帳少一頁'},r:{k:'burn',n:'點火燒庫',d:'替他們做完'},done:false})}
+}
+function take(o){
+  if(o.jar){
+    G.st.J++;G.res=clamp(G.res+15,0,100);G.redPulse=1;const who=`${G.lv.place}・${rnd(FOLK)}（無名）`;
+    log(`陶甕：${who}三成　已用掉，不能還`,'zhu');toast(`飲一甕：${who}三成`);
+    if(o.k==='fire')G.dmg=+(G.dmg*(1.5+.05*C.L.刀)).toFixed(2);
+    if(o.k==='spread')G.cols=Math.min(7,G.cols+2);
+    if(o.k==='three')G.skillCharges++;
+  }else if(o.k==='ally'){G.allies.push({cd:0},{cd:.25});toast('渡人者接應　夥伴 +2')}
+  else if(o.k==='rest'){G.res=clamp(G.res+10,0,100);toast('歇息　殘量 +10')}
+  else if(o.k==='ledger'){C.flags['帶走帳頁']=true;log('帶走：活人帳一頁　木匠「已押送」','');toast('帳頁收進懷裡')}
+  else if(o.k==='burn'){C.flags['燒了屍庫']=true;log('屍庫：燒了。屍體、銘牌、帳冊，都成了灰。','zhu');toast('火從石縫裡燒起來')}
+  else toast('空手走過');
+  G.st.Ap=Math.max(G.st.Ap,power());
+}
+// 閃身：短距離側移＋0.3 秒無敵。攻擊落下的瞬間正在閃 → 看破（慢動作、冷卻歸零、下一擊加倍）
+function dash(){
+  if(!G||G.over||!run||paused()||G.dashCd>0)return;
+  let dir=Math.abs(G.tx-G.px)>.04?Math.sign(G.tx-G.px):0;
+  if(!dir){const th=G.atks.filter(a=>a.t>0&&a.k!=='sweep').sort((a,b)=>a.t-b.t)[0];dir=th?(G.px>=th.x?1:-1):(G.px>0?-1:1)}
+  if(Math.abs(G.px+dir*.4)>.92)dir=-dir;
+  G.ghosts.push({x:G.px,t:.28},{x:G.px+dir*.2,t:.2});
+  G.px=G.tx=clamp(G.px+dir*.4*Math.min(1.1,G.spd+.1),-.9,.9);G.dashCd=G.dodgeCdMax;G.dodgeInv=.3;G.dodgeAgo=0;G.inv=Math.max(G.inv,.3);
+}
+function seen(){G.st.PD++;G.st.DG++;G.slowmo=.55;G.dashCd=0;G.focus=2.4;G.floats.push({x:G.px,z:.6,t:'看破',life:1.1,big:true});G.flashW=.25}
+// 被預告的攻擊落下：閃身中 → 看破；其他無敵 → 沒事；否則受傷
+function strike(dmg,why,cat){if(G.dodgeInv>0){seen();return 'perfect'}if(G.inv>0||G.smoke>0&&cat!=='火油'){G.st.DG++;return 'safe'}hurt(dmg,why,cat);return 'hit'}
+function setHold(v){if(!G)return;G.hold=v;const b=$('hold'),n=RANGED[G.kit.ranged].n;b.setAttribute('aria-pressed',v);b.textContent=v?`發${n}`:`收${n}`;if(run)toast(v?`收起${n}：不發暗器，貼身刀仍會出手`:`${n}出手`)}
+function toolBtn(){if(!G)return;const t=TOOLS[G.kit.tool];$('tool').textContent=`${t.n} ×${G.toolUses}`;$('tool').disabled=G.toolUses<=0}
+function useTool(){
+  if(!G||G.over||!run||paused()||G.toolUses<=0)return;const k=G.kit.tool;G.toolUses--;toolBtn();
+  if(k==='smoke'){G.smoke=3.2;toast('煙丸炸開')}
+  else if(k==='salve'){G.hp=Math.min(G.maxhp,G.hp+35);G.floats.push({x:G.px,z:.2,t:'+35',life:1,col:'#3f5b3b'});toast('敷上金創藥')}
+  else if(k==='caltrop'){G.caltrop=7;toast('鐵蒺藜撒在身前')}
+  else if(k==='hook'){G.px=G.tx=G.px>0?-.75:.75;G.inv=1;toast('飛爪甩出')}
+}
+function hurt(n,why,cat){
+  if(G.inv>0||G.over)return;n=Math.max(1,Math.round(n*(1-(G.armorRed||0))));cat=cat||why||'其他';if(G.shield>0){G.shield--;G.shake=.12;G.blocked=(G.blocked||0)+1;G.floats.push({x:G.px,z:.2,t:`藤牌擋下${why?'　'+why:''}`,life:.9});return}G.hp-=n;G.dmgSrc[cat]=(G.dmgSrc[cat]||0)+n;G.dmgN[cat]=(G.dmgN[cat]||0)+1;G.lastHurt=cat;if(!G.anim)G.anim={k:'hit',t:0};G.st.H++;G.shake=.25;G.redPulse=Math.max(G.redPulse||0,.5);
+  G.floats.push({x:G.px,z:.2,t:`−${n}${why?'　'+why:''}`,life:1});
+  if(G.hp<=0){G.hp=0;finish(false,'hp')}
+}
+function skill(){
+  if(!G||G.over||!run||paused()||G.skillFx>0)return;
+  if(G.skillCharges>0)G.skillCharges--;else if(G.res>13)G.res-=12;else{toast('殘量不足');return}
+  G.skillFx=.55;G.atk=.6;G.shake=.3;G.skills++;G.hitstop=.32;
+  for(const f of G.foes)if(f.z<REACH&&f.hp>0&&f.type!=='watcher'){if(f.innocent){f.hp=0;innocentDie(f);continue}f.hp=f.boss?f.hp-12:0;if(f.hp<=0)kill(f)}
+  if(G.boss&&G.boss.z<REACH+4)G.boss.hp-=40;
+  for(const c of G.carts)if(c.state==='locked'&&c.z<REACH){
+    c.state='dead';G.st.X+=c.n;G.gray=1.1;c.names.forEach(n=>log(`錯殺：${G.lv.place}・${n}${c.key?'':'（無名）'}`,'zhu'));toast(`錯殺 ${c.n} 人`);
+  }
+  G.floats.push({x:0,z:REACH*.5,t:'三落',life:.9,big:true});
+}
+function kill(f){
+  f.hp=0;drop(f);
+  if(f.type==='target'){G.st.tgt++;log(`${G.lv.place}・目標（袖口有刺青）　任務已結`,'')}
+  else{G.st.K++;if(f.type==='black')G.st.Kb++;if(f.type==='elite')G.st.eliteK++}
+  if(f.type==='disciple'){log(`木橋・${f.last?'背劍的弟子':'弟子（無名）'}　死於影子刀下`,'');if(f.last){G.st.lastDone=true;G.floats.push({x:f.x,z:f.z,t:'「我們只是沒交上供奉」',life:2.6})}}
+  G.corpses.push({type:f.type==='black'?'black_die':f.type==='disciple'?'disciple_die':f.type==='target'?'vill_die':'patrol_die',x:f.x,z:f.z,h:f.h,t:0});
+  splash(f,false);
+}
+function splash(f,red){const q=P(f.x,f.z);G.parts=G.parts||[];for(let i=0;i<(red?14:8);i++){const a=Math.random()*Math.PI*2,sp=(30+Math.random()*90)*q.s;G.parts.push({x:q.x,y:q.y-f.h*q.s*.5,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-60*q.s,g:260*q.s,life:.5+Math.random()*.4,r:(1.2+Math.random()*2.4)*q.s,c:red?'#8f1d16':'#141414'})}}
+function koFoe(f){f.hp=0;drop(f);G.st.KO=(G.st.KO||0)+1;f.ko=true;if(f.type==='disciple')log(`木橋・${f.last?'背劍的弟子':'弟子（無名）'}　被打暈，留在橋上`,'');G.corpses.push({type:f.type==='black'?'black_die':f.type==='disciple'?'disciple_die':'patrol_die',x:f.x,z:f.z,h:f.h,t:0,ko:true});G.floats.push({x:f.x,z:f.z,t:'暈',life:.7})}
+function innocentKO(f){G.st.S++;G.st.pass++;G.corpses.push({type:'vill_die',x:f.x,z:f.z,h:f.h,t:0,ko:true});log(`驚擾：${G.lv.place}・路人被打倒，醒來後罵了一句`,'');if(f.type==='carpenter'){G.st.carpenter='spared';log('巷口・抱著布包的木匠　被飛蝗石打暈，你沒有下殺手','ok')}}
+function spark(sh){const q=P(sh.x,sh.z);G.parts=G.parts||[];for(let i=0;i<4;i++)G.parts.push({x:q.x,y:q.y-20*q.s,vx:(Math.random()-.5)*80,vy:-Math.random()*60,g:200,life:.25,r:1.5*q.s,c:'#f3d79a'})}
+function innocentDie(f){
+  G.st.X++;G.gray=.9;G.corpses.push({type:'vill_die',x:f.x,z:f.z,h:f.h,t:0});splash(f,true);
+  if(f.type==='carpenter'){G.st.carpenter='dead';log('巷口・抱著布包的木匠　死於影子刀下','zhu');toast('布包的一角，露出刨刀的木柄')}
+  else{log(`錯殺：${G.lv.place}・路人（無名）　袖口沒有刺青`,'zhu');toast('錯一人')}
+}
+function step(dt){
+  G.dt=dt;G.t+=dt;G.res-=G.d.drain*dt;G.dashCd=Math.max(0,G.dashCd-dt);G.skillFx=Math.max(0,G.skillFx-dt);G.atk=Math.max(0,G.atk-dt);
+  G.dodgeInv=Math.max(0,G.dodgeInv-dt);G.dodgeAgo+=dt;G.focus=Math.max(0,G.focus-dt);G.flashW=Math.max(0,(G.flashW||0)-dt);for(const g of G.ghosts)g.t-=dt;G.ghosts=G.ghosts.filter(g=>g.t>0);
+  G.stun=Math.max(0,G.stun-dt);G.nu=Math.max(0,G.nu-dt);G.safe=Math.max(0,G.safe-dt);G.slow=Math.max(0,G.slow-dt);G.inv=Math.max(0,G.inv-dt);G.smoke=Math.max(0,G.smoke-dt);G.caltrop=Math.max(0,G.caltrop-dt);G.meleeCd-=dt;
+  if(G.anim){G.anim.t+=dt;if(G.anim.t>.42)G.anim=null}
+  const msp=2.8*(G.spd||1)*(G.slow>0?.5:1)*(G.stun>0?.3:1);
+  G.px+=clamp(G.tx-G.px,-msp*dt,msp*dt);const v=G.v;G.dist=(G.dist||0)+v*dt;
+  for(const r of G.side){r.z-=v*dt;if(r.z<-2.5){r.z+=32.5;sideRoll(r,G.rd)}
+    if(r.jut&&!r.done&&r.z<.35&&r.z>-.7){const sd=Math.sign(r.x);if(G.px*sd>r.edge-.1&&G.inv<=0){r.done=true;hurt(12,r.n==='pine'||r.n==='deadtree'||r.n==='bamboo'?'撞上樹幹':r.n==='jars'?'撞翻陶甕':'撞上屋角','凸出的街面');G.px=G.tx=sd*(r.edge-.32)}}}
+  for(const q of (G.parts||[])){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=q.g*dt;q.life-=dt}if(G.parts)G.parts=G.parts.filter(q=>q.life>0);
+  for(const p of pebbles){p.z-=v*dt;if(p.z<-2)p.z+=ZMAX+2}
+  for(const r of props){r.z-=v*dt;if(r.z<-2)r.z+=ZMAX+2}
+  spawn(dt);
+  const aim=!G.lv.shadow||G.foes.some(f=>f.hp>0&&f.type!=='watcher'&&(!f.innocent||f.type==='carpenter')&&Math.abs(f.x-G.px)<.14&&f.z<20&&f.z>0);
+  const RW=RANGED[G.kit.ranged];
+  if(aim&&!G.hold&&!G.stun&&(G.fireCd-=dt)<=0){G.fireCd=RW.rate;G.atk=Math.max(G.atk,.12);if(RW.pierce)G.usedNeedle=true;const nc=G.cols+(G.nu>0?2:0);for(let i=0;i<nc;i++)G.shots.push({x:G.px+(i-(nc-1)/2)*.1,z:.4,d:G.dmg*RW.dmg,a:false,w:RW.w,le:RW.lethal,pi:RW.pierce||0,k:G.kit.ranged})}
+  slots().forEach(s=>{if(s.k!=='ally')return;const a=s.ref;if(!G.hold&&(a.cd-=dt)<=0){a.cd=.4;G.shots.push({x:G.px+s.x,z:.4,d:1,a:true})}});
+  for(const s of G.shots){s.z+=24*dt;
+    if(G.boss&&s.z>=G.boss.z&&Math.abs(s.x-G.boss.x)<.35){G.boss.hp-=s.d;s.dead=true;continue}
+    if(!s.a){let blk=false;for(const o of G.obs)if(o.solid&&Math.abs(o.x-s.x)<o.w/2&&Math.abs(o.z-s.z)<.35){blk=true;break}if(blk){s.dead=true;spark(s);continue}}
+    const sw=s.w||.1;
+    let best=null;for(const f of G.foes){if(f.hp<=0||f.type==='watcher'||(s.a&&f.innocent)||(s.hit&&s.hit.includes(f)))continue;if(Math.abs(f.x-s.x)<(f.boss?sw+.06:sw)&&f.z<=s.z+.25&&f.z>=s.z-.6&&(!best||f.z<best.z))best=f}
+    if(best){
+      if(best.innocent){best.hp=0;s.dead=true;if(s.le===false)innocentKO(best);else innocentDie(best);continue}
+      const dm=(s.le===false&&best.type==='elite'?s.d*.5:s.d)*(G.focus>0?1.5:1)*(best.open>0?2:1);if(best.guard&&!(G.focus>0||best.open>0)){s.dead=true;spark(s);continue}best.hp-=dm;
+      if(s.pi>0){s.pi--;(s.hit=s.hit||[]).push(best)}else s.dead=true;
+      if(best.hp<=0){if(s.le===false)koFoe(best);else kill(best)}continue}
+    {let fb=null;for(const b of G.bounds)if(b.state==='tied'&&Math.abs(b.x-s.x)<.13&&Math.abs(b.z-s.z)<.45){fb=b;break}if(fb){s.dead=true;freeBound(fb,`一刀射斷繩子`);continue}}
+    for(const c of G.carts){if(c.state!=='locked')continue;if(Math.abs(c.x-s.x)<.2&&Math.abs(c.z-s.z)<.4){c.hp-=s.d;s.dead=true;if(c.hp<=0)freeCart(c);break}}
+  }
+  G.shots=G.shots.filter(s=>!s.dead&&s.z<ZMAX);
+  const hw=halfW();
+  // 貼身近戰（自動）
+  const MW=MELEE[G.kit.melee];
+  if(G.meleeCd<=0&&!G.stun){
+    const rch=MW.reach+(G.focus>0?.15:0);const tg=G.wall?[]:G.foes.filter(f=>f.hp>0&&f.type!=='watcher'&&f.type!=='target'&&!(f.innocent&&G.kit.melee!=='longdao')&&f.z>.1&&f.z<(G.focus>0?2.6:1.15)&&Math.abs(f.x-G.px)<rch&&(!f.innocent||G.foes.some(e=>!e.innocent&&e.hp>0&&e.z<1.15&&Math.abs(e.x-G.px)<MW.reach))).sort((a,b)=>a.z-b.z).slice(0,MW.max);
+    if(tg.length){G.meleeCd=MW.cd;G.anim={k:MW.anim,t:0};G.slashFx=.16;
+      for(const f of tg){if(f.innocent){f.hp=0;innocentDie(f);continue}const dm=(!MW.lethal&&f.type==='elite'?MW.dmg*.5:MW.dmg)*(G.focus>0?2:1)*(f.open>0?2:1);if(f.guard&&!(G.focus>0||f.open>0)){G.floats.push({x:f.x,z:f.z,t:'擋',life:.5});continue}f.hp-=dm;if(f.hp<=0){if(MW.lethal)kill(f);else koFoe(f)}}}
+  }
+  // 路上的障礙與陷阱
+  for(const o of G.obs){o.z-=(v+(o.sp||0))*dt;if(o.type==='horse'&&Math.random()<.3){const q=P(o.x+(Math.random()-.5)*.3,o.z);G.parts=G.parts||[];G.parts.push({x:q.x,y:q.y,vx:(Math.random()-.5)*20,vy:-10-Math.random()*15,g:0,life:.6,r:(3+Math.random()*4)*q.s,c:'rgba(160,145,120,.25)'})}
+    if(!o.done&&o.z<.3){o.done=true;if(Math.abs(o.x-G.px)<o.w/2+.1){const dir=G.px>=o.x?1:-1;hurt(o.dmg,o.type==='horse'?'被車撞':'撞上',o.type==='horse'?'驢馬車':o.type==='cart'?'板車':o.type==='stall'?'攤販':'陶甕堆');G.px=G.tx=clamp(G.px+dir*.35,-.9,.9)}}}
+  G.obs=G.obs.filter(o=>o.z>-2.5);
+  for(const tr of G.traps){tr.z-=v*dt;if(!tr.done&&tr.z<.2){tr.done=true;if(Math.abs(tr.x-G.px)<tr.w/2+.06&&G.inv<=0){
+      if(G.safe>0){G.floats.push({x:tr.x,z:.3,t:'驛卒說過這裡',life:.8})}else if(tr.type==='pit'){hurt(20,'陷坑')}else if(tr.type==='rope'){hurt(6,'絆索');G.stun=.8}else{hurt(10,'鐵蒺藜');G.slow=1.2}}}}
+  G.traps=G.traps.filter(t=>t.z>-2.5);
+  for(const b of G.bounds){b.z-=v*dt;if(b.state==='tied'){if(b.z<.45&&b.z>-.2&&Math.abs(b.x-G.px)<.22)freeBound(b,'你割斷繩子');else if(b.z<-.2){b.state='left';G.st.taken++;log(`沒救下：${G.lv.place}・被綁的${b.who}`,'');G.floats.push({x:b.x,z:.5,t:`${b.who}被留在路邊`,life:1.2})}}}
+  G.bounds=G.bounds.filter(b=>b.z>-2.5);
+  for(const d of G.drops){d.z-=v*dt;d.t+=dt;if(!d.got&&d.z<.4&&d.z>-.3&&Math.abs(d.x-G.px)<.24){d.got=1;pick(d)}}
+  G.drops=G.drops.filter(d=>!d.got&&d.z>-1);
+  for(const a of G.arrows){if(a.tel>0){a.tel-=dt;continue}a.z-=20*dt;if(!a.done&&a.z<.3){a.done=1;if(Math.abs(a.x-G.px)<.13&&G.smoke<=0)strike(8,'中箭','中箭');else G.st.DG++}}
+  G.arrows=G.arrows.filter(a=>a.z>-1);
+  updAtks(dt);
+  if(G.caltrop>0)for(const f of G.foes){if(f.hp>0&&!f.innocent&&f.z<3.2&&f.z>.4&&!f.caltroped){f.caltroped=true;f.sp*=.35;f.hp-=1;if(f.hp<=0)kill(f)}}
+  for(const f of G.foes){
+    if(f.hp<=0)continue;
+    if(foeAI(f,dt,v))continue;
+    if(f.type==='archer'&&f.shots>0&&f.z<=9){f.z-=0;if((f.cd-=dt)<=0){f.cd=2;f.shots--;G.arrows.push({x:G.px,z:f.z,fx:f.x,tel:.75})}continue}
+    f.z-=(v+f.sp)*dt;if(f.boss)f.z=Math.max(f.z,6+f.x*2);
+    if(f.type==='black'&&f.z>2&&G.smoke<=0)f.x+=clamp(G.px-f.x,-.5*dt,.5*dt);
+    if(f.type==='watcher'){if(f.z<6)f.hp=0;continue}
+    if(f.z<.25){f.hp=0;
+      if(f.innocent){G.st.S++;G.st.pass++;if(f.type==='carpenter'){G.st.carpenter='spared';log('巷口・抱著布包的木匠　你讓開了路','ok');toast('你停了刀，讓出一條路')}continue}
+      if(f.type==='target'){log(`${G.lv.place}・目標　走掉了`,'');continue}
+      if(f.type==='disciple'&&Math.abs(f.x-G.px)>=hw){G.st.V++;G.st.S++;log(`逃散：木橋・${f.last?'背劍的弟子':'弟子（無名）'}　兩日後，拒繳供奉的一方全滅`,'');if(f.last){G.st.lastDone=false;G.floats.push({x:f.x,z:1,t:'「……為什麼？」',life:2})}continue}
+      if(f.harmless){continue}
+      if(Math.abs(f.x-G.px)<hw&&G.smoke<=0&&G.inv<=0){hit(f);if(f.last)G.st.lastDone=true}else G.st.V++}
+  }
+  G.foes=G.foes.filter(f=>f.hp>0);
+  for(const c of G.carts){c.z-=v*dt;if(c.state==='locked'&&c.z<.3){c.state='gone';G.st.taken+=c.n;c.names.forEach(n=>log(`已補：${G.lv.place}・${n}${c.key?'':'（無名）'}`,''));toast(`囚車過去了　${c.n} 人被押走`)}}
+  G.carts=G.carts.filter(c=>c.z>-2);
+  for(const g of G.gates){g.z-=v*dt;if(!g.done&&g.z<=.2){g.done=true;take(G.px<0?g.l:g.r)}}
+  G.gates=G.gates.filter(g=>g.z>-2);
+  for(const c of G.corpses){c.t+=dt;c.z-=v*dt}G.corpses=G.corpses.filter(c=>c.z>-2&&c.t<3);
+  for(const fl of G.floats)fl.life-=dt;G.floats=G.floats.filter(f=>f.life>0);
+  if(G.msg&&(G.msg.life-=dt)<=0)G.msg=null;
+  G.shake=Math.max(0,G.shake-dt);
+  const lv=G.lv;
+  if(lv.end==='clerk'&&G.boss&&G.boss.hp<=0){G.st.K++;finish(true)}
+  else if(lv.end==='squad'&&G.squad&&G.squad.every(f=>f.hp<=0))finish(true);
+  else if(lv.end==='timer'&&G.t>=lv.dur+6&&!G.carts.some(c=>c.state==='locked'))finish(true);
+  if(G.res<=0){G.res=0;finish(false,'res')}
+}
+// ---- 預告攻擊 ----
+// thrust 槍：一條直線（紅帶）｜sweep 橫掃：整排（白光＋危），只能閃身｜fire 火油：地上圓圈｜volley 箭陣：數條直線留一個空隙
+function atk(k,o){const a={k,t:o.t,t0:o.t,x:o.x??G.px,w:o.w??.2,dmg:o.dmg,z:o.z??3,from:o.from,xs:o.xs,r:o.r};G.atks.push(a);return a}
+const ATKN={thrust:'槍',sweep:'橫掃',fire:'火油',volley:'箭陣',dagger:'飛刀'};
+function resolveAtk(a){
+  if(a.k==='thrust'||a.k==='dagger'){if(Math.abs(G.px-a.x)<a.w)strike(a.dmg,a.k==='dagger'?'飛刀':'被槍刺中',a.k==='dagger'?'清算使':'槍兵突刺');else G.st.DG++}
+  else if(a.k==='sweep'){strike(a.dmg,'橫掃',a.from&&a.from.lead?'清算使':'刀客橫掃');if(a.from)a.from.open=1.3}
+  else if(a.k==='fire'){if(Math.abs(G.px-a.x)<a.r)strike(a.dmg,'火油','火油');else G.st.DG++;G.burns.push({x:a.x,r:a.r,t:1.2,tick:.3})}
+  else if(a.k==='volley'){if(a.xs.some(x=>Math.abs(G.px-x)<.13))strike(a.dmg,'箭陣','箭陣');else G.st.DG++}
+}
+function updAtks(dt){
+  for(const a of G.atks){a.t-=dt;if(a.t<=0&&!a.done){a.done=true;a.fx=.18;resolveAtk(a)}else if(a.done)a.fx-=dt}
+  G.atks=G.atks.filter(a=>!a.done||a.fx>0);
+  for(const b of G.burns){b.t-=dt;b.tick-=dt;if(b.tick<=0&&Math.abs(G.px-b.x)<b.r*.8&&G.inv<=0){b.tick=.6;hurt(3,'燒到','火油')}}
+  G.burns=G.burns.filter(b=>b.t>0);
+}
+function foeAI(f,dt,v){
+  const busy=G.atks.some(a=>!a.done&&a.from===f);
+  if(f.open>0)f.open-=dt;
+  if(f.type==='spear'){
+    if(f.done){f.z-=(v+f.sp)*dt;if(f.z<-.5)f.hp=0;return true}
+    if(f.z>7.5){f.z-=(v+f.sp)*dt;return true}
+    if(!f.cast){f.cast=atk('thrust',{t:.85,x:G.px,w:.2,dmg:12,from:f,z:f.z});f.x=f.cast.x}
+    else if(f.cast.done){f.done=true;f.sp=9;f.harmless=true;f.guard=false;f.open=2}
+    return true}
+  if(f.type==='thrower'){
+    if(f.z>8.5&&!f.n){f.z-=(v+f.sp)*dt;return true}
+    f.n=f.n||3;if(!busy&&(f.cd=(f.cd??.4)-dt)<=0){f.cd=1.6;f.n--;atk('fire',{t:1.15,x:clamp(G.px+(Math.random()-.5)*.1,-.8,.8),r:.27,dmg:10,from:f,z:.2});if(f.n<=0){f.n=-1}}
+    if(f.n<0){f.guard=false;f.z-=(v+f.sp)*dt}
+    return true}
+  if(f.type==='sweeper'||f.duel){
+    const hold=f.duel?2.4:1.8;
+    if(f.z>hold){f.z-=(v+(f.duel?1.2:f.sp))*dt;return true}
+    f.z=hold;f.x+=clamp(G.px-f.x,-.4*dt,.4*dt);
+    if(busy||f.open>0)return true;
+    if((f.cd=(f.cd??.5)-dt)>0)return true;
+    if(f.duel){const r=Math.random(),ph=f.hp<f.max*.5;
+      if(r<.38)atk('sweep',{t:ph?.6:.72,dmg:18,from:f,z:f.z});
+      else if(r<.7){for(let i=0;i<3;i++)atk('dagger',{t:.75+i*.32,x:clamp(G.px+(i-1)*.35*(Math.random()<.5?1:-1),-.85,.85),w:.17,dmg:10,from:f,z:f.z})}
+      else atk('thrust',{t:.65,x:G.px,w:.24,dmg:16,from:f,z:f.z});
+      f.cd=ph?.9:1.25}
+    else{if(f.swings>=2){f.type='patrol';f.sp=.9;f.guard=false;return false}atk('sweep',{t:.7,dmg:14,from:f,z:f.z});f.cd=1.6;f.swings=(f.swings||0)+1}
+    return true}
+  return false
+}
+function volley(){const n=5,gap=Math.floor(Math.random()*n),xs=[];for(let i=0;i<n;i++)if(i!==gap)xs.push(-.8+i*.4);
+  for(let i=0;i<3;i++)foe('archer',-.6+i*.6,11,{label:i===1?'弓陣':'',shots:0,spr:G.lv.shadow?'black_run':'patrol_walk'});
+  atk('volley',{t:1.5,xs,dmg:12,z:11});toast('弓陣：找空隙')}
+function freeCart(c){
+  c.state='open';let fled=0;
+  c.names.forEach(n=>{if(!c.key&&Math.random()<G.d.flee){fled++;log(`逃散：${G.lv.place}・${n}（無名）　不肯跟他走`,'')}else G.vills.push({name:n,key:c.key,join:1})});
+  toast(fled?`劈開囚車　${fled} 人不肯跟你走`:`劈開囚車　${c.n} 人跟上`);
+}
+function hit(f){
+  G.shake=.2;
+  if(G.allies.length){G.allies.pop();G.lostAlly=(G.lostAlly||0)+1;G.floats.push({x:G.px,z:.3,t:'夥伴倒下',life:1})}
+  else if(G.vills.length){const v=G.vills.pop();G.st.taken++;G.lostVill=(G.lostVill||0)+1;log(`已補：${G.lv.place}・${v.name}${v.key?'':'（無名）'}`,'');G.floats.push({x:G.px,z:-.3,t:`${v.key?v.name:'村民'}被拖走`,life:1})}
+  else hurt(({patrol:10,disciple:8,black:9,elite:18,archer:8})[f&&f.type]||10,'',({patrol:'巡查隊衝撞',disciple:'弟子衝撞',black:'黑衣隊衝撞',elite:'清算小隊衝撞',archer:'弓手衝撞'})[f&&f.type]||'敵人衝撞');
+}
+
+// ================= 繪圖 =================
+function draw(){
+  const th=(G?G.lv:LV[C?Math.min(C.lv,4):0]).theme;
+  cx.save();if(G&&G.shake>0)cx.translate((Math.random()-.5)*7,(Math.random()-.5)*7);
+  const gk=(G?G.lv:LV[C?Math.min(C.lv,LV.length-1):0]);th.key=gk.id;
+  const glOK=drawGround(th,G?G.dist||0:0,G?G.t:0);
+  cx.clearRect(0,0,W,H);
+  if(!glOK){let g=cx.createLinearGradient(0,0,0,HZ);g.addColorStop(0,th.sky[0]);g.addColorStop(1,th.sky[1]);cx.fillStyle=g;cx.fillRect(0,0,W,HZ);
+    g=cx.createLinearGradient(0,HZ,0,H);g.addColorStop(0,th.ground[0]);g.addColorStop(1,th.ground[1]);cx.fillStyle=g;cx.fillRect(0,HZ,W,H-HZ)}
+  if(th.pano){const pk='p_'+gk.id;if(!RID[pk])RID[pk]=panoTint(th);if(RID[pk])cx.drawImage(RID[pk],0,0,W,HZ);else cx.drawImage(RID[gk.id]||(RID[gk.id]=ridges(th)),0,0,W,HZ)}
+  else cx.drawImage(RID[gk.id]||(RID[gk.id]=ridges(th)),0,0,W,HZ);
+  if(th.river){const rg=cx.createLinearGradient(0,HZ-14,0,HZ+2);rg.addColorStop(0,th.river+'00');rg.addColorStop(1,th.river);cx.fillStyle=rg;cx.fillRect(0,HZ-14,W,16)}
+  if(!G){cx.drawImage(vign,0,0);cx.restore();return}
+  if(!glOK)for(const p of pebbles){const q=P(p.x,p.z);cx.fillStyle=th.peb[p.c];cx.beginPath();cx.ellipse(q.x,q.y,p.r*XPX*q.s,p.r*XPX*q.s*.45,0,0,7);cx.fill()}
+  if(G.skillCharges>0||G.res>13){const l=P(-1,REACH),r=P(1,REACH);cx.strokeStyle='rgba(200,50,43,.5)';cx.setLineDash([6,6]);cx.lineWidth=1.5;cx.beginPath();cx.moveTo(l.x,l.y);cx.lineTo(r.x,r.y);cx.stroke();cx.setLineDash([])}
+  const D=[];
+  if(G.side.length){for(const r of G.side)D.push({z:r.z,f:()=>{const q=P(r.x,r.z);const h=prop(r.n,q.x,q.y,PROPN[r.n]*XPX*q.s,r.flip);const L=LIT[r.n];
+      if(L&&G.rd.night&&h){const lx=q.x+(r.flip?-1:1)*(L[0]-.5)*PROPN[r.n]*XPX*q.s,ly=q.y-h*L[1];cx.globalCompositeOperation='lighter';const lg=cx.createRadialGradient(lx,ly,0,lx,ly,70*q.s);lg.addColorStop(0,'rgba(255,160,70,.45)');lg.addColorStop(1,'rgba(255,160,70,0)');cx.fillStyle=lg;cx.fillRect(lx-70*q.s,ly-70*q.s,140*q.s,140*q.s);cx.globalCompositeOperation='source-over'}}})}
+  if(G.side.length){for(const r of G.side)if(r.jut)D.push({z:r.z+3,f:()=>{const sd=Math.sign(r.x),a=P(sd*(r.edge-.04),r.z-.55),b=P(sd*1.3,r.z-.55),c=P(sd*1.3,r.z+.55),d=P(sd*(r.edge-.04),r.z+.55);cx.fillStyle='rgba(12,10,9,.42)';cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.lineTo(c.x,c.y);cx.lineTo(d.x,d.y);cx.fill();
+      if(r.z>.5&&r.z<10){cx.strokeStyle=`rgba(200,50,43,${.35+.25*Math.sin(G.t*8)})`;cx.lineWidth=2*a.s;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(d.x,d.y);cx.stroke()}}})}
+  else for(const r of props)D.push({z:r.z,f:()=>drawProp(th.side,r)});
+  for(const b of G.bounds)D.push({z:b.z,f:()=>drawBound(b)});
+  for(const d of G.drops)D.push({z:d.z,f:()=>drawDrop(d)});
+  for(const a of G.arrows)D.push({z:a.tel>0?.1:a.z,f:()=>drawArrow(a)});
+  for(const b of G.burns)D.push({z:.6,f:()=>drawBurn(b)});
+  for(const a of G.atks)D.push({z:a.k==='sweep'?.05:a.k==='fire'?.62:(a.z||3)+.5,f:()=>drawAtk(a)});
+  for(const g of G.ghosts)D.push({z:.02,f:()=>{const q=P(g.x,0);cx.globalAlpha=g.t*1.6;spr(G.lv.shadow?'shadow_run':'luqi_run',G.t,11,q.x,q.y,64*q.s,cx.globalAlpha);cx.globalAlpha=1}});
+  for(const o of G.obs)D.push({z:o.z,f:()=>{const q=P(o.x,o.z);shadow(q.x,q.y,o.w*XPX*q.s*.55,.35);
+    if(o.type==='horse'){const im=PIMG.horsecart;if(im&&im.complete&&im.naturalWidth){const fw=im.naturalWidth/8,fh=im.naturalHeight,f=Math.floor(G.t*10)%8,w=.75*XPX*q.s,h=w*fh/fw;cx.drawImage(im,f*fw,0,fw,fh,q.x-w/2,q.y-h*.92,w,h)}}
+    else prop(o.type,q.x,q.y,(o.type==='stall'?.62:o.type==='jars'?.75:.62)*XPX*q.s,o.x>0)}});
+  for(const tr of G.traps)D.push({z:tr.z+.05,f:()=>drawTrap(tr)});
+  for(const gt of G.gates)D.push({z:gt.z,f:()=>drawGate(gt)});
+  for(const c of G.carts)D.push({z:c.z,f:()=>drawCart(c)});
+  for(const c of G.corpses)D.push({z:c.z+.01,f:()=>{const q=P(c.x,c.z);spr(c.type,c.t,10,q.x,q.y,c.h*q.s,clamp(2.6-c.t,0,1)*(c.ko?.8:1),true)}});
+  for(const f of G.foes)D.push({z:f.z,f:()=>{const q=P(f.x,f.z);if(f.type!=='watcher')shadow(q.x,q.y,16*q.s*(f.boss?1.3:1));const k=f.spr||{black:'black_run',elite:'elite_walk',walker:'vill_walk',target:'vill_walk',carpenter:'vill_walk',disciple:'disciple_walk',watcher:'black_run'}[f.type]||'patrol_walk';
+    const wy=f.type==='watcher'?60*q.s:0;
+    spr(k,f.type==='watcher'?0:G.t+f.ph,f.type==='black'?14:f.type==='watcher'?0:9,q.x,q.y-wy,f.h*q.s*(f.boss?1.15:1)*(f.lead?1.25:1));
+    if(f.label){cx.fillStyle=f.hot?'#c8322b':'#1d1c1a';cx.font=`900 ${Math.max(9,13*q.s)}px "Noto Serif TC",serif`;cx.textAlign='center';cx.fillText(f.label,q.x,q.y-wy-f.h*q.s*(f.lead?1.25:1)-(f.type==='elite'?20:6)*q.s)}
+    if(f.type==='elite'){cx.fillStyle='#222';cx.fillRect(q.x-20*q.s,q.y-f.h*q.s-14*q.s,40*q.s,4*q.s);cx.fillStyle='#c8322b';cx.fillRect(q.x-20*q.s,q.y-f.h*q.s-14*q.s,40*q.s*f.hp/f.max,4*q.s)}}});
+  if(G.boss){const bb=G.boss;D.push({z:bb.z,f:()=>drawBoss(bb)})}
+  for(const s of G.shots)D.push({z:s.z,f:()=>{const q=P(s.x,s.z),q2=P(s.x,s.z+.8);cx.strokeStyle=s.a?'#5f6f5d':'#f6f3ec';cx.lineWidth=(s.a?2:3)*q.s;cx.beginPath();cx.moveTo(q.x,q.y);cx.lineTo(q2.x,q2.y);cx.stroke()}});
+  for(const s of slots()){const ref=s.ref;if(s.k==='vill'&&ref.join>0)ref.join=Math.max(0,ref.join-.016);
+    D.push({z:s.z,f:()=>{const q=P(G.px+s.x,s.z);shadow(q.x,q.y,(s.k==='luqi'?20:15)*q.s);
+      if(s.k==='luqi'){const pre=G.lv.shadow?'shadow':'luqi';cx.globalAlpha=G.inv>0&&Math.floor(G.t*16)%2?.5:1;const lean=clamp((G.tx-G.px)*.45,-.16,.16);cx.save();cx.translate(q.x,q.y);cx.rotate(lean);if(G.anim)spr(pre+'_'+G.anim.k,G.anim.t,G.anim.k==='hit'?18:15,0,0,64*q.s,cx.globalAlpha,true);else if(G.atk>.05&&!G.hold)spr(pre+'_throw',G.t,1/RANGED[G.kit.ranged].rate,0,0,64*q.s,cx.globalAlpha);else spr(pre+'_run',G.t,11,0,0,64*q.s,cx.globalAlpha);cx.restore();cx.globalAlpha=1}
+      else if(s.k==='ally')spr('ally_run',G.t+.3+s.x,11,q.x,q.y,58*q.s);
+      else{spr('vill_run',G.t+s.x*3+s.z,11,q.x,q.y,52*q.s,1-ref.join*.6);if(ref.key){cx.fillStyle='#1d1c1a';cx.font='600 11px "Noto Serif TC",serif';cx.textAlign='center';cx.fillText(ref.name,q.x,q.y-60*q.s)}}}});
+  }
+  D.sort((a,b)=>b.z-a.z).forEach(d=>d.f());
+  {const fc=hex(th.sky[1]).map(v=>Math.round(v*255)).join(',');const fg=cx.createLinearGradient(0,HZ-4,0,HZ+80);fg.addColorStop(0,`rgba(${fc},.5)`);fg.addColorStop(1,`rgba(${fc},0)`);cx.fillStyle=fg;cx.fillRect(0,HZ-4,W,114)}
+  for(const q of (G.parts||[])){cx.globalAlpha=clamp(q.life*2,0,1);cx.fillStyle=q.c;cx.beginPath();cx.arc(q.x,q.y,q.r,0,7);cx.fill()}cx.globalAlpha=1;
+  if(G.lv.rain){cx.strokeStyle='rgba(220,228,232,.35)';cx.lineWidth=1;for(let i=0;i<14;i++){const z=((i*7.3+G.t*9)%20),x=((i*.37+Math.floor(G.t*3+i)*.618)%2)-1,q=P(x,z),r=(G.t*3+i*.13)%1;cx.globalAlpha=1-r;cx.beginPath();cx.ellipse(q.x,q.y,(4+10*r)*q.s,(1.5+3*r)*q.s,0,0,7);cx.stroke()}cx.globalAlpha=1}
+  hordeLabels();
+  if(G.slashFx>0){G.slashFx-=1/60;const MW=MELEE[G.kit.melee],q=P(G.px,.7),r=MW.reach*XPX*q.s;cx.strokeStyle=`rgba(246,243,236,${G.slashFx*5})`;cx.lineWidth=4;cx.beginPath();cx.ellipse(q.x,q.y-30*q.s,r,r*.35,0,Math.PI*1.05,Math.PI*1.95);cx.stroke()}
+  if(G.smoke>0){const a=Math.min(1,G.smoke)*.55;for(let i=0;i<9;i++){const q=P((i%3-1)*.55,2+Math.floor(i/3)*2.5);const rg=cx.createRadialGradient(q.x,q.y-30*q.s,0,q.x,q.y-30*q.s,110*q.s);rg.addColorStop(0,`rgba(190,190,185,${a})`);rg.addColorStop(1,'rgba(190,190,185,0)');cx.fillStyle=rg;cx.fillRect(q.x-110*q.s,q.y-140*q.s,220*q.s,220*q.s)}}
+  if(G.caltrop>0){for(let i=0;i<14;i++){const q=P(((i*.37)%1.8)-.9,1+((i*.61)%2.2));cx.fillStyle='#2a2622';cx.fillRect(q.x-2*q.s,q.y-2*q.s,4*q.s,4*q.s)}}
+  if(G.lv.rain){cx.strokeStyle='rgba(200,210,215,.35)';cx.lineWidth=1;cx.beginPath();for(let i=0;i<70;i++){const x=(i*53+G.t*40*(i%3+1))%W,y=(i*97+G.t*620)%H;cx.moveTo(x,y);cx.lineTo(x-3,y+14)}cx.stroke()}
+  if(G.skillFx>0){const k=G.skillFx/.55;cx.globalAlpha=k;cx.strokeStyle='#f6f3ec';cx.lineWidth=10*k+2;const zz=REACH*(1-k);const l=P(-1.2,zz),r=P(1.2,zz),m=P(0,zz+3);cx.beginPath();cx.moveTo(l.x,l.y);cx.quadraticCurveTo(m.x,m.y,r.x,r.y);cx.stroke();cx.strokeStyle='#c8322b';cx.lineWidth=3;cx.stroke();cx.globalAlpha=1}
+  for(const fl of G.floats){const q=P(fl.x,fl.z);cx.globalAlpha=clamp(fl.life,0,1);cx.fillStyle=fl.big?'#c8322b':'#1d1c1a';cx.font=`900 ${fl.big?42:15}px "Noto Serif TC",serif`;cx.textAlign='center';cx.fillText(fl.t,q.x,q.y-70*q.s-(1-fl.life)*20);cx.globalAlpha=1}
+  cx.drawImage(vign,0,0);cx.globalAlpha=.05;cx.globalCompositeOperation='overlay';const go=Math.random()*128|0;for(let y=-go;y<H;y+=128)for(let x=-go;x<W;x+=128)cx.drawImage(grain,x,y);cx.globalCompositeOperation='source-over';cx.globalAlpha=1;
+  if(G.redPulse>0){cx.fillStyle=`rgba(120,8,6,${.42*G.redPulse})`;cx.fillRect(0,0,W,H);G.redPulse=Math.max(0,G.redPulse-.02)}
+  if(!G.lv.shadow&&G.res<30&&!G.over){const p=Math.pow((Math.sin(G.t*7)+1)/2,3),rg=cx.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,H*.72);rg.addColorStop(0,'rgba(140,10,8,0)');rg.addColorStop(1,`rgba(140,10,8,${.18+.3*p})`);cx.fillStyle=rg;cx.fillRect(0,0,W,H)}
+  if(G.t<2.6){const t=G.t,a=t<.7?t/.7:t>1.9?(2.6-t)/.7:1;cx.globalAlpha=clamp(a,0,1);cx.fillStyle='rgba(8,8,9,.55)';cx.fillRect(0,H*.36,W,120);
+    cx.textAlign='center';cx.fillStyle='#cfc6b4';cx.font=`400 13px "LXGW WenKai TC","Noto Serif TC",serif`;cx.fillText(`${G.lv.part}　${G.lv.ch}`,W/2,H*.36+34);
+    cx.shadowColor='rgba(0,0,0,.9)';cx.shadowBlur=(1-clamp(t/1.1,0,1))*14;cx.fillStyle='#f1ebdf';cx.font=`700 46px "LXGW WenKai TC","Noto Serif TC",serif`;cx.fillText(G.lv.name,W/2,H*.36+92);cx.shadowBlur=0;cx.globalAlpha=1}
+  hud();cx.restore();
+}
+const PAT={};function pat(n,sc){const im=TIMG[n];if(!im||!im.complete||!im.naturalWidth)return null;const p=PAT[n]||(PAT[n]=cx.createPattern(im,'repeat'));p.setTransform(new DOMMatrix().scale(sc));return p}
+function drawBound(b){const q=P(b.x,b.z),s=q.s;shadow(q.x,q.y,16*s);
+  cx.fillStyle='#3a2a1a';cx.fillRect(q.x-3*s,q.y-70*s,6*s,70*s);cx.fillRect(q.x-14*s,q.y-66*s,28*s,4*s);
+  if(b.state==='tied'){spr('vill_idle',G.t,3,q.x,q.y,52*s);cx.strokeStyle='rgba(175,150,105,.95)';cx.lineWidth=1.6*s;for(const y of[22,32,42]){cx.beginPath();cx.ellipse(q.x,q.y-y*s,9*s,2.5*s,0,0,7);cx.stroke()}
+    cx.textAlign='center';cx.font=`900 ${Math.max(9,13*s)}px "Noto Serif TC",serif`;cx.fillStyle='#f1ebdf';cx.strokeStyle='rgba(10,10,10,.85)';cx.lineWidth=3;const t1=`縛・${b.who}`;cx.strokeText(t1,q.x,q.y-80*s);cx.fillText(t1,q.x,q.y-80*s);
+    cx.font=`600 ${Math.max(8,11*s)}px "Noto Serif TC",serif`;cx.fillStyle='#e7c27a';const t2=b.d;cx.strokeText(t2,q.x,q.y-66*s-Math.max(8,11*s)-6);cx.fillText(t2,q.x,q.y-66*s-Math.max(8,11*s)-6)}}
+function drawDrop(d){const q=P(d.x,d.z),s=q.s,y=q.y-14*s-Math.sin(d.t*5)*4*s;
+  cx.globalCompositeOperation='lighter';const g=cx.createRadialGradient(q.x,y,0,q.x,y,26*s);g.addColorStop(0,'rgba(240,200,120,.55)');g.addColorStop(1,'rgba(240,200,120,0)');cx.fillStyle=g;cx.fillRect(q.x-26*s,y-26*s,52*s,52*s);cx.globalCompositeOperation='source-over';
+  cx.fillStyle='#1d1a17';cx.strokeStyle='#d8b36a';cx.lineWidth=1.5*s;cx.beginPath();cx.moveTo(q.x,y-12*s);cx.lineTo(q.x+10*s,y);cx.lineTo(q.x,y+12*s);cx.lineTo(q.x-10*s,y);cx.closePath();cx.fill();cx.stroke();
+  cx.fillStyle='#f1ebdf';cx.font=`900 ${Math.max(9,12*s)}px "Noto Serif TC",serif`;cx.textAlign='center';cx.fillText(LOOT[d.k].n[0],q.x,y+4*s)}
+function drawArrow(a){if(a.tel>0){const p0=P(a.x,a.z),p1=P(a.x,0);cx.strokeStyle=`rgba(200,50,43,${.25+.5*(1-a.tel/.75)})`;cx.lineWidth=2;cx.setLineDash([5,5]);cx.beginPath();cx.moveTo(p0.x,p0.y);cx.lineTo(p1.x,p1.y);cx.stroke();cx.setLineDash([]);return}
+  const q=P(a.x,a.z),q2=P(a.x,a.z+.9);cx.strokeStyle='#2a1f16';cx.lineWidth=2.4*q.s;cx.beginPath();cx.moveTo(q.x,q.y-30*q.s);cx.lineTo(q2.x,q2.y-30*q2.s);cx.stroke();cx.fillStyle='#d8d2c4';cx.fillRect(q2.x-2*q2.s,q2.y-32*q2.s,4*q2.s,4*q2.s)}
+function drawAtk(a){const k=a.k,pr=clamp(1-a.t/a.t0,0,1);
+  if(a.done){cx.globalAlpha=clamp(a.fx/.18,0,1)}
+  if(k==='thrust'||k==='dagger'){const z1=Math.max(.3,a.z),A=P(a.x-a.w,0),B=P(a.x+a.w,0),C2=P(a.x+a.w*.6,z1),D2=P(a.x-a.w*.6,z1);
+    cx.fillStyle=a.done?'rgba(240,220,200,.6)':`rgba(190,40,32,${.12+.28*pr})`;cx.beginPath();cx.moveTo(A.x,A.y);cx.lineTo(B.x,B.y);cx.lineTo(C2.x,C2.y);cx.lineTo(D2.x,D2.y);cx.fill();
+    if(!a.done){const m=P(a.x,z1*(1-pr));cx.strokeStyle='rgba(230,70,55,.9)';cx.lineWidth=2;cx.beginPath();cx.moveTo(P(a.x-a.w,z1*(1-pr)).x,m.y);cx.lineTo(P(a.x+a.w,z1*(1-pr)).x,m.y);cx.stroke()}}
+  else if(k==='volley'){for(const x of a.xs){const A=P(x-.1,0),B=P(x+.1,0),C2=P(x+.05,a.z),D2=P(x-.05,a.z);cx.fillStyle=a.done?'rgba(240,220,200,.5)':`rgba(190,40,32,${.1+.3*pr})`;cx.beginPath();cx.moveTo(A.x,A.y);cx.lineTo(B.x,B.y);cx.lineTo(C2.x,C2.y);cx.lineTo(D2.x,D2.y);cx.fill()}}
+  else if(k==='fire'){const q=P(a.x,a.z),rx=a.r*XPX*q.s,ry=rx*.32;cx.strokeStyle=`rgba(220,110,40,${.5+.4*pr})`;cx.lineWidth=2;cx.beginPath();cx.ellipse(q.x,q.y,rx,ry,0,0,7);cx.stroke();
+    cx.fillStyle=`rgba(220,110,40,${.15+.3*pr})`;cx.beginPath();cx.ellipse(q.x,q.y,rx*pr,ry*pr,0,0,7);cx.fill();
+    if(!a.done){const h=(1-pr)*160*q.s;cx.fillStyle='#3a2a1a';cx.beginPath();cx.arc(q.x,q.y-h,4*q.s,0,7);cx.fill()}}
+  else if(k==='sweep'){const y0=P(0,0).y,y1=P(0,a.z).y;const g=cx.createLinearGradient(0,y1,0,y0+30);
+    const late=a.t<.25&&!a.done;g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,late?'rgba(255,250,235,.55)':`rgba(190,40,32,${.15+.25*pr})`);cx.fillStyle=g;cx.fillRect(0,y1,W,y0-y1+40);
+    if(!a.done){cx.save();cx.font=`900 ${late?46:34}px "Noto Serif TC",serif`;cx.textAlign='center';cx.fillStyle=late?'#fff6e6':'rgba(200,50,43,.9)';cx.strokeStyle='rgba(10,10,10,.8)';cx.lineWidth=4;const q=P(a.from?a.from.x:0,a.z);cx.strokeText('危',q.x,q.y-90*q.s);cx.fillText('危',q.x,q.y-90*q.s);cx.restore()}
+    else{cx.strokeStyle='rgba(255,250,235,.9)';cx.lineWidth=5;cx.beginPath();cx.ellipse(W/2,y0-20,W*.55,40,0,Math.PI*1.05,Math.PI*1.95);cx.stroke()}}
+  cx.globalAlpha=1}
+function drawBurn(b){const q=P(b.x,.6),rx=b.r*XPX*q.s;cx.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const x=q.x+(Math.sin(G.t*7+i*2)*.6)*rx,h=(14+8*Math.sin(G.t*11+i))*q.s;const g=cx.createRadialGradient(x,q.y-h*.4,0,x,q.y-h*.4,h);g.addColorStop(0,'rgba(255,170,60,.55)');g.addColorStop(1,'rgba(255,90,20,0)');cx.fillStyle=g;cx.fillRect(x-h,q.y-h*1.4,h*2,h*2)}cx.globalCompositeOperation='source-over'}
+function drawTrap(tr){const q=P(tr.x,tr.z),s=q.s,w=tr.w*XPX*s;
+  if(tr.type==='pit'){cx.fillStyle='rgba(15,12,10,.85)';cx.beginPath();cx.ellipse(q.x,q.y,w/2,w*.16,0,0,7);cx.fill();cx.strokeStyle='#4a3828';cx.lineWidth=2*s;for(let i=0;i<5;i++){const x=q.x-w*.35+i*w*.175;cx.beginPath();cx.moveTo(x,q.y);cx.lineTo(x+2*s,q.y-10*s);cx.stroke()}}
+  else if(tr.type==='rope'){cx.fillStyle='#3a2a1a';cx.fillRect(q.x-w/2-2*s,q.y-14*s,4*s,14*s);cx.fillRect(q.x+w/2-2*s,q.y-14*s,4*s,14*s);cx.strokeStyle='rgba(170,150,110,.9)';cx.lineWidth=1.6*s;cx.beginPath();cx.moveTo(q.x-w/2,q.y-8*s);cx.quadraticCurveTo(q.x,q.y-5*s,q.x+w/2,q.y-8*s);cx.stroke()}
+  else{cx.fillStyle='#24201c';for(let i=0;i<9;i++){const x=q.x+((i*37)%17-8)/8*w/2,y=q.y+((i*23)%9-4)*s*.7;cx.beginPath();cx.moveTo(x,y-4*s);cx.lineTo(x+3*s,y+2*s);cx.lineTo(x-3*s,y+2*s);cx.fill()}}}
+function drawProp(kind,r){
+  const q=P(r.x,r.z),s=q.s;
+  if(kind==='reeds'){cx.strokeStyle='#4d5448';cx.lineWidth=1.2*s;for(let i=-2;i<=2;i++){cx.beginPath();cx.moveTo(q.x+i*4*s,q.y);cx.lineTo(q.x+i*7*s,q.y-38*s);cx.stroke()}}
+  else if(kind==='posts'){if(Math.floor(r.z)%3===0){cx.globalCompositeOperation='lighter';const lg=cx.createRadialGradient(q.x+14*s,q.y-80*s,0,q.x+14*s,q.y-80*s,55*s);lg.addColorStop(0,'rgba(255,170,80,.4)');lg.addColorStop(1,'rgba(255,170,80,0)');cx.fillStyle=lg;cx.fillRect(q.x-45*s,q.y-140*s,110*s,110*s);cx.globalCompositeOperation='source-over'}cx.fillStyle='#2b241d';cx.fillRect(q.x-5*s,q.y-110*s,10*s,110*s);cx.fillStyle='#3a3027';cx.fillRect(q.x-30*s,q.y-112*s,60*s,7*s);if(Math.floor(r.z)%3===0){cx.fillStyle='rgba(230,170,90,.8)';cx.beginPath();cx.arc(q.x+14*s,q.y-80*s,6*s,0,7);cx.fill()}}
+  else if(kind==='ice'){cx.fillStyle='rgba(205,220,228,.75)';cx.beginPath();cx.moveTo(q.x-10*s,q.y);cx.lineTo(q.x,q.y-90*s);cx.lineTo(q.x+10*s,q.y);cx.fill();cx.fillStyle='rgba(60,50,40,.9)';cx.beginPath();cx.ellipse(q.x+18*s,q.y-10*s,9*s,12*s,0,0,7);cx.fill()}
+  else if(kind==='walls'){if(Math.floor(r.z)%4===0){cx.globalCompositeOperation='lighter';const lg=cx.createRadialGradient(q.x,q.y-90*s,0,q.x,q.y-90*s,60*s);lg.addColorStop(0,'rgba(255,170,80,.35)');lg.addColorStop(1,'rgba(255,170,80,0)');cx.fillStyle=lg;cx.fillRect(q.x-60*s,q.y-150*s,120*s,120*s);cx.globalCompositeOperation='source-over'}const wx=q.x-(r.x>0?0:40*s);cx.fillStyle=pat('wall',s*.18)||'#22272a';cx.fillRect(wx,q.y-120*s,40*s,120*s);cx.fillStyle='rgba(10,12,14,.55)';cx.fillRect(wx,q.y-120*s,40*s,120*s);cx.fillStyle=pat('roof',s*.12)||'#14171a';cx.fillRect(wx-6*s,q.y-134*s,52*s,16*s);cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(wx-6*s,q.y-134*s,52*s,16*s);if(Math.floor(r.z)%4===0){cx.fillStyle='rgba(230,180,100,.75)';cx.beginPath();cx.arc(q.x,q.y-90*s,5*s,0,7);cx.fill()}}
+  else if(kind==='water'){cx.fillStyle='#2f3a3d';cx.fillRect(q.x-(r.x>0?0:60*s),q.y-4*s,60*s,8*s);cx.fillStyle='#4a3a2a';cx.fillRect(q.x-3*s,q.y-40*s,6*s,40*s)}
+  else if(kind==='rocks'){cx.fillStyle='#4b5249';cx.beginPath();cx.ellipse(q.x,q.y-20*s,34*s,30*s,0,Math.PI,0);cx.fill();cx.fillStyle='#5d6658';cx.beginPath();cx.ellipse(q.x+10*s,q.y-36*s,14*s,10*s,0,0,7);cx.fill()}
+  else if(kind==='shelves'){cx.fillStyle='#2d261f';cx.fillRect(q.x-22*s,q.y-80*s,44*s,80*s);cx.fillStyle='#4a3e32';for(let i=1;i<4;i++)cx.fillRect(q.x-22*s,q.y-80*s+i*20*s,44*s,3*s)}
+  else{cx.fillStyle='#2e3a31';cx.beginPath();cx.moveTo(q.x,q.y-120*s);cx.lineTo(q.x+26*s,q.y-30*s);cx.lineTo(q.x-26*s,q.y-30*s);cx.fill();cx.fillStyle='#3a2a1a';cx.fillRect(q.x-3*s,q.y-30*s,6*s,30*s)}
+}
+function hordeLabels(){
+  const cl=[];
+  for(const f of G.foes){if(f.type!=='patrol'||f.z<1)continue;let c=cl.find(c=>Math.abs(c.x-f.x)<.5&&Math.abs(c.z-f.z)<1.6);if(!c){c={x:f.x,z:f.z,n:0};cl.push(c)}c.n++;c.z=Math.min(c.z,f.z)}
+  for(const c of cl){if(c.n<3)continue;const q=P(c.x,c.z+1.2);cx.fillStyle='rgba(20,22,24,.8)';cx.beginPath();cx.roundRect(q.x-16,q.y-62*q.s-16,32,18,5);cx.fill();cx.fillStyle='#e6e2d9';cx.font='600 13px "Noto Serif TC",serif';cx.textAlign='center';cx.fillText(c.n,q.x,q.y-62*q.s-3)}
+}
+function drawGate(gt){
+  [[gt.l,-1],[gt.r,0]].forEach(([o,x0])=>{
+    const a=P(x0+.04,gt.z),b=P(x0+.96,gt.z),s=a.s,h=70*s;
+    cx.fillStyle=o.jar?'rgba(200,50,43,.3)':'rgba(240,236,226,.34)';cx.fillRect(a.x,a.y-h,b.x-a.x,h);
+    cx.strokeStyle=o.jar?'#c8322b':'#5a564f';cx.lineWidth=3*s;cx.strokeRect(a.x,a.y-h,b.x-a.x,h);
+    cx.fillStyle='#3a2a1a';cx.fillRect(a.x-3*s,a.y-h-6*s,6*s,h+6*s);cx.fillRect(b.x-3*s,a.y-h-6*s,6*s,h+6*s);
+    cx.textAlign='center';cx.fillStyle=o.jar?'#6a1410':'#1d1c1a';cx.font=`900 ${Math.max(9,19*s)}px "Noto Serif TC",serif`;
+    cx.fillText((o.jar?'甕・':'')+o.n,(a.x+b.x)/2,a.y-h*.55);
+    cx.font=`600 ${Math.max(8,12*s)}px "Noto Serif TC",serif`;cx.fillText(o.d,(a.x+b.x)/2,a.y-h*.22);
+  });
+}
+function drawCart(c){
+  const q=P(c.x,c.z),s=q.s,w=70*s,h=52*s;
+  if(c.state==='dead'){cx.fillStyle='rgba(120,30,25,.55)';cx.beginPath();cx.ellipse(q.x,q.y,w*.6,10*s,0,0,7);cx.fill();cx.fillStyle='#4a3828';cx.fillRect(q.x-w/2,q.y-8*s,w,8*s);return}
+  if(c.state==='locked'){for(let i=0;i<Math.min(3,c.n);i++)spr('vill_idle',G.t+i,4,q.x+(c.n===1?0:(i-1)*18*s),q.y-6*s,40*s)}
+  cx.fillStyle='#4a3828';cx.fillRect(q.x-w/2,q.y-8*s,w,8*s);
+  cx.beginPath();cx.arc(q.x-w*.35,q.y,8*s,0,7);cx.arc(q.x+w*.35,q.y,8*s,0,7);cx.fillStyle='#2a2018';cx.fill();
+  if(c.state==='locked'){
+    cx.strokeStyle=c.key?'#6a1410':'#3a2a1a';cx.lineWidth=3*s;for(let i=0;i<=6;i++){const x=q.x-w/2+w*i/6;cx.beginPath();cx.moveTo(x,q.y-8*s);cx.lineTo(x,q.y-8*s-h);cx.stroke()}
+    cx.fillStyle='#3a2a1a';cx.fillRect(q.x-w/2-2*s,q.y-8*s-h-4*s,w+4*s,5*s);
+    cx.fillStyle='#222';cx.fillRect(q.x-w/2,q.y-h-24*s,w,4*s);cx.fillStyle='#d8cdb0';cx.fillRect(q.x-w/2,q.y-h-24*s,w*c.hp/c.max,4*s);
+    cx.fillStyle=c.key?'#6a1410':'#1d1c1a';cx.font=`900 ${Math.max(9,13*s)}px "Noto Serif TC",serif`;cx.textAlign='center';cx.fillText(c.key?`${c.names[0]}`:`囚車 ${c.n} 人`,q.x,q.y-h-28*s);
+  }else{cx.strokeStyle='#3a2a1a';cx.lineWidth=3*s;for(let i=0;i<3;i++){cx.beginPath();cx.moveTo(q.x-w/2+i*10*s,q.y-8*s);cx.lineTo(q.x-w/2+i*14*s+6*s,q.y-30*s);cx.stroke()}}
+}
+function drawBoss(b){
+  const q=P(b.x,b.z),s=q.s,w=110*s;
+  cx.fillStyle='#3b3f44';cx.fillRect(q.x-w/2,q.y-30*s,w,14*s);cx.fillStyle='#4a3828';cx.fillRect(q.x-w*.7,q.y-22*s,w*1.4,5*s);
+  spr('boss_sit',G.t,4,q.x,q.y-22*s,90*s);
+  cx.fillStyle='#222';cx.fillRect(q.x-50*s,q.y-150*s,100*s,6*s);cx.fillStyle='#c8322b';cx.fillRect(q.x-50*s,q.y-150*s,100*s*Math.max(0,b.hp)/b.max,6*s);
+  cx.fillStyle='#1d1c1a';cx.font=`900 ${Math.max(10,16*s)}px "Noto Serif TC",serif`;cx.textAlign='center';cx.fillText('文書',q.x,q.y-156*s);
+}
+function hud(){
+  if(G.flashW>0){cx.fillStyle=`rgba(255,250,235,${G.flashW*1.6})`;cx.fillRect(0,0,W,H)}
+  if(G.focus>0){cx.strokeStyle=`rgba(230,200,120,${.35+.2*Math.sin(G.t*12)})`;cx.lineWidth=4;cx.strokeRect(2,44,W-4,H-46)}
+  cx.fillStyle='rgba(14,15,17,.8)';cx.fillRect(0,0,W,42);
+  cx.fillStyle='#333';cx.fillRect(28,7,100,7);cx.fillStyle='#b8322a';cx.fillRect(28,7,100*clamp(G.hp/G.maxhp,0,1),7);
+  cx.fillStyle='#333';cx.fillRect(28,19,100,5);cx.fillStyle=G.res<30?'#c8322b':'#e6e2d9';cx.fillRect(28,19,100*clamp(G.res,0,100)/100,5);
+  cx.fillStyle='#e6e2d9';cx.font='11px "Noto Serif TC",serif';cx.textAlign='left';cx.fillText('血',10,14);cx.fillText('殘',10,25);
+  cx.fillText(`${RANGED[G.kit.ranged].n}${G.rlv>1?' Lv'+G.rlv:''}${G.nu>0?'＋弩'+Math.ceil(G.nu):''}・${MELEE[G.kit.melee].n}${G.shield?'　牌'+G.shield:''}${G.lv.shadow?'　月供':G.res<30?'　有聲':''}`,10,37);
+  cx.textAlign='right';cx.fillText(G.lv.shadow?`虫七　${G.lv.name}　錯 ${G.st.X}${G.lv.id==='alley'?`　目標 ${G.st.tgt}/3`:''}`:`${G.lv.name}　夥伴 ${G.allies.length}　村民 ${G.vills.length}　錯 ${G.st.X}　甕 ${G.st.J}`,W-10,20);
+  const left=Math.max(0,Math.ceil(G.lv.dur-G.t));
+  cx.fillText(`${left?`剩 ${left} 秒`:G.lv.end==='timer'?'衝出去':'最後一戰'}${G.skillCharges?`　三落 ×${G.skillCharges}`:''}`,W-10,36);
+  if(G.hold){cx.fillStyle='rgba(230,226,217,.9)';cx.beginPath();cx.roundRect(W/2-34,90,68,22,5);cx.fill();cx.fillStyle='#111315';cx.font='900 13px "Noto Serif TC",serif';cx.textAlign='center';cx.fillText(G.wall?'量表牆':'收刀中',W/2,106)}
+  if(G.lv.req){const q=G.lv.req,ok=reqMet();cx.font='700 13px "Noto Serif TC",serif';cx.fillStyle='rgba(14,15,17,.65)';cx.fillRect(4,H-28,150,22);cx.textAlign='left';cx.fillStyle=ok?'#9fc28f':'#e6c07a';cx.fillText(`必要　${q.dg?`閃 ${Math.min(G.st.DG,q.dg)}/${q.dg}`:''}${q.pd?`　看破 ${Math.min(G.st.PD,q.pd)}/${q.pd}`:''}${ok?'　✓':''}`,10,H-12)}
+  const db=$('dash');if(db){const r=G.dashCd>0?G.dashCd/G.dodgeCdMax:0;db.style.background=r>0?`linear-gradient(90deg,#2a2c30 ${100-r*100}%,#151619 ${100-r*100}%)`:'';db.style.opacity=r>0?.75:1}
+  if(G.msg){cx.globalAlpha=clamp(G.msg.life,0,1);cx.fillStyle='rgba(14,15,17,.85)';cx.beginPath();cx.roundRect(30,52,W-60,30,6);cx.fill();cx.fillStyle='#e6e2d9';cx.textAlign='center';cx.font='600 15px "Noto Serif TC",serif';cx.fillText(G.msg.t,W/2,72);cx.globalAlpha=1}
+}
+
+// ================= 評價、長期數值、分歧 =================
+function levelScore(){
+  const s=G.st,T=G.t,tp=G.lv.dur+15;
+  const speed=Math.min(tp/T,1),kr=s.Kt?Math.min(1,(s.K+.5*(s.KO||0))/s.Kt):0,ap=Math.min(s.Ap/8,1),hurt=1-Math.min(s.H/12,1);
+  const pan=Math.round(100*(.35*speed+.35*kr+.2*ap+.1*hurt));
+  const debt=Math.max(0,2*s.X+.1*s.Kb-.05*s.V); // 吃命改計入長期「命債」
+  const ren=s.N?Math.round(clamp(100*(s.S-debt)/s.N,0,100)):0;
+  const v=pan>=60&&ren<60?'盤裡最好用的一把刀':pan<60&&ren>=60?'渡人者':pan>=60&&ren>=60?'陸啟':'無事';
+  const seals=[];if(s.X>=1)seals.push('錯一人');if(s.J===0)seals.push('未飲一甕');if(s.N&&s.S===s.N)seals.push('帳上無名');
+  return{pan,ren,v,seals};
+}
+const BRANCH={
+ alley:(ok)=>({note:G.st.X?'天亮前，你遞出兩枚竹籤：任務已結；錯一人。虫三把第二枚折斷，扔進水溝。「無事。」':'這一夜你沒有錯殺。虫三收下竹籤，什麼也沒說。新的紙卷：山中木橋，午時。'}),
+ bridge:(ok)=>ok?{add:{刀:.5},note:'不留活口。紙卷上「叛門」兩個字的墨，比其他字深。'}:{add:{注目:5},note:'有人從橋上跑掉了。紀律堂記下：一次違規。'},
+ lamp:(ok)=>ok?{add:{刀:.5},note:'紙卷上的目標死了。布包裡是一把刨刀。帳上記：任務已結。'}:{add:{注目:3},note:'你停了刀。屋脊上，蹲著一個披蓑衣的人影。'},
+ ambush:(ok)=>({note:'每一具屍體的手肘內側，都有一排細小的針孔。血量少得不對。'}),
+ cellar:(ok)=>C.flags['燒了屍庫']?{add:{注目:-10},note:'屍庫燒成了灰。你替他們做完了他們來做的事。'}:{note:'你把油罐扶正，蓋上蓋子。第一次，是從井裡往外走。'},
+ stone:(ok)=>ok?{hordeMul:1.3,add:{注目:5},note:'你在石灘村救走了一半以上的人。黑水驛被盯上：巡查隊加倍警戒。'}:{note:'石灘村的帳，照原樣交了上去。黑水驛一切如常。'},
+ post:(ok)=>ok?{hordeMul:.7,carts:2,note:'你沒有驚動清算小隊。冰窖的守衛不知道你來了，囚車更多。'}:{elites:2,note:'黑水驛見了血。冰窖提前布下清算小隊。'},
+ ice:(ok)=>ok?{res:-10,flag:'未飲月供',note:'你沒有喝冰窖裡的月供。身體撐得更辛苦了：起始殘量 −10。'}:{res:100,add:{命債:1},note:'你喝了月供。身體回來了，帳上記著那三成。'},
+ rescue:(ok)=>ok?{flag:'村婦獲救',add:{連坐:2},note:'木匠與村婦都從帳上「不見」了。缺額轉到別的村，連坐 +2。'}:{note:'「我們去晚了。」帳上記：已補。'},
+ shrine:()=>({})
+};
+function reqTxt(q){return[q.dg?`閃過 ${q.dg} 次`:'',q.pd?`看破 ${q.pd} 次`:''].filter(Boolean).join('、')}
+function reqMet(){const q=G.lv.req;return!q||((G.st.DG>=(q.dg||0))&&(G.st.PD>=(q.pd||0)))}
+function finish(win,why){
+  if(G.over)return;if(win&&!reqMet()){win=false;why='req'}G.over=true;G.win=win;G.why=why;run=false;ctrlVis(false);
+  const st=G.st;st.R=win?G.vills.length:0;st.S=st.R+st.pass+st.freed;
+  const names=win?G.vills.map(v=>v.name):[];
+  if(win)G.vills.forEach(v=>log(`渡出：${G.lv.place}・${v.name}${v.key?'':'（無名）'}　不見`,'ok'));
+  else G.vills.forEach(v=>log(`已補：${G.lv.place}・${v.name}${v.key?'':'（無名）'}`,''));
+  const sc=levelScore();
+  const ok=win&&G.lv.test({...st,win,names});
+  if(G.lv.id==='lamp'){if(st.carpenter==='dead')C.flags['木匠已死']=true;else C.flags['放走木匠']=true}
+  // 長期數值更新
+  const L=C.L,before={...L};
+  L.刀=+(L.刀+sc.pan/100+.1*G.skills).toFixed(2);
+  L.渡+=st.R+st.freed;
+  L.命債=+(L.命債+.3*st.J+2*st.X).toFixed(1);
+  L.連坐+=Math.ceil(st.R/2);
+  L.注目=Math.round(L.注目*.85+5*(G.lv.shadow?0:st.eliteK)+3*(G.lv.shadow?0:G.skills)+st.R/3);
+  if(G.lv.shadow){C.supply++;L.命債=+(L.命債+.3).toFixed(1);G.ledger.push({t:'每月初：黑色湯藥一碗　（帳上另有一行，你看不見）',c:''})}
+  L.竹籤+=st.X;L.飲甕+=st.J;
+  if(!G.lv.shadow)L.殘量=Math.round(G.res);
+  const br=BRANCH[G.lv.id](ok);
+  if(br.add)for(const k in br.add)L[k]+=br.add[k];
+  if(br.flag)C.flags[br.flag]=true;
+  if(G.lv.id==='rescue'&&!ok)C.flags['村婦已補']=true;
+  C.variant=br;
+  C.ledger.push(...G.ledger.map(l=>({...l,lv:G.lv.name})));
+  C.results.push({lv:G.lv.name,win,ok,pan:sc.pan,ren:sc.ren,v:sc.v,S:st.S,N:st.N,X:st.X,J:st.J});
+  C.dead=!win;if(G.usedNeedle)L.注目+=2;if(win&&G.lv.id==='cellar'&&!C.flags['毒針']){C.flags['毒針']=true;G.ledger.push({t:'從清算使身上搜出一包毒針',c:''})}
+  const hurtRec={src:{...G.dmgSrc},n:{...G.dmgN},hp:Math.round(G.hp),blocked:G.blocked||0,ally:G.lostAlly||0,vill:G.lostVill||0,last:G.lastHurt||''};hurtLog(G.lv.id,win,hurtRec);
+  C.phase='summary';C.last={sc,st:{...st},ok,win,why,before,ledger:G.ledger,br,t:Math.floor(G.t),skills:G.skills,kit:{...G.kit},hurt:hurtRec};
+  saveCamp();setTimeout(showSummary,600);
+}
+function ending(){
+  const L=C.L;
+  const E=[
+   [C.dead,'無名者的墓誌','他倒在路上。帳上只剩一行。'],
+   [L.竹籤>=5,'錯一人','他救了很多人，但永遠記得那些被自己劈開的囚車。'],
+   [L.刀>=7&&L.命債>=6,'盤裡最好用的一把刀','盤把他收了回去，成為新的量表。'],
+   [L.渡>=35&&L.連坐>=15&&L.注目>=60,'生命量崩潰','拆得太快。盤一鬆，先死的是弱者。'],
+   [L.渡>=30&&L.命債<=3,'渡人者','他成了舟。被他連坐的村落，記得這個名字的方式不一樣。'],
+   [L.渡<=8&&L.注目<=20,'無事','他活了下來。每一張黃紙上都寫著「無事」。'],
+   [true,'啟者獨行','新秩序不是勝利，而是拉扯。']
+  ];
+  return E.find(e=>e[0]);
+}
+
+// ================= 畫面流程 =================
+const SAVE_KEY='zy_camp_v1';
+function saveCamp(){if(location.hash==='#test'||!C)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(C));if(C.phase!=='title')dispatchEvent(new CustomEvent('deck-result',{detail:'卷一 · '+LV[C.lv].name+(C.phase==='ending'?' · 已到結局':'')}))}catch(e){console.warn('本機存檔失敗',e)}}
+const paused=()=>Boolean(window.DeckTime?.paused);
+const ov=$('ov');
+const ctrlVis=v=>{$('ctrl').style.visibility=v?'visible':'hidden'};
+function show(html){ov.innerHTML=html;ov.classList.remove('hidden');ov.scrollTop=0;ctrlVis(false)}
+function longGrid(before){
+  const L=C.L,keys=['刀','渡','命債','連坐','注目','殘量'];
+  return `<div class="long">${keys.map(k=>{const b=before?before[k]:L[k],d=+(L[k]-b).toFixed(2);return `<div>${k}<b>${L[k]}</b><i class="${d>0?(k==='渡'||k==='殘量'?'ok':'zhu'):d<0?'m':'m'}">${d?(d>0?'↑ +':'↓ ')+d:'—'}</i></div>`}).join('')}</div>`;
+}
+// ---------- 密令紙卷：閱後即焚 ----------
+const ORDER_FONT='"LXGW WenKai TC","Noto Serif TC",serif';
+function wrapText(g,t,mw){const out=[];let line='';for(const ch of t){if(g.measureText(line+ch).width>mw&&line){out.push(line);line=ch}else line+=ch}if(line)out.push(line);return out}
+function orderCanvas(lv,alt,why,d){
+  const cw=Math.min(ov.clientWidth-40,330),dpr=Math.min(2,window.devicePixelRatio||1),pad=22,mw=cw-pad*2;
+  const meas=document.createElement('canvas').getContext('2d');
+  const blocks=[];const add=(t,font,col,gap=6,lh=1.5)=>{meas.font=font;const sz=parseFloat(font.match(/(\d+)px/)[1]);for(const l of wrapText(meas,t,mw))blocks.push({l,font,col,lh:sz*lh});blocks.push({gap})};
+  const shadowEra=!!lv.shadow;
+  add(`${lv.part}　${lv.ch}`,`400 12px ${ORDER_FONT}`,'#6e604a',2);
+  add(lv.name,`700 34px ${ORDER_FONT}`,'#1b140d',4,1.25);
+  (alt?alt.story:lv.story).forEach(t=>add(t,`400 16px ${ORDER_FONT}`,'#2b2117',4));
+  blocks.push({rule:true});
+  add('令　'+(alt?alt.goal:lv.goal),`700 17px ${ORDER_FONT}`,'#8e1d15',6);
+  if(lv.req)add('必要　'+reqTxt(lv.req)+'（做不到，不能通過）',`700 15px ${ORDER_FONT}`,'#2a221b',6);
+  if(ROAD[lv.id])add('任務性質：'+ROAD[lv.id].tags.join('、'),`700 14px ${ORDER_FONT}`,'#3b2c1c',4);
+  (lv.tips||[]).forEach(t=>add('・'+t,`400 14px ${ORDER_FONT}`,'#4a3c2a',2));
+  why.forEach(t=>add('※ '+t,`400 13px ${ORDER_FONT}`,'#5d4a30',2));
+  if(!shadowEra)add(`起始殘量 ${d.res}`,`400 13px ${ORDER_FONT}`,'#6e604a',2);
+  let h=pad+30;for(const b of blocks)h+=b.gap||(b.rule?18:b.lh);h+=70;
+  const c=document.createElement('canvas');c.width=cw*dpr;c.height=h*dpr;c.style.width=cw+'px';c.style.height=h+'px';c.id='order';
+  const base=document.createElement('canvas');base.width=c.width;base.height=c.height;const g=base.getContext('2d');g.scale(dpr,dpr);
+  // 紙：撕邊、纖維、汙漬、邊緣焦黃
+  g.beginPath();g.moveTo(0,3);for(let x=0;x<=cw;x+=6)g.lineTo(x,2+Math.random()*4);for(let y=0;y<=h;y+=6)g.lineTo(cw-2-Math.random()*4,y);for(let x=cw;x>=0;x-=6)g.lineTo(x,h-2-Math.random()*4);for(let y=h;y>=0;y-=6)g.lineTo(2+Math.random()*4,y);g.closePath();g.clip();
+  const bg=g.createRadialGradient(cw/2,h/2,Math.min(cw,h)*.2,cw/2,h/2,Math.max(cw,h)*.75);bg.addColorStop(0,shadowEra?'#d9d2c0':'#dccfae');bg.addColorStop(1,shadowEra?'#a99f88':'#b79f6c');g.fillStyle=bg;g.fillRect(0,0,cw,h);
+  for(let i=0;i<cw*h/40;i++){g.fillStyle=`rgba(${60+Math.random()*40|0},${45+Math.random()*30|0},20,${Math.random()*.09})`;g.fillRect(Math.random()*cw,Math.random()*h,1+Math.random()*2,1)}
+  g.strokeStyle='rgba(90,70,40,.08)';for(let i=0;i<40;i++){g.beginPath();const y=Math.random()*h;g.moveTo(0,y);g.bezierCurveTo(cw*.3,y+Math.random()*10-5,cw*.7,y+Math.random()*10-5,cw,y+Math.random()*8-4);g.stroke()}
+  for(let i=0;i<3;i++){const x=Math.random()*cw,y=Math.random()*h,r=20+Math.random()*40,st=g.createRadialGradient(x,y,r*.6,x,y,r);st.addColorStop(0,'rgba(120,85,35,.05)');st.addColorStop(.9,'rgba(110,75,30,.16)');st.addColorStop(1,'rgba(110,75,30,0)');g.fillStyle=st;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+  // 頁首
+  g.fillStyle='#6e604a';g.font=`400 12px ${ORDER_FONT}`;g.textAlign='left';g.fillText(shadowEra?'紙卷　閱後即焚':'帳頁　閱後即焚',pad,pad+6);
+  let y=pad+34;g.textAlign='left';
+  for(const b of blocks){if(b.gap){y+=b.gap;continue}if(b.rule){g.strokeStyle='rgba(40,28,15,.55)';g.lineWidth=2;g.beginPath();g.moveTo(pad,y+8);g.quadraticCurveTo(cw/2,y+4+Math.random()*6,cw-pad,y+9);g.stroke();y+=18;continue}
+    g.font=b.font;g.fillStyle=b.col;y+=b.lh;g.fillText(b.l,pad,y-b.lh*.28)}
+  // 印
+  const sx=cw-pad-50,sy=h-62;
+  if(shadowEra){g.save();g.translate(sx+25,sy+25);g.rotate(-.08);g.fillStyle='rgba(20,18,16,.88)';g.fillRect(-24,-24,48,48);g.fillStyle='#d9d2c0';g.font=`700 30px ${ORDER_FONT}`;g.textAlign='center';g.fillText('影',0,11);g.restore()}
+  else{g.strokeStyle='rgba(170,35,25,.85)';g.lineCap='round';g.lineWidth=5;g.beginPath();g.moveTo(sx,sy+30);g.quadraticCurveTo(sx+25,sy+44,sx+50,sy+28);g.stroke();g.lineWidth=4;g.beginPath();g.moveTo(sx+14,sy+18);g.lineTo(sx+30,sy+14);g.stroke()}
+  const vg=g.createRadialGradient(cw/2,h/2,Math.min(cw,h)*.35,cw/2,h/2,Math.max(cw,h)*.72);vg.addColorStop(0,'rgba(60,35,10,0)');vg.addColorStop(1,'rgba(60,35,10,.35)');g.fillStyle=vg;g.fillRect(0,0,cw,h);
+  c.getContext('2d').drawImage(base,0,0);c._base=base;return c;
+}
+function burnOrder(c,done){
+  const ctx=c.getContext('2d'),W2=c.width,H2=c.height,cell=4*(W2/parseFloat(c.style.width)),lw=Math.ceil(W2/cell),lh=Math.ceil(H2/cell);
+  const gw=Math.ceil(lw/5)+2,gh=Math.ceil(lh/5)+2,rg=Array.from({length:gw*gh},()=>Math.random());
+  const nz=(x,y)=>{const fx=x/5,fy=y/5,x0=fx|0,y0=fy|0,tx=fx-x0,ty=fy-y0,a=rg[y0*gw+x0],b=rg[y0*gw+x0+1],c2=rg[(y0+1)*gw+x0],d=rg[(y0+1)*gw+x0+1];return (a*(1-tx)+b*tx)*(1-ty)+(c2*(1-tx)+d*tx)*ty};
+  const B=new Float32Array(lw*lh),md=Math.hypot(lw,lh);
+  for(let y=0;y<lh;y++)for(let x=0;x<lw;x++)B[y*lw+x]=.72*Math.hypot(lw-x,lh-y)/md+.28*nz(x,y);
+  const mk=()=>{const k=document.createElement('canvas');k.width=lw;k.height=lh;return k};
+  const mC=mk(),cC=mk(),gC=mk(),mX=mC.getContext('2d'),cX=cC.getContext('2d'),gX=gC.getContext('2d');
+  const mI=mX.createImageData(lw,lh),cI=cX.createImageData(lw,lh),gI=gX.createImageData(lw,lh);
+  const embers=[];const t0=performance.now(),DUR=1700;
+  (function fr(now){
+    const T=(now-t0)/DUR*1.15;
+    for(let i=0;i<lw*lh;i++){const b=B[i],j=i*4;
+      const u=(T-b)/.018;mI.data[j+3]=u>=1?255:u<=0?0:u*255|0;
+      const ch=(b-T)/.1;cI.data[j+3]=ch>0&&ch<1?Math.round(235*(1-ch)*(1-ch)):0;
+      const e=Math.abs(b-T-.006)/.016,gl=e<1;gI.data[j]=255;gI.data[j+1]=110+Math.random()*80|0;gI.data[j+2]=30;gI.data[j+3]=gl?Math.round(240*(1-e)):0;
+      if(gl&&Math.random()<.012&&embers.length<160)embers.push({x:(i%lw)*cell,y:((i/lw)|0)*cell,vx:(Math.random()-.5)*30,vy:-40-Math.random()*60,l:1})}
+    mX.putImageData(mI,0,0);cX.putImageData(cI,0,0);gX.putImageData(gI,0,0);
+    ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,W2,H2);ctx.drawImage(c._base,0,0);
+    ctx.imageSmoothingEnabled=true;
+    ctx.globalCompositeOperation='source-atop';ctx.drawImage(cC,0,0,W2,H2);
+    ctx.globalCompositeOperation='destination-out';ctx.drawImage(mC,0,0,W2,H2);
+    ctx.globalCompositeOperation='lighter';ctx.drawImage(gC,0,0,W2,H2);
+    for(const e of embers){e.x+=e.vx/60;e.y+=e.vy/60;e.l-=.018;ctx.fillStyle=e.l>.5?`rgba(255,${150+e.l*80|0},60,${e.l})`:`rgba(90,85,80,${e.l*1.6})`;ctx.globalCompositeOperation=e.l>.5?'lighter':'source-over';ctx.beginPath();ctx.arc(e.x,e.y,(e.l>.5?2:1.4)*(W2/parseFloat(c.style.width)),0,7);ctx.fill()}
+    ctx.globalCompositeOperation='source-over';
+    if(T<1.18||embers.some(e=>e.l>0)){for(let i=embers.length-1;i>=0;i--)if(embers[i].l<=0)embers.splice(i,1);if(T<1.6)requestAnimationFrame(fr);else done()}else done();
+  })(t0);
+}
+function recommend(tags,A){const k={ranged:'feidao',melee:'dao',tool:'salve',armor:'none'},has=t=>tags.includes(t);
+  if(has('路人多')||has('需精準'))k.ranged='xiujian';if(has('不殺')||has('不出刀'))k.ranged=A.ranged.includes('stone')?'stone':'xiujian',k.melee=A.melee.includes('chi')?'chi':'dao';
+  if(has('清算小隊')||has('決戰')||has('迎面敵眾'))k.melee='longdao';if(has('陷阱')&&A.tool.includes('hook'))k.tool='hook';if(has('閃躲')||has('街窄'))k.tool='smoke';
+  if(has('弓手')||has('伏擊'))k.armor='leather';if(has('閃躲'))k.armor='none';for(const s in k)if(!A[s].includes(k[s]))k[s]=A[s][0];return k}
+function showLoadout(){
+  C.phase='kit';const lv=LV[C.lv],A=avail(),tags=(ROAD[lv.id]||{tags:[]}).tags;
+  const cur=C.loadout=C.loadout||recommend(tags,A);cur.armor=cur.armor||'none';
+  for(const k of['ranged','melee','tool','armor'])if(!A[k].includes(cur[k]))cur[k]=A[k][0];
+  const DBS={ranged:RANGED,melee:MELEE,tool:TOOLS,armor:ARMOR},TT={ranged:'暗器',melee:'貼身刀',tool:'器具',armor:'護具'};
+  const who=lv.shadow?'shadow':'luqi';let slot='ranged';
+  const tagH=`<div class="tags">${tags.map(t=>`<span>${t}</span>`).join('')}</div><ul class="hints">${tags.filter(t=>HINT[t]).map(t=>`<li>${HINT[t]}</li>`).join('')}${lv.req?`<li><b class="zhu">必要：${reqTxt(lv.req)}</b>　做不到，不能通過。${HINT['閃身']}</li>`:''}</ul>`;
+  show(`<p class="m">${lv.part}　${lv.ch}</p><h2>行囊</h2><p class="m">${lv.shadow?'門派配給：影子出任務，只能從庫房裡挑。':'出發前，想清楚這一趟要做什麼。'}</p>${tagH}
+   <div class="doll"><div class="dcol" id="dl"></div><div class="dfig"><img id="dimg" alt="${lv.shadow?'虫七':'陸啟'}的裝備"><span class="pin" id="pr"></span><span class="pin" id="pm"></span><span class="pin" id="pt"></span></div><div class="dcol" id="dr"></div></div>
+   <div id="wbar"></div><div id="pick"></div>
+   <div class="row2"><button id="rec">依任務性質推薦</button><button id="go2">出發</button></div>`);
+  const seal=(g,on)=>`<i class="seal2${on?' on':''}">${g}</i>`;
+  const render=()=>{
+    const sb=k=>{const it=DBS[k][cur[k]];return `<button class="slot" data-s="${k}" aria-pressed="${slot===k}">${seal(it.g,1)}<span><small>${TT[k]}</small>${it.n}<small>${it.wt} 斤</small></span></button>`};
+    $('dl').innerHTML=sb('ranged')+sb('melee');$('dr').innerHTML=sb('tool')+sb('armor');
+    $('dimg').src=`sprites/doll_${who}_${cur.armor}.webp`;
+    $('pr').innerHTML=seal(RANGED[cur.ranged].g,1);$('pm').innerHTML=seal(MELEE[cur.melee].g,1);$('pt').innerHTML=seal(TOOLS[cur.tool].g,1);
+    const W=kitW(cur),sp=spdMul(W),cd=dodgeCdOf(W),pct=clamp(W/26,0,1);
+    $('wbar').innerHTML=`<div class="wl"><b>總重 ${W} 斤</b>　身法：<b class="${W>14?'zhu':''}">${bodyWord(W)}</b>　移動 ×${sp.toFixed(2)}　閃身冷卻 ${cd} 秒${cur.armor!=='none'?`　受傷 −${Math.round(ARMOR[cur.armor].red*100)}%`:''}</div><div class="wt"><b style="width:${pct*100}%"></b><i style="left:${8/26*100}%"></i><i style="left:${14/26*100}%"></i><i style="left:${20/26*100}%"></i></div>`;
+    $('pick').innerHTML=`<h3>${TT[slot]}</h3><div class="row">${A[slot].map(id=>{const it=DBS[slot][id],dW=kitW({...cur,[slot]:id})-W;return `<button data-id="${id}" aria-pressed="${cur[slot]===id}">${seal(it.g,cur[slot]===id)} ${it.n}　<span class="m">${it.wt} 斤${dW?`（${dW>0?'+':''}${dW}）`:''}</span><small>${it.d}${SRC[id]&&!lv.shadow?`（${SRC[id]}）`:''}</small></button>`}).join('')}</div>`;
+    ov.querySelectorAll('.slot').forEach(b=>b.onclick=()=>{slot=b.dataset.s;render()});
+    ov.querySelectorAll('#pick [data-id]').forEach(b=>b.onclick=()=>{cur[slot]=b.dataset.id;render();saveCamp()});
+  };render();saveCamp();
+  $('rec').onclick=()=>{Object.assign(cur,recommend(tags,A));render();saveCamp()};
+  $('go2').onclick=()=>{const snap={...C};delete snap.pre;C.pre=JSON.stringify(snap);ov.classList.add('hidden');ctrlVis(true);G=newGame();G.side=mkSide(G.rd);kitInit();setHold(false);toolBtn();C.phase='play';saveCamp();run=true;last=performance.now()};
+}
+function retryLevel(){
+  const lvName=LV[C.lv].place,sh=LV[C.lv].shadow;const pre=JSON.parse(C.pre);const retries=(C.retries||0)+1;
+  C=pre;C.retries=retries;C.pre=null;
+  if(sh)C.L.注目+=3;else C.L.殘量=Math.max(25,C.L.殘量-5);
+  C.ledger.push({t:`倒下一次：${lvName}　${sh?'紀律堂記一次失手（注目 +3）':'殘量 −5'}`,c:'zhu',lv:LV[C.lv].name});
+  showBrief();
+}
+function showBrief(){
+  C.phase='brief';saveCamp();const lv=LV[C.lv],{d,why}=diff();
+  const alt=lv.alt&&C.flags[lv.alt.flag]?lv.alt:null;
+  show(`<div id="ordwrap"></div><button id="play" class="burnbtn">閱畢　焚</button>`);
+  const draw0=()=>{const oc=orderCanvas(lv,alt,why,d);$('ordwrap').innerHTML='';$('ordwrap').appendChild(oc);
+    $('play').onclick=()=>{$('play').style.visibility='hidden';const go=()=>showLoadout();
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches)go();else burnOrder(oc,go)}};
+  (document.fonts&&document.fonts.load?Promise.race([document.fonts.load(`400 16px "LXGW WenKai TC"`),new Promise(r=>setTimeout(r,1200))]):Promise.resolve()).then(draw0,draw0);
+}
+// 受傷紀錄：每次闖關都留一筆在這台裝置上，用來調難度
+function hurtLog(id,win,h){try{const k='zy_hurt_v1',D=JSON.parse(localStorage.getItem(k)||'{}');const d=D[id]||(D[id]={runs:0,wins:0,src:{},hp:0});d.runs++;if(win)d.wins++;d.hp+=h.hp;for(const c in h.src)d.src[c]=(d.src[c]||0)+h.src[c];localStorage.setItem(k,JSON.stringify(D))}catch(e){}}
+function hurtStats(id){try{return(JSON.parse(localStorage.getItem('zy_hurt_v1')||'{}'))[id]||null}catch(e){return null}}
+function hurtHTML(h,id){const tot=Object.values(h.src).reduce((a,b)=>a+b,0),arr=Object.entries(h.src).sort((a,b)=>b[1]-a[1]),mx=arr.length?arr[0][1]:1;
+  const rows=arr.map(([c,v])=>`<div class="hr"><span>${c}<i class="m">×${h.n[c]||0}</i></span><b style="width:${Math.max(4,70*v/mx)}%"></b><em>−${v}</em></div>`).join('')||'<p class="m">這一趟沒有受傷。</p>';
+  const extra=[h.blocked?`藤牌擋下 ${h.blocked} 次`:'',h.ally?`夥伴替你倒下 ${h.ally} 人`:'',h.vill?`跟著你的村民被拖走 ${h.vill} 人`:''].filter(Boolean).join('　');
+  const H=hurtStats(id);let hist='';if(H&&H.runs>1){const top=Object.entries(H.src).sort((a,b)=>b[1]-a[1])[0];hist=`<p class="m">這台裝置上，這一關共闖 ${H.runs} 次、過關 ${H.wins} 次，平均剩血 ${Math.round(H.hp/H.runs)}${top?`；最常傷你的是「${top[0]}」`:''}。</p>`}
+  return `<h3>這一趟的傷　共 −${tot}</h3>${rows}${extra?`<p class="m">${extra}</p>`:''}${hist}`}
+function showSummary(){
+  saveCamp();const r=C.last,sc=r.sc,s=r.st,lv=LV[C.lv];
+  show(`<div class="sheet"><p class="m">${lv.part}　${lv.ch}</p><h2>${r.win?`${lv.name}　帳頁`:r.why==='hp'?'血盡倒下':r.why==='req'?'沒能走出去':'殘量耗盡'}</h2>${r.why==='req'?`<p>必要條件：${reqTxt(lv.req)}。這一趟只有閃過 ${s.DG} 次、看破 ${s.PD} 次。走得到盡頭，不代表走得出去。</p>`:''}${r.win||r.why==='req'?'':`<p>${r.why==='hp'?`${lv.shadow?'虫七':'陸啟'}的身體撐不住了${r.hurt&&r.hurt.last?`（最後一下：${r.hurt.last}）`:''}。`:'他身上再也沒有可以燒的命。'}${lv.shadow?'影子倒在路上，門派會派人來收。':''}</p>`}
+   <div class="goal">${lv.alt&&C.flags[lv.alt.flag]?lv.alt.goal:lv.goal}<br>${r.ok?'<span class="ok">達成</span>':'<span class="zhu">未達成</span>'}${r.br&&r.br.note&&r.win?`<br><span class="m">${esc(r.br.note)}</span>`:''}</div>
+   ${r.win?`<div class="scores"><div><span class="m">盤評</span><b>${sc.pan}</b></div><div><span class="m">人評</span><b>${sc.ren}</b></div></div>
+   <div class="stamp">${sc.v}</div><div>${sc.seals.map(x=>`<span class="seal">${x}</span>`).join('')}</div>
+   <p class="m">行囊：${RANGED[r.kit.ranged].n}・${MELEE[r.kit.melee].n}・${TOOLS[r.kit.tool].n}　制伏 ${s.KO||0}　閃過 ${s.DG}　看破 ${s.PD}<br>${r.t} 秒　${lv.shadow?'走過':'渡出'} ${s.S}／${s.N}　錯殺 ${s.X}　飲甕 ${s.J}　被押走 ${s.taken}　殺敵 ${s.K}／${s.Kt}　閃過 ${s.V}　三落 ${r.skills}</p>
+   <h3>長期數值</h3>${longGrid(r.before)}`:`<p class="m">這一趟的帳不會照這樣留下：重來，就從出發前重新算；就此倒下，帳就停在這裡。</p>`}
+   ${r.hurt?hurtHTML(r.hurt,lv.id):''}
+   <div class="ledger">${r.ledger.slice().reverse().map(l=>`<div class="${l.c==='zhu'?'zhu':''}">${esc(l.t)}</div>`).join('')||'<div>帳上無記錄</div>'}</div></div>
+   ${r.win?`<button id="nx" style="text-align:center">${C.lv>=LV.length-1?'看結局':lv.id==='cellar'?'黑塔':lv.shadow?'下一個紙卷':'寫行跡黃紙'}</button>`
+     :`<button id="rt" style="text-align:center">重來這一關（${lv.shadow?'注目 +3':'殘量 −5'}，帳上記一筆）</button><button id="nx" style="text-align:center">就此倒下</button>`}`);
+  if($('rt'))$('rt').onclick=retryLevel;
+  $('nx').onclick=()=>{if(!r.win||C.lv>=LV.length-1)showEnding();else if(lv.id==='cellar')showTower(0);else if(lv.shadow){C.lv++;showBrief()}else showPaper()};
+}
+function showPaper(){
+  C.phase='paper';saveCamp();const lv=LV[C.lv];
+  show(`<h2>行跡黃紙</h2><p>溫掌櫃在等。觀察使也在看。</p><div class="paper">${lv.place}。……</div>
+   <div class="choice">
+    <button data-p="none">寫「無事」<small>若你被看見過，注目大升、連坐加重；沒被看見，注目略降</small></button>
+    <button data-p="true">據實寫一部分<small>注目 +3，寫到的村被加查（連坐 +1）</small></button>
+    <button data-p="lie">寫別處，誤導巡查隊<small>成功注目 −5；被識破注目 +15、連坐 +3</small></button>
+   </div>`);
+  ov.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>paper(b.dataset.p));
+}
+function paper(k){
+  const L=C.L,lv=LV[C.lv],before={...L};let t;
+  if(k==='none'){if(Math.random()<L.注目/100){L.注目+=10;L.連坐+=3;t='觀察使看見過你。「無事」被當成謊話，'+lv.place+'改為全額補量。'}else{L.注目=Math.max(0,L.注目-3);t='黃紙交了上去。沒有人多問。'}}
+  else if(k==='true'){L.注目+=3;L.連坐+=1;t=`你寫下了一部分實話。${lv.place}被加查。`}
+  else{if(Math.random()<clamp(.6-L.注目/200,.15,.75)){L.注目=Math.max(0,L.注目-5);t='巡查隊被引往別處。'}else{L.注目+=15;L.連坐+=3;t='誤導被識破。長案的人在你的名字旁邊又記了一筆。'}}
+  C.paperNote=t;
+  const slip=k==='none'?`${lv.place}。無事。`:k==='true'?`${lv.place}。見巡查隊補量。`:`${rnd(['趙門村','山腳村落','河灣'].filter(x=>x!==lv.place))}。無事。`;
+  show(`<div class="paper">${[...slip].map((c,i)=>`<span style="animation-delay:${i*.09}s">${c}</span>`).join('')}</div><h2>黃紙交出</h2><p>${esc(t)}</p>${longGrid(before)}<button id="nx" style="text-align:center">下一關</button>`);
+  $('nx').onclick=()=>{C.lv++;showBrief()};
+}
+const TOWER=[
+ {t:'第十章　審視者正在等',p:['紀律掌事命你交代屍庫的事。他看著你，像在等一句話。'],need:'帶走帳頁',
+  q:'懷裡那一頁活人帳——',o:[['交出帳頁','掌事收下，不追問，把它收進袖中。',{注目:-5},'交出帳頁'],['藏起帳頁','帳頁還在你懷裡。紀律堂的眼睛多了一雙。',{注目:5},'藏起帳頁']]},
+ {t:'第十二章　記憶審問',p:['苦藥的澀味還掛在舌根。井水浸到腰際。','審問官盯著記憶裡那個停頓的瞬間：「為什麼看帳冊？」'],
+  q:'你回答——',o:[['「我想知道。」','第一個「我」。黑塔的節奏亂了半拍。',{刀:-.5,注目:5},'我想知道'],['沉默','影子沒有好答案。井水又升了一指。',{},''],['「奉命。」','你說了影子該說的話。審問官看了你很久。',{刀:.5},'奉命']]}
+];
+function showTower(i){
+  C.phase='tower';C.towerI=i;const T=TOWER[i];
+  if(T.need&&!C.flags[T.need]){showTower(i+1);return}saveCamp();
+  show(`<p class="m">卷一上部　裂縫</p><h2>黑塔</h2><p class="m">${T.t}</p>${T.p.map(p=>`<p>${p}</p>`).join('')}
+   ${C.L.竹籤?`<p class="m">你握著竹籤。上面寫著「錯一人」。</p>`:''}
+   <h3>${T.q}</h3><div class="choice">${T.o.map((o,k)=>`<button data-k="${k}">${o[0]}</button>`).join('')}</div>`);
+  ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const o=T.o[+b.dataset.k],before={...C.L};for(const k in o[2])C.L[k]=+(C.L[k]+o[2][k]).toFixed(2);if(o[3])C.flags[o[3]]=true;
+    show(`<h2>黑塔</h2><p>${o[1]}</p>${longGrid(before)}<button id="nx" style="text-align:center">繼續</button>`);
+    $('nx').onclick=()=>i+1<TOWER.length?showTower(i+1):showName()});
+}
+function showName(){
+  C.phase='name';saveCamp();
+  show(`<p class="m">第十三至十五章　審斷會議・流放之地</p><h2>下山</h2>
+   <p>長案決定暫留你，以查舟痕。殺人之事，不入牒。你被下放四方行走。</p>
+   <p>路口有人在登記過路的人。挑柴的漢子問你：「你怎麼稱呼？」</p>
+   <p>你低頭。泥路上一串串鞋印，全都往同一個方向去。</p><p>路。陸。</p>
+   <button id="nm" style="text-align:center">說出名字</button>`);
+  $('nm').onclick=()=>{C.flags['陸啟']=true;C.L.殘量=80;
+    show(`<h1 style="font-size:44px">陸啟</h1><p>登記的人寫下來，遞給你一塊木牌。木牌背面，靠近邊角的地方，有兩筆極淡的紅。一長，一短。</p>
+     <p class="m">影院月供斷了。從現在起，殘量會流失。每十日，你要交一張行跡黃紙。</p>
+     <button id="nx" style="text-align:center">卷一下部　活人帳</button>`);
+    $('nx').onclick=()=>{C.lv++;showBrief()}};
+}
+function showEnding(){
+  C.phase='ending';saveCamp();const e=ending(),L=C.L;
+  const saved=C.ledger.filter(l=>l.t.startsWith('渡出')).length,taken=C.ledger.filter(l=>l.t.startsWith('已補')).length;
+  show(`<div class="sheet"><p class="m">卷一　結局（暫定）</p><h1 style="font-size:34px">${e[1]}</h1><p>${e[2]}</p><p class="m">結局文字待作者撰寫。</p>
+   ${longGrid()}
+   <p class="m">渡出 ${saved}　被押走 ${taken}　錯殺 ${L.竹籤}　飲甕 ${L.飲甕}　${Object.keys(C.flags).map(esc).join('　')}</p>
+   <h3>各關</h3><ul>${C.results.map(r=>`<li>${r.lv}：${r.win?(r.ok?'達成':'通過，未達成'):'倒下'}　盤 ${r.pan}　人 ${r.ren}　「${r.v}」</li>`).join('')}</ul>
+   <div class="ledger">${C.ledger.slice().reverse().map(l=>`<div class="${l.c==='zhu'?'zhu':''}">${esc(l.lv)}　${esc(l.t)}</div>`).join('')}</div>
+   </div><button id="again" style="text-align:center">從雨巷重新開始</button>`);
+  $('again').onclick=()=>{C=newCamp();showBrief()};
+}
+
+// ================= 主迴圈與輸入 =================
+function loop(ts){let dt=Math.min(.033,(ts-last)/1000||0);last=ts;if(G&&G.hitstop>0){G.hitstop-=dt;dt*=.18}else if(G&&G.slowmo>0){G.slowmo-=dt;dt*=.33}
+  if(G){const gr=G.gray>0?(G.gray-=1/60,Math.max(0,G.gray)):0;const f=gr>0?`grayscale(${Math.min(1,gr*1.6)}) contrast(1.15)`:'';if(cv.style.filter!==f){cv.style.filter=f;glc.style.filter=f}}
+  if(run&&G&&!G.over&&!paused())step(dt);draw();requestAnimationFrame(loop)}
+$('go').onclick=()=>showBrief();
+$('dash').onclick=dash;$('skill').onclick=skill;$('tool').onclick=useTool;$('hold').onclick=()=>setHold(!(G&&G.hold));
+let drag=null;
+cv.addEventListener('pointerdown',e=>{if(!G||paused())return;drag={x:e.clientX,p:G.tx};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(drag&&G&&!paused())G.tx=clamp(drag.p+(e.clientX-drag.x)/scale/XPX*1.4,-.9,.9)});
+cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercancel',()=>drag=null);
+const keys={};
+addEventListener('keydown',e=>{if(paused())return;keys[e.key]=1;if(e.key===' '){e.preventDefault();dash()}if(e.key==='Enter'||e.key==='f')skill();if(e.key==='s'||e.key==='Shift')setHold(!(G&&G.hold));if(e.key==='e'||e.key==='q')useTool()});
+addEventListener('keyup',e=>{keys[e.key]=0});
+addEventListener('deck-menu',()=>{drag=null;for(const k in keys)delete keys[k]});
+setInterval(()=>{if(!G||G.over||!run||paused())return;const d=(keys.ArrowLeft||keys.a?-1:0)+(keys.ArrowRight||keys.d?1:0);if(d)G.tx=clamp(G.px+d*.3,-.9,.9)},16);
+// 存檔：戰役進度（關卡中途重新整理則從該關簡報重來）
+window.claude?.hot?.snapshot?.(()=>({camp:C}));
+const boot=d=>{C=d?.camp&&d.camp.L?d.camp:newCamp();if(C.phase==='play'||C.phase==='brief')C.phase='brief';
+  if(C.phase==='summary'&&C.last)showSummary();else if(C.phase==='paper')showPaper();else if(C.phase==='tower')showTower(C.towerI||0);else if(C.phase==='kit')showLoadout();else if(C.phase==='name')showName();else if(C.phase==='ending')showEnding();else if(C.lv>0||C.phase==='brief')showBrief()};
+let stored=null;try{if(location.hash!=='#test')stored=JSON.parse(localStorage.getItem(SAVE_KEY)||'null')}catch{}
+if(stored&&(!Number.isInteger(stored.lv)||stored.lv<0||stored.lv>=LV.length||!stored.L||!Array.isArray(stored.results)||!Array.isArray(stored.ledger)))stored=null;
+if(stored){C=stored;const finishBoot=()=>{if(loaded<total){setTimeout(finishBoot,50);return}boot({camp:stored})};finishBoot()}else boot({});
+if(location.hash==='#test')window.__zy={hurt,step,draw,dash:()=>{const r=run;run=true;dash();run=r},skill,showBrief,stop:()=>{run=false},get G(){return G},get C(){return C},set C(v){C=v},newCamp,paper,ending,showEnding,showTower,showName,showLoadout,retryLevel,useTool,LV,RANGED,MELEE,start:()=>{ov.classList.add('hidden');const snap={...C};delete snap.pre;C.pre=JSON.stringify(snap);G=newGame();G.side=mkSide(G.rd);kitInit();C.phase='play';run=false}};
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
