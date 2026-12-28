@@ -12,7 +12,7 @@
 @media(max-height:540px){#hud{top:3%;left:27%;right:29%;font-size:12px}#hud progress{width:24%}#pad{bottom:1%}#pad button{padding:8px 16px}#status{margin-top:2px}#tools{bottom:40px}}
 @media(max-width:375px){#tools button{padding:8px;font-size:13px}}
 </style><body><script src="engine.js">
-</script><header><div><small id=tag>MF–01 / V0.5</small><h1 id=title1>機甲紀元</h1></div><div><button id=sound>音效 開</button> <button id=reset>↺ 復位</button></div></header>
+</script><header><div><small id=tag>MF–01 / V0.6</small><h1 id=title1>機甲紀元</h1></div><div><button id=sound>音效 開</button> <button id=reset>↺ 復位</button></div></header>
 <div id=msg></div><div id=spot hidden>＋</div><div id=grip hidden></div><section id=fight hidden><div id=hud>我方 <progress id=mine max=100></progress>　<progress id=foe max=120></progress> 敵方<div id=status></div></div><div id=pad><button id=back>機庫</button><button id=again>重戰</button><br><button id=left>◀</button><button id=right>▶</button>　<button id=leap></button><button id=strike class=hot></button></div></section><footer><div id=tools><button id=duel>鐵甲擂台</button><button id=manual>手動組裝</button><button id=dress>自由換裝</button></div><div id=rack hidden></div><button id=exit hidden>離開組裝</button><div id=info></div><nav id=bar></nav> <button id=go class=hot></button></footer>
 <script>
 const T=THREE,$=id=>document.getElementById(id),r=new T.WebGLRenderer({alpha:true,antialias:true}),c=r.domElement,S=new T.Scene,C=new T.OrthographicCamera(-5,5,5,-5,.1,120)
@@ -20,6 +20,13 @@ document.body.prepend(c);r.setPixelRatio(Math.min(devicePixelRatio,1.7))
 const group=(p,x=0,y=0,z=0)=>{let g=new T.Group;p.add(g);g.position.set(x,y,z);return g},lab=group(S),world=group(S),bot=group(lab),parts=[],W=0xe6f0ec,D=0x233448,O=0xff681b,Y=0xffba25,B=0x486581,F=0x49ffe2,R=0xff3458
 function mesh(p,geo,col,x,y,z){let m=new T.Mesh(geo,col===F||col===R?new T.MeshBasicMaterial({color:col}):new T.MeshStandardMaterial({color:col,roughness:.46,metalness:.22}));p.add(m);m.position.set(x,y,z);return m}
 function box(p,col,x,y,z,w,h,d,b=0){if(!b)return mesh(p,new T.BoxGeometry(w,h,d),col,x,y,z)
+if(parts.includes(p)&&b>=.075){
+ let geo=new T.BoxGeometry(w,h,d,8,8,8),pos=geo.attributes.position,norm=geo.attributes.normal,radius=Math.min(b*1.43,w*.46,h*.46,d*.46)
+ let hi=new T.Vector3(w/2-radius,h/2-radius,d/2-radius),lo=hi.clone().negate()
+ for(let i=0;i<pos.count;i++){
+ let q=new T.Vector3().fromBufferAttribute(pos,i),o=q.clone().clamp(lo,hi),v=q.sub(o).normalize()
+ norm.setXYZ(i,v.x,v.y,v.z);o.addScaledVector(v,radius);pos.setXYZ(i,o.x,o.y,o.z)}
+ return mesh(p,geo,col,x,y,z)}
 let a=w/2-b,e=h/2-b,s=new T.Shape();s.moveTo(-a,-e);s.lineTo(a,-e);s.lineTo(a,e);s.lineTo(-a,e);s.closePath();return mesh(p,new T.ExtrudeGeometry(s,{depth:d-2*b,bevelSize:b,bevelThickness:b,bevelSegments:1}).center(),col,x,y,z)}
 function disc(p,col,x,y,z,a,h){return mesh(p,new T.CylinderGeometry(a,a,h,32),col,x,y,z)}
 function part(n,x,y,z,dx,dy,dz){let g=group(bot,x,y,z);g.home=g.position.clone();g.delta=new T.Vector3(dx,dy,dz);g.label=n;parts.push(g);return g}
@@ -99,7 +106,7 @@ C.up.set(0,1,0);if(battle)C.position.set(0,5,30);else if(play)C.position.set(0,2
 C.lookAt(0,0,0);C.setViewOffset(innerWidth,innerHeight,0,innerHeight*(innerHeight<540?.044:.036),innerWidth,innerHeight);C.updateProjectionMatrix()}
 onresize=()=>{r.setSize(innerWidth,innerHeight);camera()};onresize()
 function ui(){
-$('tag').textContent=play?'01 / MIDNIGHT DESK':'MF–01 / V0.5'
+$('tag').textContent=play?'01 / MIDNIGHT DESK':'MF–01 / V0.6'
 $('title1').textContent=play?'午夜書桌':'機甲紀元'
 $('reset').textContent=play?'↺ 重玩':'↺ 復位'
 $('bar').replaceChildren()
@@ -147,7 +154,7 @@ if(!play){let m=ray.intersectObjects(parts,true)[0]?.object;if(m)$('info').textC
 if(win)return;ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-.2),pt);dest={x:Math.max(-6.28,Math.min(6.28,pt.x)),z:Math.max(-4,Math.min(4,pt.z))}}
 let last=0
 function tick(t){requestAnimationFrame(tick);let dt=Math.min(.05,(t-last)/1000);last=t
-if(battle){fightFrame(dt);r.render(S,C);return}if(manual){stage();r.render(S,C);return}if(!play){if(auto&&t>=auto){n++;beep(n===10?"lock":"snap");fx=1;auto=n===10?0:t+560;ui()}
+if(battle){fightFrame(dt);rig();r.render(S,C);return}if(manual){stage();r.render(S,C);return}if(!play){if(auto&&t>=auto){n++;beep(n===10?"lock":"snap");fx=1;auto=n===10?0:t+560;ui()}
 if(auto){
 let u=Math.max(0,Math.min(1,(n-film+1-(auto-t)/560)/(11-film)))
 yaw=-1.53+1.99*(.5-.5*Math.cos(Math.PI*u));pitch=.12+.42*Math.sin(Math.PI*u);zoom=1.08-.13*Math.sin(Math.PI*u);camera()
@@ -294,7 +301,7 @@ function arena(){
  $('tag').textContent='02 / IRON DECK';$('title1').textContent='鐵甲擂台';$('reset').textContent='↺ 重戰';controls.hidden=false
  $('strike').textContent=gear[1]?'磁力爪':'重拳';$('leap').textContent=gear[2]?'噴射跳':'跳躍'
 }
-function leave(){battle=false;pit.visible=false;controls.hidden=true;resetPose()}
+function leave(){battle=false;rig();pit.visible=false;controls.hidden=true;resetPose()}
 $('duel').onclick=arena;$('back').onclick=()=>mode(false);$('again').onclick=arena
 $('reset').onclick=()=>battle?arena():mode(play)
 for(let id of ['left','right','leap','strike']){
@@ -324,7 +331,7 @@ function fightFrame(dt){
  if(Math.abs(wave.position.x-x)<.69&&air<.94&&!stun){hp=Math.max(0,hp-20);shot=false;stun=.37;v=-dir*6;beep('hit');hitTime=.45;hitLabel='受擊 −20'}
  if(Math.abs(wave.position.x)>6.4)shot=false}
  wave.visible=shot
- atk=Math.max(0,atk-dt);let f=1-atk/span,punch=atk?Math.max(0,1-Math.abs(f-.44)*4):0,wind=atk?Math.sin(Math.min(1,f/.27)*Math.PI):0
+ atk=Math.max(0,atk-dt);let f=1-atk/span,punch=atk?T.MathUtils.smoothstep(f,.19,.43)*(1-T.MathUtils.smoothstep(f,.46,.91)):0,wind=atk?Math.sin(Math.min(1,f/.27)*Math.PI):0
  if(atk&&f>=.39&&!struck){struck=true
  if(gap<=reach&&air<1.45&&!stun){
  let damage=(mag?14:22)+(sense&&charging?10:0)+(air>.3?7:0)
@@ -332,17 +339,17 @@ function fightFrame(dt){
  ex=T.MathUtils.clamp(ex+dir*(mag?-.46:.57),-4.7,4.7);burst.position.set(ex-dir,-.07,1)
  }}
  let run=Math.min(1,Math.abs(v)/speed),s=Math.sin(step)*run
- bot.position.set(x,-.18+air-(land?.22*Math.sin(land*17):0)+.12*Math.abs(s),0);bot.rotation.set(0,dir*1.15,dir*(stun*.72+wind*.11-punch*.14-run*.09))
+ bot.position.set(x,-.18+air-(land?.22*Math.sin(land*17):0)+.12*Math.abs(s),0);bot.rotation.set(0,T.MathUtils.lerp(bot.rotation.y,dir*1.15,1-Math.exp(-17*dt)),dir*(stun*.72+wind*.11-punch*.14-run*.09))
  resetBody()
  function resetBody(){for(let g of parts){g.position.copy(g.home);g.rotation.set(0,0,0)}}
  idle(elapsed*1000)
- core.rotation.y=.65*punch-.42*wind;core.rotation.x=.16*run+.31*punch-.32*(stun>0)
+ waist.rotation.y=.21*punch-.11*wind;core.rotation.y=.53*punch-.42*wind;core.rotation.x=.16*run+.31*punch-.32*(stun>0)
  head.rotation.x=core.rotation.x*.45;head.rotation.y=sense&&charging?.39:0
  for(let i=0;i<2;i++){let leg=legs[i],a=parts[i?7:4],h=parts[i?8:5],swing=s*(i?1:-1)
- leg.rotation.x=jump?(i?.73:-.86):jet?-.5*run:swing*.85
- leg.position.y+=jump&&i?.46:Math.max(0,swing)*.37;leg.position.z-=swing*.66
+ leg.rotation.x=jump?(i?.73:-.86)*Math.sin(Math.PI*jump):jet?-.5*run:swing*.85
+ leg.position.y+=jump&&i?.46*Math.sin(Math.PI*jump):Math.max(0,swing)*.37;leg.position.z-=swing*.66
  a.rotation.x=-.25+swing*.48;h.position.z+=.55-swing*.66;h.position.y+=.43+Math.abs(swing)*.19
- if(!i){a.rotation.x-=punch*1.15;h.position.z+=2.35*punch-wind*.82;h.position.y+=punch*.75;h.rotation.x=-1.4*punch;h.rotation.z=mag?wind:0}
+ if(!i){a.rotation.x-=punch*1.15;h.position.z+=1.72*punch-wind*.82;h.position.y+=punch*.75;h.rotation.x=-.27-1.1*punch;h.rotation.z=mag?wind:0}
  jets[i].scale.y=jet&&jump?1.45:.09}
  shadow.position.x=x;shadow.scale.setScalar(.95-air*.16)
  enemy.position.set(ex,-.17+.09*Math.sin(elapsed*5),0);enemy.rotation.y=-dir*.83;titan.rotation.z=impact?-dir*impact*1.8:0;titan.scale.y=charging?.83:1
@@ -383,6 +390,60 @@ for(let i of [-1,1]){
 plate(head,red,[[-.21,-.61],[.21,-.61],[.16,-.84],[0,-.89],[-.16,-.84]],1.28)
 plate(head,W,[[-.34,.77],[-.27,1.23],[.27,1.23],[.34,.77]],.58,.44)
 box(head,blue,0,1.04,1.06,.38,.27,.09,.04);box(head,F,0,1.05,1.115,.28,.105,.03)
+function dome(g,color,x,y,z,a,b,c){
+ const m=mesh(g,new T.SphereGeometry(1,32,18),color,x,y,z);m.scale.set(a,b,c);return m
+}
+function groove(g,coords,r=.014,color=ink){
+ const path=new T.CurvePath()
+ for(let i=1;i<coords.length;i++)path.add(new T.LineCurve3(new T.Vector3(...coords[i-1]),new T.Vector3(...coords[i])))
+ mesh(g,new T.TubeGeometry(path,coords.length*3,r,5,false),color,0,0,0)
+}
+dome(head,W,0,.18,-.16,1.29,.94,1.06)
+for(let y of [.01,.45]){
+ const ring=mesh(head,new T.TorusGeometry(1,.012,5,64),B,0,y,-.16);ring.rotation.x=Math.PI/2
+ const radius=Math.sqrt(1-((y-.18)/.94)**2);ring.scale.set(1.3*radius,1.07*radius,1)
+}
+box(head,B,0,.11,-1.2,.68,.36,.12,.05)
+box(head,F,0,.12,-1.27,.51,.15,.04,.016)
+box(pack,D,0,0,-.24,.82,1.51,.61,.1)
+box(pack,red,0,.33,-.6,.65,.79,.27,.08)
+box(pack,Y,0,.38,-.754,.42,.09,.04)
+disc(waist,ink,0,.29,0,.58,.23)
+const links=[]
+for(let i of [-1,1]){
+ let a=parts[i<0?4:7],l=legs[i<0?0:1],h=parts[i<0?5:8]
+ for(let [g,x,y,z,r] of [[a,.58,.25,0,.36],[h,.47,.24,0,.28],[l,.55,.21,0,.31],[head,1.52,0,0,.19]]){
+ for(let [off,k,c] of [[0,1,ink],[.055,.81,B],[.09,.54,D],[.12,.31,Y]]){
+ let m=disc(g,c,i*(x+off),y,z,r*k,.064);m.rotation.z=Math.PI/2
+ }}
+ dome(a,D,-i*.32,-.05,0,.43,.44,.42)
+ dome(l,B,0,.63,0,.38,.38,.39)
+ dome(h,D,0,.61,0,.31,.31,.31)
+ box(a,W,i*.19,.28,-.59,1.14,.73,.33,.14)
+ box(h,W,0,.18,-.52,.8,.69,.22,.1)
+ box(l,W,0,.02,-.44,.92,.83,.36,.13)
+ for(let j=0;j<3;j++){
+ box(a,ink,i*.29,.13+.12*j,-.76,.58,.052,.04)
+ box(l,B,0,-.09+.11*j,-.632,.51,.045,.022)
+ disc(pack,j===1?Y:ink,i*.63,-.59+.17*j,0,.46,.067)
+ }
+ for(let x of [.24,.72])groove(head,[[i*x,.74,-.74],[i*x,.63,-.93],[i*x,.32,-1.22+x*.33],[i*x,-.08,-1.18+x*.33]],.013,B)
+ groove(h,[[i*.37,.38,-.64],[i*.1,.08,-.64],[-i*.25,.08,-.64]])
+ groove(l,[[i*.28,-.46,1.33],[i*.28,-.63,1.33]],.016,ink)
+ let nozzle=mesh(pack,new T.CylinderGeometry(.37,.49,.36,28),D,i*.63,-.89,0)
+ disc(pack,ink,i*.63,-1.08,0,.42,.045);disc(pack,F,i*.63,-1.112,0,.27,.034)
+ for(let [start,end] of [[a,h],[waist,l]]){
+ let shaft=disc(bot,B,0,0,0,.24,1);shaft.visible=false;links.push({start,end,shaft})}
+}
+function rig(){
+ for(let {start,end,shaft} of links){
+ shaft.visible=battle
+ if(!battle)continue
+ let d=end.position.clone().sub(start.position)
+ shaft.position.lerpVectors(start.position,end.position,.5);shaft.scale.y=d.length()
+ shaft.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize())
+ }}
+
 for(let g of parts){
  let pts=[]
  for(let m of g.children){
