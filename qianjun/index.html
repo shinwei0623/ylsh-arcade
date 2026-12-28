@@ -29,25 +29,103 @@ i:after{content:'';position:absolute;inset:10%;border:1px dotted currentColor;bo
 #info canvas{width:123px;height:82px}
 @media(max-width:370px){header b{font-size:16px}header button{padding:5px}header small{font-size:10px}#info canvas{width:92px;height:62px}}
 header>*{white-space:nowrap}header b{font-size:clamp(14px,4.6vw,21px);letter-spacing:.035em}header small{font-size:clamp(9px,2.8vw,13px);letter-spacing:0}header button{padding:5px;font-size:14px}header{gap:2px}#board .last{box-shadow:inset 0 0 0 3px #ffe377}#board .last.depot{background:#f8b844}
+body,body[data-land]{font-family:"Songti TC","Noto Serif TC",serif;background:radial-gradient(ellipse at 50% 22%,#37534b,transparent 64%),repeating-linear-gradient(83deg,#ffffff03 0 1px,transparent 2px 5px),#0c2023;padding:7px 12px 14px}
+button{font-family:inherit}
+header{justify-content:start;gap:10px;margin:0 0 3px}
+header b{margin-right:auto}header button,#bar button,.backlinks button,#lobby button{background:none;border:none;margin:0;box-shadow:none;border-radius:0}
+header button{padding:1px;color:#e6c890}
+header button:last-child{border-left:1px solid #b4965e66;padding-left:10px}
+#status{border-block:1px solid #cfb57f55;background:linear-gradient(90deg,#932e22aa,transparent 72%);padding:4px 8px}
+#status.wei{background:linear-gradient(90deg,#22547b,transparent 72%)}
+#status strong{letter-spacing:.1em}
+#board{margin:12px 0;border:5px ridge #946539;outline:1px solid #e0bd7f}
+#board button.target{outline:none;box-shadow:none;background-color:#c0e5a065}
+#board .target:after{content:'';position:absolute;inset:39%;border-radius:50%;background:#165c46;box-shadow:0 0 0 2px #f4ebae99}
+#board .target:has(i):after{inset:1%;background:none;box-shadow:0 0 0 2px #229062}
+#board .sel{outline:3px solid #fff195}
+#info{background:linear-gradient(100deg,#06171a70,transparent);border:none;border-bottom:1px solid #af945f77;border-radius:0;min-height:64px;padding:1px 5px}
+#info canvas{height:68px;width:102px}#tips{line-height:1.35;font-size:13px}#tips b{font-size:18px}
+#camp{margin:6px 0 4px;align-items:center;justify-content:space-around;padding:6px 3px 8px;border:4px ridge #996237;border-radius:9px;background:repeating-linear-gradient(2deg,#16090118 0 1px,transparent 2px 5px),linear-gradient(#3a1d12,#744329 50%,#422318);box-shadow:inset 0 0 9px #130903,0 4px 0 #1e0e08,0 6px 10px #0006}
+#camp:empty{display:none}
+#camp label{writing-mode:vertical-rl;letter-spacing:.1em;color:#f5d399;font-size:15px;border-left:1px solid #e6c38666;padding-left:6px}
+#camp button,#camp .socket{flex:none;display:block;position:relative;width:clamp(45px,14vw,67px);aspect-ratio:1;padding:0;border-radius:50%;border:0;background:#2c150d;box-shadow:inset 0 3px 7px #100803,0 1px 1px #daac77}
+#camp button i{font-size:clamp(22px,7vw,33px);transition:.2s}
+#camp button.gold{box-shadow:0 0 0 2px #ffdf83,0 0 18px #ffbe39}
+#camp button.gold i{transform:translateY(-13%) scale(1.06)}
+#note{text-align:center;font-size:14px;color:#e0c598;margin:5px 0}
+#bar{justify-content:center;gap:8px}
+#bar button{flex:0 1 24%;color:#d7c197;white-space:nowrap}
+#bar button.gold,#lobby .go{color:#fff1c9;background:linear-gradient(#bf5030,#852315);clip-path:polygon(0 50%,6% 0,94% 0,100% 50%,94% 100%,6% 100%);border-block:2px solid #dda65b;letter-spacing:.12em;flex:1}
+#bar button:not(.gold):before{display:inline-block;margin-right:4px;font-size:18px;color:#d6a461}
+#bar .scroll:before{content:'↶'}#bar .view:before{content:'◈'}
+#log{text-align:center;margin:1px 0;font-size:12px}
+dialog::backdrop{background:radial-gradient(#133537bb,#051315f5);backdrop-filter:blur(6px)}
+dialog:has(#lobby){padding:0;width:min(94vw,430px);max-width:96vw;border-radius:5px;background:linear-gradient(135deg,#243e38,#10272a 54%,#162c2c);box-shadow:0 16px 64px #0009,0 0 0 3px #14221d,0 0 0 4px #886737}
+#lobby{text-align:center;padding:0 16px 12px}
+#paint{position:relative;margin:0 -16px;height:clamp(120px,22dvh,207px);border-bottom:2px solid #c5a268}
+#paint svg{width:100%;height:100%;display:block}
+#paint div{position:absolute;left:8%;top:50%;transform:translateY(-50%);text-shadow:1px 3px 5px #0008}
+#paint h1{font-size:clamp(49px,8dvh,74px);line-height:1.15;color:#ffe5a8}
+#paint small{color:#fff2ce;letter-spacing:.34em}
+#paint span{position:absolute;right:-17px;top:7%;writing-mode:vertical-rl;background:#992c1e;border:1px solid #eac290;font-size:11px;padding:4px 1px;color:#ffe1bb}
+#lobby .lands button{font-size:clamp(14px,4vw,18px);padding:10px 0;color:#b7c5b8;border-bottom:1px solid #bda97855}
+#lobby .lands button.chosen{color:#ffe0a0;border-bottom:2px solid #e7b65e;background:linear-gradient(transparent,#dc993432)}
+.brief{min-height:42px;font:14px/1.5 system-ui;color:#dbe0cd}
+.rule{display:flex;align-items:center;gap:12px;font-size:12px;color:#bda172}
+.rule:before,.rule:after{content:'';flex:1;height:1px;background:#bda17260}
+#lobby .ranks{margin:7px 0 12px}
+#lobby .ranks button{color:#c5c5ac}
+.ranks span{display:inline-grid;place-items:center;width:28px;height:28px;border:1px solid #ba9d68;border-radius:50%;margin-right:5px;font-size:14px}
+#lobby .ranks .chosen{color:#ffda8f}
+.chosen span{background:#9d3925;box-shadow:0 0 0 2px #152624,0 0 0 3px #c19453}
+#lobby .go{width:88%;font-size:23px;padding:7px}
+.go span{font-size:13px;letter-spacing:.06em}
+#lobby .modes{margin:16px 0 3px;border-bottom:1px solid #bda97855;padding-bottom:10px}
+.modes button+button{border-left:1px solid #bda97866!important}
+.modes small{display:block;font-weight:400;font-size:12px;margin-top:3px}
+#lobby .backlinks button{color:#edc787;font-size:14px}
+.credit{color:#92a89d;font:11px system-ui}
+@media(max-height:710px){#info{min-height:50px}#info canvas{width:78px;height:52px}#camp button,#camp .socket{width:46px}#board{margin:7px 0}#lobby .modes{margin-top:7px}}
+#board{grid-template-rows:repeat(9,minmax(0,1fr))}
+#bar{margin-top:11px}
+#lobby .lands button:focus{outline:none}
+#lobby .lands button:focus-visible{box-shadow:inset 0 -1px #f8df96}
+#camp button:active i{transform:translateY(-10%) scale(1.08)}
+#board button:active i{filter:brightness(1.18)}
+#board button.sel.target:after{display:none}
+@media(max-height:690px) and (orientation:portrait){#board{max-width:calc(100dvh - 285px);margin:8px auto}#board i{font-size:min(5vw,2.9dvh)}#bar{margin-top:7px}#note{margin:2px 0}#status{padding:1px 6px}}
+@media(max-height:605px) and (orientation:portrait){#info{display:none}#board{max-width:100%}#board i{font-size:5vw}#note{font-size:13px}#info:has(#tips b):has(+ #note){display:flex;min-height:34px}#info canvas{width:51px;height:34px}#tips{font-size:11px}#tips b{font-size:13px}header{height:35px}body{padding-top:3px}#camp{padding-block:3px 5px}}
+@media(max-height:605px) and (orientation:portrait){#board{max-width:calc(100dvh - 290px)}#camp{margin-top:2px}}
 </style>
-<header><b>三國弈 · 千軍</b><small>虎牢關　v0.2</small><button onclick="rules()">兵書</button><button onclick="menu()">主選單</button></header>
+<header><b>三國弈 · 千軍</b><small>虎牢關　v0.3</small><button onclick="rules()">兵書</button><button onclick="menu()">主選單</button></header>
 <div class=row id=status></div><div id=board></div><div id=info><canvas width=324 height=216></canvas><div id=tips></div></div><div id=note></div><div id=camp></div><nav id=bar></nav><div id=log></div><dialog></dialog>
 <script>
-const $=s=>document.querySelector(s),dlg=$('dialog'),B=(t,f,c='')=>'<button class="'+c+'" onclick="'+f+'">'+t+'</button>',pop=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal()},closeBox=()=>dlg.close()
+const $=s=>document.querySelector(s),dlg=$('dialog'),B=(t,f,c='')=>'<button class="'+c+'" onclick="'+f+'">'+t+'</button>',pop=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal();dlg.scrollTop=0},closeBox=()=>dlg.close()
 const names='帥盾槍弓騎',kind='kspar',worth=[999,4,5,7,7],desc=['八方一步，失帥即敗','直橫一步，可作陣基','直橫一至兩格，不穿越','八向射兩格，岩壁擋箭','日字跳躍，避開水田'],side=['蜀 · 劉備','魏 · 曹操'],at=(p,t)=>t?p.toUpperCase():p.toLowerCase(),id=p=>kind.indexOf(p.toLowerCase()),title=p=>names[id(p)],peak=s=>s.slice(-1),own=p=>p===p.toUpperCase()?1:0,x=i=>i%9,y=i=>Math.floor(i/9),pos=i=>'ABCDEFGHI'[x(i)]+(9-y(i)),key='qianjun-v01'
 const maps=[
 ['虎牢關','三橋爭鋒','河道留三座橋，搶占高地架弓。',[36,38,39,41,42,44],[21,23,57,59],[],[37,40,43],[]],
 ['蘭陽平原','稻浪分流','斜紋水田禁騎兵落腳。持有金色糧倉頂層，可在周圍八格空地增援。',[27,28,37,43,52,53],[20,60],[],[36,44],[30,32,38,42,48,50],[29,51]],
 ['太魯閣峽谷','一線天險','岩壁封路擋箭。中央棧橋禁止疊陣，兩側高台讓弓射程增加一格。',[36,44],[20,24,56,60],[27,30,32,35,37,39,41,43,45,48,50,53],[40],[]]]
 let next=1,map=1,water,hill,rock,bridge,paddy,depots
-function terrain(n){map=n;[,,,water,hill,rock,bridge,paddy,depots=[]]=maps[n];document.body.dataset.land=n;$('header small').textContent=maps[n][0]+' · 0.2'}
-function picker(){return '<nav>'+maps.map(([name],i)=>B(name,'next='+i+';menu()',next===i?'gold':'')).join('')+'</nav><p style="min-height:48px;font-size:14px">'+maps[next][2]+'</p>'}
+function terrain(n){map=n;[,,,water,hill,rock,bridge,paddy,depots=[]]=maps[n];document.body.dataset.land=n;$('header small').textContent=maps[n][0]+' · 0.3'}
 function supply(b,t,j){return depots.some(i=>b[i]&&own(peak(b[i]))===t&&Math.max(Math.abs(x(i)-x(j)),Math.abs(y(i)-y(j)))===1)}
 let H=[],M=[],v=0,sel=null,mode=0,level=1,rev=false,timer,chan,peer,me=0,pc,connected=false,auto,angle=false
 function init(){let b=Array(81).fill('');for(let [i,p] of [[4,'K'],[2,'A'],[6,'R'],[12,'S'],[14,'P'],[10,'P'],[16,'S']]){b[i]=p;b[80-i]=p.toLowerCase()}return {map,b,r:['spar','SPAR'],t:0,d:0,w:'',n:0}}
 function now(){return H[v]}
 function fresh(m,l=1){clearInterval(auto);clearTimeout(timer);terrain(m===2?0:next);mode=m;level=l;H=[init()];M=[];v=0;sel=null;rev=false;closeBox();render()}
-function menu(){pop('<div id=hero><small>' + maps[next][1] + '　／　雙 雄 對 陣</small><h1>三國弈</h1><b>千 軍</b></div>'+picker()+B('演武堂　·　新手教學','start(2)')+'<nav>'+['新兵','校尉','軍師'].map((t,i)=>B('AI '+t,'start(1,'+i+')',i===1?'gold':'')).join('')+'</nav>'+B('同機對弈　·　輪流執棋','start(0)')+B('雙機對弈　·　邀請好友','network()')+(hasSave()?B('讀取本機存局','restore()'):'')+B('返回棋盤','closeBox();render()')+'<p><small>YLSH T231 衛生組　｜　獨立試玩 v0.2<br>台灣地貌意象戰場　｜　教學固定虎牢關</small></p>')}
+let rank=1
+function painting(n){
+ let sky=['#bd643e','#dd9864','#799598'][n]
+ let hills=Array.from({length:5},(_,j)=>{
+ let d='M0 190';for(let i=0;i<=400;i+=2){
+ let edge=Math.abs(i-228)/230,h=13*Math.sin(i*.035+j*2)+7*Math.cos(i*.082+j)+4*Math.sin(i*.25+j)+2*Math.sin(i*2+j)
+ let y=104+j*15+h*.75-edge*(n===2?112:n===0?55:30)
+ d+='L'+i+' '+Math.round(y)}
+ return '<path fill="'+['#b78967','#98765d','#536360','#314d4d','#152f32'][j]+'" d="'+d+'V190H0Z"/>'}).join('')
+ return `<svg viewBox="0 0 400 190" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset=".64" stop-color="#ffe2a2"/></linearGradient><linearGradient id="fog"><stop stop-color="#081e23" stop-opacity=".84"/><stop offset=".65" stop-color="#182524" stop-opacity="0"/></linearGradient></defs><path fill="url(#sky)" d="M0 0H400V190H0Z"/><circle fill="#ffebac" cx="281" cy="59" r="40"/><path stroke="#ffeebc" stroke-width="2" opacity=".6" d="M167 44h108m27 13h98M205 66h60M190 70h103"/>${hills}<path fill="#dcab70" d="M244 138q-60 8-8 16t-98 36h76q109-32 36-39t-6-13"/><g fill="#10272a"><path d="M0 124l80 15 90 51H0ZM400 130l-74 8-90 52h164Z"/><path d="M290 150v-26h36v26m-40-27q25-6 22-16 0 10 22 16l-8 4h-30zm10-6v-13h24v13m-30-14q16-3 18-13 1 10 18 13l-5 3h-26zm18-17 2 9h-4zm-24 58h54v17h-54z"/><path d="M221 38q6-4 10 1 3-7 12-6-8 1-11 9zm-14-9q4-3 7 0 2-5 8-5l-8 8z"/></g><path stroke="#efba66" stroke-width="3" d="M299 133h4m4 0h4m4 0h4"/><path fill="url(#fog)" d="M0 0H400V190H0Z"/></svg>`
+}
+function menu(){pop('<section id=lobby><div id=paint>'+painting(next)+'<div><small>三 國 弈</small><h1>千軍</h1><span>兵 法</span></div></div><nav class=lands>'+maps.map(([name],i)=>B(name,'next='+i+';menu()',next===i?'chosen':'')).join('')+'</nav><p class=brief>'+maps[next][2]+'</p><div class=rule>選 擇 對 手</div><nav class=ranks>'+['新兵','校尉','軍師'].map((t,i)=>B('<span>'+['壹','貳','參'][i]+'</span>'+t,'rank='+i+';menu()',rank===i?'chosen':'')).join('')+'</nav>'+B('出　征　<span>對戰 AI</span>','start(1,rank)','go')+'<nav class=modes>'+B('演武堂<small>新手教學</small>','start(2)')+B('同機對弈<small>輪流執棋</small>','start(0)')+B('雙機對弈<small>邀請好友</small>','network()')+'</nav><nav class=backlinks>'+(hasSave()?B('續上局','restore()'):'')+B('返回棋盤','closeBox();render()')+'</nav><small class=credit>YLSH T231 衛生組　·　v0.3</small></section>')}
+function stone(e,l=0){return '<i class="'+(own(e)?'blue':'')+'" style="margin-top:-'+l*4+'px;margin-bottom:'+l*4+'px">'+title(e)+'</i>'}
 function hasSave(){try{return !!localStorage.getItem(key)}catch{return false}}
 function restore(){let q=JSON.parse(localStorage.getItem(key));disconnect();next=q.H[0].map??0;fresh(q.mode,q.level);H=q.H;M=q.M;v=M.length;render()}
 function start(m,l){disconnect();me=0;fresh(m,l);if(m===2){H[0].d=2;H[0].b[68]="";H[0].b[58]="s";render()}}
@@ -78,7 +156,7 @@ if(mode===4&&!remote&&(h.t!==me||h.w))shareGame();if(mode<2)try{localStorage.set
 render();if(mode===2&&v===3)pop('<h2>演武完成</h2><p>你已學會疊陣、增援與行軍。正式對局還能自由布陣，試著奪取敵帥。</p>'+B('挑戰新兵','start(1,0)','gold')+B('主選單','menu()'))}
 function tap(i){let g=now()
 if(mode===2&&!rev&&v<3&&i!==[[78,58,-1,78,58,40][v*2+Number(sel!==null)]][0])return
-if(turn()&&sel!==null&&legal(g,sel).includes(i))return play(sel,i)
+if(i<0&&!turn())return;if(turn()&&sel!==null&&legal(g,sel).includes(i))return play(sel,i)
 sel=sel===i?null:i<0||g.b[i]?i:null;render()}
 function moves(g){let a=[];for(let i=-g.r[g.t].length;i<81;i++)for(let j of legal(g,i))a.push([i,j]);return a}
 function value(g,j){let p=peak(g.b[j]);return p&&own(p)!==g.t?worth[id(p)]:0}
@@ -95,12 +173,13 @@ function replay(){clearInterval(auto);if(v===M.length)review(0);auto=setInterval
 function render(){
 clearTimeout(timer);let g=now(),t=g.t,b=g.b,s=sel,z=s===null?'':s<0?g.r[t][-1-s]:b[s],a=s!==null&&turn()?legal(g,s):[],p=peak(z||''),guide=[78,58,-1,78,58,40][2*v+Number(s!==null)],tut=mode===2&&!rev&&v<3
 $('#status').innerHTML='<strong>'+(rev?'復盤 '+v+' / '+M.length:g.w||side[t]+(g.d<2?'　布陣':'　行軍 '+(g.n+1)))+'</strong><small>'+['同機雙人','AI · '+['新兵','校尉','軍師'][level],'演武堂',connected?'連線中 · 你是'+side[me][0]:'已斷線','傳棋雙人'][mode]+'</small>'
-$('#board').innerHTML=b.map((u,i)=>{let r=water.includes(i),h=hill.includes(i),q=a.includes(i)&&(!tut||i===guide);return B((depots.includes(i)?'糧':bridge.includes(i)?'橋':'')+[...u].map((e,l)=>'<i class="'+(own(e)?'blue':'')+'" style="margin-top:-'+l*4+'px;margin-bottom:'+l*4+'px">'+title(e)+'</i>').join('')+(u.length>1?'<em>'+u.length+'</em>':''),'tap('+i+')',[r?'river':h?'hill':rock.includes(i)?'rock':paddy.includes(i)?'field':depots.includes(i)?'depot':bridge.includes(i)?'bridge':'',q?u&&own(peak(u))!==t?'hit':'target':'',s===i||tut&&guide===i?'sel':'',i===g.last?'last':''].join(' '))}).join('')
+$('#board').innerHTML=b.map((u,i)=>{let r=water.includes(i),h=hill.includes(i),q=a.includes(i)&&(!tut||i===guide);return B((depots.includes(i)?'糧':bridge.includes(i)?'橋':'')+[...u].map(stone).join('')+(u.length>1?'<em>'+u.length+'</em>':''),'tap('+i+')',[r?'river':h?'hill':rock.includes(i)?'rock':paddy.includes(i)?'field':depots.includes(i)?'depot':bridge.includes(i)?'bridge':'',q?u&&own(peak(u))!==t?'hit':'target':'',s===i||tut&&guide===i?'sel':'',i===g.last?'last':''].join(' '))}).join('')
 $('#tips').innerHTML=p?'<b>'+[...z].map(title).join(' › ')+'</b> '+(s<0?'後備':pos(s))+'<br>'+(/sa$/i.test(z)?'箭樓陣 · 射程二至三格':/sp$/i.test(z)?'長槍陣 · 可斜行一步':desc[id(p)])+(hill.includes(s)&&id(p)===3?'，高地 +1':''):'<b>'+maps[map][1]+'</b><br>'+maps[map][2]
 army(p);if(p&&s>=0){let ghost=document.createElement("canvas");ghost.width=324;ghost.height=216;ghost.style.cssText="position:absolute;bottom:60%;left:50%;transform:translateX(-50%);width:104px;height:69px;pointer-events:none;z-index:6;filter:drop-shadow(0 2px 2px #0009)";ghost.style.left=x(s)===0?"105%":x(s)===8?"-5%":"50%";$("#board").children[s].append(ghost);let startTime=performance.now();function rise(t){if(!ghost.isConnected)return;let ctx=ghost.getContext("2d");ctx.clearRect(0,0,324,216);ctx.drawImage($("#info canvas"),0,0);ghost.style.opacity=Math.min(1,(1650-t+startTime)/400);if(t-startTime<1650)requestAnimationFrame(rise);else ghost.remove()}requestAnimationFrame(rise)}
-$('#note').textContent=tut?['① 點底排右側的弓兵','點亮框的盾兵，組成箭樓陣','② 點下方後備盾兵','點剛空出的底排位置增援','③ 點剛組成的箭樓陣','點亮框，讓弓兵前進兩格'][2*v+Number(s!==null)]:rev?M[v-1]||'開局':g.w||(!turn()?'等待對方行動':g.d<2?'可調整底三排，或直接鎖定出戰':'點己棋移動，或選後備增援')
-$('#camp').innerHTML=rev?'':'後備　'+[...g.r[t]].map((e,i)=>B(title(e),'tap('+(-1-i)+')',s===-1-i||tut&&guide===-1-i?'gold':'')).join('')
-$('#bar').innerHTML=rev?B('上手','clearInterval(auto);review(v-1)')+B('播放','replay()')+B('下手','clearInterval(auto);review(v+1)')+B('返回','live()','gold'):(g.d<2&&turn()?B('鎖定布陣','play(99,0)','gold'):'')+(mode===4&&(!turn()||g.w)?B('傳棋','shareGame()','gold'):'')+B('復盤','review(v)')+B(angle?'俯視':'斜視','tilt()')+(g.w?B('再戰','menu()','gold'):'')
+$('#note').textContent=tut?['① 點底排右側的弓兵','點亮框的盾兵，組成箭樓陣','② 點下方後備盾兵','點剛空出的底排位置增援','③ 點剛組成的箭樓陣','點亮框，讓弓兵前進兩格'][2*v+Number(s!==null)]:rev?M[v-1]||'開局':g.w||(!turn()?'等待對方行動':g.d<2?'點棋調整底三排，或直接出戰':'點己棋移動，或選後備增援')
+$('#status').classList.toggle('wei',!!t)
+$('#camp').innerHTML=rev||g.w?'':'<label>後備</label>'+[...at('spar',t)].map(e=>{let i=g.r[t].indexOf(e);return i<0?'<span class=socket></span>':B(stone(e),'tap('+(-1-i)+')',s===-1-i||tut&&guide===-1-i?'gold':'')}).join('')
+$('#bar').innerHTML=rev?B('上手','clearInterval(auto);review(v-1)')+B('播放','replay()')+B('下手','clearInterval(auto);review(v+1)')+B('返回','live()','gold'):(g.d<2&&turn()?B('鎖定出戰','play(99,0)','gold'):'')+(mode===4&&(!turn()||g.w)?B('傳棋','shareGame()','gold'):'')+B('復盤','review(v)','scroll')+B(angle?'俯視':'斜視','tilt()','view')+(g.w?B('再戰','menu()','gold'):'')
 $('#log').textContent=M.slice(Math.max(0,v-2),v).join('　｜　')
 if(mode===1&&t&&!rev&&!g.w&&!dlg.open)timer=setTimeout(ai,500)}
 function tilt(){angle=!angle;$('#board').style.transform=angle?'perspective(850px) rotateX(23deg)':'';render()}
@@ -179,4 +258,5 @@ function importGame(code){next=0;if(/^[012]-/.test(code)){next=+code[0];code=cod
 fresh(4);for(let q of code.match(/..../g)){let f=parseInt(q.slice(0,2),36)-5,j=parseInt(q.slice(2),36)-5,g=now();if(g.w||f< -4||f>80&&f!==99||(f===99?g.d>=2||j!==0:!legal(g,f).includes(j)))return menu();let h=apply(g,f,j);h.step=[f,j];H.push(h);M.push(side[g.t][0]+(f===99?' 完成布陣':(f<0?' 增援':pos(f))+' → '+pos(j)));v++}me=now().t;render()}
 fresh(0);if(location.hash.startsWith('#game='))importGame(location.hash.slice(6));else if(/^#join=[a-z0-9]+$/.test(location.hash)){let id=location.hash.slice(6);history.replaceState(null,'',location.pathname);pop('收到對弈邀請 '+id+B('加入對弈','quick("'+id+'")','gold')+B('主選單','menu()'))}else menu()
 </script></html>
+
 
