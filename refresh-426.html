@@ -10,7 +10,7 @@
    const prefix='ylsh-'+scope+'-';
    await Promise.all((await caches.keys()).filter(k=>k.startsWith(prefix)).map(k=>caches.delete(k)));
   }
-  location.replace('./?v=426#wing');
+  location.replace('./arcade-426.html#wing');
  }catch(e){document.getElementById('status').textContent='更新暫時未完成。請直接返回合集，或以無痕視窗開啟新版本。原本存檔未被清除。'}
 })();
 </script></body></html>

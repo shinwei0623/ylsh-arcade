@@ -47,7 +47,7 @@ function draw(){
 for(const m of ['all','fav','recent'])el('#'+m).onclick=()=>{mode=m;draw()}
 el('#star').onclick=()=>{if(!write(key(selected.id),{...info(selected),fav:!info(selected).fav}))alert('瀏覽器無法儲存收藏');draw()}
 el('#plus').onclick=()=>location.assign(selected.id==='eco'?'./校園回收十關/fair.html':'./墨彩對決/index.html?poetry=1')
-el('#play').onclick=()=>{if(selected.id==='wing'){location.assign('./after-the-fall/');return}if(selected.id==='servant'){const a=info(selected);write(key(selected.id),{...a,count:(a.count||0)+1,time:Date.now()});location.assign('./servant-defense/');return}if(playable(selected))location.assign('./'+selected.name+'/')}
+el('#play').onclick=()=>{if(selected.id==='wing'){location.assign('./after-the-fall/play-426.html');return}if(selected.id==='servant'){const a=info(selected);write(key(selected.id),{...a,count:(a.count||0)+1,time:Date.now()});location.assign('./servant-defense/');return}if(playable(selected))location.assign('./'+selected.name+'/')}
 addEventListener('keydown',e=>{
  if(!list.length)return
  const n=matchMedia('(max-width:740px)').matches?2:4
