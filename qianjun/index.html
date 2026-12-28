@@ -151,9 +151,33 @@ dialog::backdrop{background:#160c0677;backdrop-filter:blur(3px)}
 @media(max-height:725px){#board{margin:10px auto 13px}#camp{padding-block:3px 4px}#bar{margin-top:4px}#status{padding-block:3px}}
 @media(max-width:360px){#status{font-size:13px}#status small{font-size:10px}#bar button{font-size:14px}}
 @media(orientation:landscape) and (max-height:535px){#board{max-width:min(93vw,390px)}#board i{font-size:20px}}
+#plan{display:flex;overflow-x:auto;gap:5px;scrollbar-width:thin}
+#plan button{min-width:155px;flex:1 0 54%;font:13px/1.4 system-ui;padding:5px;background:linear-gradient(130deg,#503215,#2c1a0c);border:1px solid #d7a353;text-align:left}
+#plan button b{display:block;font-size:15px}
+#board .combo i{outline:2px solid #ffdf56;box-shadow:0 0 10px 3px #f7bc38}
+#board button.combo:after{content:'疊';background:#9c311b;border:1px solid #ffe685;color:white;inset:auto -2px -3px auto;font:bold 11px serif;border-radius:50%;padding:2px;z-index:5}
+#board button.point,#camp button.point{outline:3px solid #f9e960;outline-offset:-1px;z-index:4;box-shadow:0 0 8px 3px #ff9e00}
+#note{line-height:1.35}
+#board em{z-index:4}
+#bar button{flex:auto}
+#plan:not(:empty)+#camp{margin-top:7px}
+#siege:not(:empty){margin-top:6px;background:#822b19;color:#fff1cb;text-align:center;border-block:1px solid #ffc868;font-size:14px}
+#board .fort{background-image:linear-gradient(#95251655,#95251610);border-bottom:3px solid #982c1b}
+#board .fort:nth-child(-n+9){border-bottom:0;border-top:3px solid #183d62;background-image:linear-gradient(#193c6b55,#193c6b10)}
+#board .fort:before{content:'營';font-weight:bold;opacity:.75}
+#board .raid{box-shadow:inset 0 0 0 3px #ff592c}
+#board .combo em{bottom:auto;top:-4px;right:-3px}
+#board .combo.target:has(i):after{inset:auto -3px -4px auto;width:16px;height:16px;line-height:16px;box-shadow:0 0 0 1px #ffdf56}
+#board button:has(i) .blue{pointer-events:none}
+#plan b{letter-spacing:0}
+#plan button{min-width:142px}
+#plan button:only-child{flex-basis:100%}
+body:has(#plan:not(:empty)) #info{min-height:46px}
+body:has(#plan:not(:empty)) #info canvas{height:46px;width:69px}
+@media(max-height:740px){#plan button{font-size:12px}#plan button b{display:inline}#plan button b:after{content:'　'}#note{font-size:13px}}
 </style>
-<header><b>三國弈 · 千軍</b><small>虎牢關　v0.4</small><button onclick="rules()">兵書</button><button onclick="menu()">主選單</button></header>
-<div class=row id=status></div><button id=signal onclick="invite()"></button><div id=board></div><div id=info><canvas width=324 height=216></canvas><div id=tips></div></div><div id=note></div><div id=camp></div><nav id=bar></nav><div id=log></div><dialog></dialog>
+<header><b>三國弈 · 千軍</b><small>虎牢關　v0.5</small><button onclick="rules()">兵書</button><button onclick="menu()">主選單</button></header>
+<div class=row id=status></div><button id=signal onclick="invite()"></button><div id=board></div><div id=info><canvas width=324 height=216></canvas><div id=tips></div></div><div id=siege></div><div id=note></div><div id=plan></div><div id=camp></div><nav id=bar></nav><div id=log></div><dialog></dialog>
 <script>
 function surface(){
  let c=document.createElement('canvas');c.width=c.height=512
@@ -203,13 +227,13 @@ document.documentElement.style.setProperty('--crag',relief('rock'))
 document.documentElement.style.setProperty('--ridge',relief('hill'))
 
 const $=s=>document.querySelector(s),dlg=$('dialog'),B=(t,f,c='')=>'<button class="'+c+'" onclick="'+f+'">'+t+'</button>',pop=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal();dlg.scrollTop=0},closeBox=()=>dlg.close()
-const names='帥盾槍弓騎',kind='kspar',worth=[999,4,5,7,7],desc=['八方一步，失帥即敗','直橫一步，可作陣基','直橫一至兩格，不穿越','八向射兩格，岩壁擋箭','日字跳躍，避開水田'],side=['蜀 · 劉備','魏 · 曹操'],at=(p,t)=>t?p.toUpperCase():p.toLowerCase(),id=p=>kind.indexOf(p.toLowerCase()),title=p=>names[id(p)],peak=s=>s.slice(-1),own=p=>p===p.toUpperCase()?1:0,x=i=>i%9,y=i=>Math.floor(i/9),pos=i=>'ABCDEFGHI'[x(i)]+(9-y(i)),key='qianjun-v01'
+const names='帥盾槍弓騎',kind='kspar',worth=[999,4,5,7,7],desc=['八方一步，失帥即敗','直橫一步，可作陣基','直橫一至兩格，不穿越','八向射兩格，岩壁擋箭','日字跳躍，避開水田'],side=['蜀 · 劉備','魏 · 曹操'],at=(p,t)=>t?p.toUpperCase():p.toLowerCase(),id=p=>kind.indexOf(p.toLowerCase()),title=p=>names[id(p)],peak=s=>s.slice(-1),own=p=>p===p.toUpperCase()?1:0,x=i=>i%9,y=i=>Math.floor(i/9),pos=i=>'ABCDEFGHI'[x(i)]+(9-y(i)),key='qianjun-v05'
 const maps=[
 ['虎牢關','三橋爭鋒','河道留三座橋，搶占高地架弓。',[36,38,39,41,42,44],[21,23,57,59],[],[37,40,43],[]],
 ['蘭陽平原','稻浪分流','斜紋水田禁騎兵落腳。持有金色糧倉頂層，可在周圍八格空地增援。',[27,28,37,43,52,53],[20,60],[],[36,44],[30,32,38,42,48,50],[29,51]],
 ['太魯閣峽谷','一線天險','岩壁封路擋箭。中央棧橋禁止疊陣，兩側高台讓弓射程增加一格。',[36,44],[20,24,56,60],[27,30,32,35,37,39,41,43,45,48,50,53],[40],[]]]
 let next=1,map=1,water,hill,rock,bridge,paddy,depots
-function terrain(n){map=n;[,,,water,hill,rock,bridge,paddy,depots=[]]=maps[n];document.body.dataset.land=n;$('header small').textContent=maps[n][0]+' · 0.4'}
+function terrain(n){map=n;[,,,water,hill,rock,bridge,paddy,depots=[]]=maps[n];document.body.dataset.land=n;$('header small').textContent=maps[n][0]+' · 0.5'}
 function supply(b,t,j){return depots.some(i=>b[i]&&own(peak(b[i]))===t&&Math.max(Math.abs(x(i)-x(j)),Math.abs(y(i)-y(j)))===1)}
 let H=[],M=[],v=0,sel=null,mode=0,level=1,rev=false,timer,chan,peer,me=0,pc,connected=false,auto,angle=false
 function init(){let b=Array(81).fill('');for(let [i,p] of [[4,'K'],[2,'A'],[6,'R'],[12,'S'],[14,'P'],[10,'P'],[16,'S']]){b[i]=p;b[80-i]=p.toLowerCase()}return {map,b,r:['spar','SPAR'],t:0,d:0,w:'',n:0}}
@@ -226,65 +250,225 @@ function painting(n){
  return '<path fill="'+['#b78967','#98765d','#536360','#314d4d','#152f32'][j]+'" d="'+d+'V190H0Z"/>'}).join('')
  return `<svg viewBox="0 0 400 190" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset=".64" stop-color="#ffe2a2"/></linearGradient><linearGradient id="fog"><stop stop-color="#081e23" stop-opacity=".84"/><stop offset=".65" stop-color="#182524" stop-opacity="0"/></linearGradient></defs><path fill="url(#sky)" d="M0 0H400V190H0Z"/><circle fill="#ffebac" cx="281" cy="59" r="40"/><path stroke="#ffeebc" stroke-width="2" opacity=".6" d="M167 44h108m27 13h98M205 66h60M190 70h103"/>${hills}<path fill="#dcab70" d="M244 138q-60 8-8 16t-98 36h76q109-32 36-39t-6-13"/><g fill="#10272a"><path d="M0 124l80 15 90 51H0ZM400 130l-74 8-90 52h164Z"/><path d="M290 150v-26h36v26m-40-27q25-6 22-16 0 10 22 16l-8 4h-30zm10-6v-13h24v13m-30-14q16-3 18-13 1 10 18 13l-5 3h-26zm18-17 2 9h-4zm-24 58h54v17h-54z"/><path d="M221 38q6-4 10 1 3-7 12-6-8 1-11 9zm-14-9q4-3 7 0 2-5 8-5l-8 8z"/></g><path stroke="#efba66" stroke-width="3" d="M299 133h4m4 0h4m4 0h4"/><path fill="url(#fog)" d="M0 0H400V190H0Z"/></svg>`
 }
-function menu(){pop('<section id=lobby><div id=paint>'+painting(next)+'<div><small>三 國 弈</small><h1>千軍</h1><span>兵 法</span></div></div><nav class=lands>'+maps.map(([name],i)=>B(name,'next='+i+';menu()',next===i?'chosen':'')).join('')+'</nav><p class=brief>'+maps[next][2]+'</p><div class=rule>選 擇 對 手</div><nav class=ranks>'+['新兵','校尉','軍師'].map((t,i)=>B('<span>'+['壹','貳','參'][i]+'</span>'+t,'rank='+i+';menu()',rank===i?'chosen':'')).join('')+'</nav>'+B('出　征　<span>對戰 AI</span>','start(1,rank)','go')+'<nav class=modes>'+B('演武堂<small>新手教學</small>','start(2)')+B('同機對弈<small>輪流執棋</small>','start(0)')+B('雙機對弈<small>邀請好友</small>','network()')+'</nav><nav class=backlinks>'+(hasSave()?B('續上局','restore()'):'')+B('返回棋盤','closeBox();render()')+'</nav><small class=credit>YLSH T231 衛生組　·　v0.4</small></section>')}
+function menu(){pop('<section id=lobby><div id=paint>'+painting(next)+'<div><small>三 國 弈</small><h1>千軍</h1><span>兵 法</span></div></div><nav class=lands>'+maps.map(([name],i)=>B(name,'next='+i+';menu()',next===i?'chosen':'')).join('')+'</nav><p class=brief>'+maps[next][2]+'</p><div class=rule>選 擇 對 手</div><nav class=ranks>'+['新兵','校尉','軍師'].map((t,i)=>B('<span>'+['壹','貳','參'][i]+'</span>'+t,'rank='+i+';menu()',rank===i?'chosen':'')).join('')+'</nav>'+B('出　征　<span>對戰 AI</span>','start(1,rank)','go')+'<nav class=modes>'+B('演武堂<small>五關戰術</small>','academy()')+B('同機對弈<small>輪流執棋</small>','start(0)')+B('雙機對弈<small>邀請好友</small>','network()')+'</nav><nav class=backlinks>'+(hasSave()?B('續上局','restore()'):'')+B('返回棋盤','closeBox();render()')+'</nav><a href="../#qianjun" style="display:block;padding:6px 0;font-size:14px">回遊戲研發部</a><small class=credit>YLSH T231 衛生組　·　v0.5</small></section>')}
 function stone(e,l=0){return '<i class="'+(own(e)?'blue':'')+'" style="margin-top:-'+l*4+'px;margin-bottom:'+l*4+'px">'+title(e)+'</i>'}
 function hasSave(){try{return !!localStorage.getItem(key)}catch{return false}}
 function restore(){let q=JSON.parse(localStorage.getItem(key));disconnect();next=q.H[0].map??0;fresh(q.mode,q.level);H=q.H;M=q.M;v=M.length;render()}
-function start(m,l){disconnect();me=0;fresh(m,l);if(m===2){H[0].d=2;H[0].b[68]="";H[0].b[58]="s";render()}}
-function rules(){pop('<h2>虎牢關兵書</h2><p>蜀在下、魏在上。布陣時點己棋再點自家底三排空格，或選後備上場。兩軍依序鎖定後由蜀先攻。每手移動一枚頂棋或增援一次，奪帥獲勝，120 手和局。</p>'+[...names].map((p,i)=>p+'　'+desc[i]).join('<br>')+'<p>疊陣最多三層，帥不可疊。進攻只除去敵軍頂層，若下層有兵，攻方留在原位。盾上弓射程增加至三格，盾上槍可斜行一步。其他疊陣可保護底棋。</p><p>青色河水不可落子，橋可過河。綠色山丘讓弓多射一格。後備通常落在自家底三排空格。</p><p><b>'+maps[map][0]+'</b>　'+maps[map][2]+'綠框可走、紅框可攻、黃底為上手落點。</p><p>復盤可點棋查看疊層。電腦及同機對弈自動保留最近一局。連線時請保持網頁開啟。</p>'+B('回戰場','closeBox();render()','gold'))}
+function start(m,l){if(m===2)return academy();disconnect();me=0;fresh(m,l)}
+const formations={
+ss:['鐵壁陣','正面來襲的步兵、槍兵與騎兵無法攻入，繞側或用弓。'],
+sp:['拒馬陣','可斜走一步，免受騎兵攻擊。'],
+sa:['箭樓陣','八向射程 2～3 格，高地再加一格。'],
+ra:['弓騎陣','射擊後留在原地，也可跳日字移動。'],
+rp:['衝鋒陣','直線無阻時可衝到 3 格。'],
+rr:['疾風陣','除日字外，可跳長三寬一。'],
+pp:['長蛇陣','直線刺到 2 格，可越過一枚棋子，不能穿山涉水。'],
+aa:['齊射陣','八向可射 1～2 格，補足近身死角。'],
+spa:['虎牢陣','八向射 1～3 格，並拒絕騎兵攻入。'],
+ssa:['城塞陣','八向射 2～4 格，射擊後留在原地。'],
+rrp:['錐形陣','直線無阻可衝 4 格，另可斜走一步。'],
+psp:['八卦陣','八向走 1～2 格，免受騎兵攻擊。']}
+function form(u){let s=u.toLowerCase();return formations[s]?s:s.slice(-2)}
+function effect(u){return formations[form(u)]||[u.length>1?'護衛疊陣':'單兵',desc[id(peak(u))]+(u.length>1?'，底層受保護。':'')]}
+function near(i,j){return Math.max(Math.abs(x(i)-x(j)),Math.abs(y(i)-y(j)))}
+function home(t,j){return t?j<27:j>=54}
 function legal(g,f){
-let {b,t,d,r}=g,out=[],drop=f<0,p=drop?r[t][-1-f]:peak(b[f]);if(!p||own(p)!=t||g.w)return out
-let k=id(p),base=!drop&&b[f].slice(-2,-1).toLowerCase()==='s'
-for(let j=0;j<81;j++){
-if(water.includes(j)||rock.includes(j)||k===4&&paddy.includes(j)||j===f)continue
-let z=b[j];if(drop||d<2){if(!z&&((t?y(j)<3:y(j)>5)||d===2&&supply(b,t,j)))out.push(j);continue}
-if(z&&own(peak(z))===t&&(map===2&&bridge.includes(j)||z.length>=3||!k||!id(peak(z))))continue
-let a=Math.abs(x(f)-x(j)),c=Math.abs(y(f)-y(j)),m=Math.max(a,c),straight=!a||!c
-if(map===2&&k===3&&(straight||a===c)&&m>1&&Array.from({length:m-1},(_,i)=>f+(j-f)*(i+1)/m).some(i=>rock.includes(i)))continue
-if([m===1,a+c===1,(straight&&m<=2&&(m===1||(!b[(f+j)/2]&&!water.includes((f+j)/2)&&!rock.includes((f+j)/2))))||(base&&m===1), (straight||a===c)&&m>=2&&m<=2+Number(base)+Number(hill.includes(f)),a*c===2][k])out.push(j)
-}return out}
-function apply(g,f,j){let h={...g,b:g.b.slice(),r:g.r.slice(),last:j},t=g.t,b=h.b
-if(f===99){h.last=null;h.d++;h.t=1-t;return h}
-let p=f<0?h.r[t][-1-f]:peak(b[f]),z=b[j],enemy=z&&own(peak(z))!==t
-if(enemy){if(!id(peak(z)))h.w=side[t]+' 勝';b[j]=z.slice(0,-1)}
-if(!enemy||!b[j]){if(f<0)h.r[t]=h.r[t].replace(p,'');else b[f]=b[f].slice(0,-1);b[j]+=p}
-if(h.d===2){h.t=1-t;if(++h.n>=120&&!h.w)h.w='和局'}return h}
+ let {b,t,d,r}=g,out=[],drop=f<0,u=drop?r[t][-1-f]:b[f]
+ if(!u||own(peak(u))!==t||g.w)return out
+ let p=peak(u),k=id(p),a=form(u),high=hill.includes(f)?1:0
+ if(!drop&&d===2&&k&&home(t,f)&&!r[t].includes(p)&&!g.ret?.[t])out.push(81)
+ for(let j=0;j<81;j++){
+ if(j===f||water.includes(j)||rock.includes(j)||k===4&&paddy.includes(j))continue
+ let z=b[j],ally=z&&own(peak(z))===t
+ if(d<2){if(!z&&home(t,j)&&(!drop||r[t].length===4))out.push(j);continue}
+ if(ally&&(map===2&&bridge.includes(j)||z.length>=3||!k||!id(peak(z))))continue
+ if(drop){if(ally||!z&&(home(t,j)||supply(b,t,j)))out.push(j);continue}
+ if(z&&!ally){
+ let def=form(z)
+ if(k===4&&['sp','spa','psp'].includes(def))continue
+ if(def==='ss'&&k!==3&&k!==0&&(t?f<j-4:f>j+4))continue
+ }
+ let dx=Math.abs(x(f)-x(j)),dy=Math.abs(y(f)-y(j)),m=Math.max(dx,dy),straight=!dx||!dy,diag=dx===dy
+ let ok=k===0?m===1:k===1?dx+dy===1:k===2?straight&&m<=(a==='rrp'?4:a==='rp'?3:2)||diag&&(a==='psp'?m<=2:m===1&&(a==='sp'||a==='rrp')):k===3?(straight||diag)&&m>=(a==='aa'||a==='spa'?1:2)&&m<=(a==='ssa'?4:a==='sa'||a==='spa'?3:2)+high||a==='ra'&&dx*dy===2:dx*dy===2||a==='rr'&&dx*dy===3
+ if(!ok)continue
+ if((k===2||k===3)&&(straight||diag))for(let n=1;n<m;n++){
+ let i=f+(j-f)*n/m
+ if(rock.includes(i)||k===2&&(water.includes(i)||b[i]&&a!=='pp')){ok=false;break}}
+ if(ok)out.push(j)
+ }return out
+}
+function fort(t,i){return i>=0&&i<=80&&Math.abs(x(i)-4)<=1&&y(i)===(t?8:0)}
+function invader(b,t){return (t?[75,76,77]:[3,4,5]).some(i=>b[i]&&own(peak(b[i]))===t)}
+function apply(g,f,j){
+ let h={...g,b:g.b.slice(),r:g.r.slice(),last:j},t=g.t,b=h.b
+ if(f===99){h.last=null;h.d++;h.t=1-t;return h}
+ let p=f<0?h.r[t][-1-f]:peak(b[f])
+ if(j===81){h.ret=[...(g.ret||[0,0])];h.ret[t]=1;h.last=f;b[f]=b[f].slice(0,-1);h.r[t]+=p}
+ else{
+ let z=b[j],enemy=z&&own(peak(z))!==t,stay=enemy&&['ra','ssa'].includes(form(b[f]))
+ if(enemy){if(!id(peak(z)))h.w=side[t]+' 勝';b[j]=z.slice(0,-1)}
+ if(!stay&&(!enemy||!b[j])){if(f<0)h.r[t]=h.r[t].replace(p,'');else b[f]=b[f].slice(0,-1);b[j]+=p}}
+ if(h.d===2){
+ h.siege=[0,1].map(side=>invader(b,side)?(g.siege?.[side]||0)+(side!==t?1:0):0)
+ if(!h.w&&h.siege[1-t]>=2)h.w=side[1-t]+' 破營勝'
+ h.prev=[...(g.prev||[-1,-1])];h.prev[t]=f;h.t=1-t;if((++h.n>=120||(!h.r[0]&&!h.r[1]&&!b.some(u=>u&&id(peak(u)))))&&!h.w)h.w='和局'}
+ return h
+}
+function record(g,f,j){
+ let prefix=side[g.t][0]+' '
+ if(f===99)return prefix+'完成布陣'
+ let p=f<0?g.r[g.t][-1-f]:peak(g.b[f])
+ if(j===81)return prefix+title(p)+pos(f)+' 撤回'
+ let z=g.b[j],ally=z&&own(peak(z))===g.t
+ return prefix+(f<0?'援':pos(f))+title(p)+' → '+pos(j)+(ally?' '+effect(z+p)[0]:z?' 攻'+title(peak(z)):'')
+}
+const classes=[
+ ['高地神射',0,{59:'s',79:'a',23:'P'},'',[[79,59],[59,23]],['敵槍在四格外。讓弓登上高地的盾兵。','箭樓加高地，射程達四格。擊破敵槍。'],'高地與箭樓的射程可以相加。'],
+ ['一夫當關',0,{40:'s',21:'R',22:'S'},'p',[[ -1,40],[40,31]],['敵騎正盯住中橋，把後備槍疊在橋上盾兵。','拒馬陣擋住騎兵。擊退向橋頭推進的盾兵。'],'拒馬陣使敵騎無法攻入，頂槍離開後防護就會消失。'],
+ ['伏兵四起',0,{49:'r',22:'A'},'p',[[-1,49],[49,22]],['讓前線騎兵接應後備槍，準備直衝。','沿中橋直衝三格，拿下敵弓。'],'後備能直接落在友軍上，省下從底線趕路的回合。'],
+ ['奇襲糧倉',1,{48:'r',2:'P'},'a',[[48,29],[-1,20],[20,2]],['用騎兵奪下左側糧倉。','在糧倉上方的高地部署後備弓。','射倒同列的敵槍。'],'糧倉周圍八格能直接增援空地，失去糧倉就失去補給。'],
+ ['絕境救主',0,{67:'sp',56:'A'},'a',[[-1,67],[67,58]],['敵弓準備移入中路。增援主帥前方的拒馬陣，組成虎牢陣。','敵弓已瞄準我帥。用虎牢陣近射解圍。'],'虎牢陣能射相鄰格，普通箭樓做不到。']
+]
+let lesson=0,helping=false,feedback=''
+function badges(){try{return JSON.parse(localStorage.getItem('qj-training5')||'{}')}catch{return {}}}
+function academy(){let done=badges();pop('<h2>戰術演武堂</h2><p>五個短局，練習點棋、疊陣和增援。每關有固定敵軍應手，可隨時查看提示。</p>'+classes.map((c,i)=>B((done[i]?'✓ ':'')+'第'+(i+1)+'關　'+c[0],'train('+i+')',i===classes.findIndex((_,j)=>!done[j])?'gold':'')).join('')+B('陣法圖鑑','rules()')+B('主選單','menu()'))}
+function train(i){disconnect();me=0;lesson=i;helping=false;feedback='';let c=classes[i],old=next;next=c[1];fresh(2);terrain(next);next=old;let g=H[0];g.map=map;g.b.fill('');g.t=0;g.d=2;g.b[4]='K';g.b[76]='k';Object.assign(g.b,c[2]);g.r=[c[3],''];g.stage=0;render()}
+function advance(h){
+ let stage=++h.stage
+ if(stage===classes[lesson][4].length){h.w='演武成功';return h}
+ let [f,j]=lesson===1?[22,31]:lesson===4?[56,58]:stage===1?[4,5]:[5,4]
+ if(!legal(h,f).includes(j))throw Error('Invalid training reply')
+ let q=apply(h,f,j);q.reply=record(h,f,j);return q
+}
+function medal(){let d=badges();d[lesson]=true;try{localStorage.setItem('qj-training5',JSON.stringify(d))}catch{}
+ pop('<h2>破關 · '+classes[lesson][0]+'</h2><p>'+classes[lesson][6]+'</p>已完成 '+Object.keys(d).length+' / 5'+(lesson<4?B('下一關','train(lesson+1)','gold'):B('挑戰 AI','start(1,1)','gold'))+B('回看棋局','closeBox();review(v)')+B('演武堂','academy()'))}
+function rules(){pop('<h2>千軍兵書</h2><p>蜀先魏後，奪帥獲勝。另可攻占敵方底線中央三格任一格，連續撐過敵方兩次行動即可破營獲勝，120 手或只剩雙帥和局。布陣在自家底三排，每方最多先派一枚後備。開戰後每手移動頂棋、增援或撤回一次。</p><p>選棋後，綠點可走、紅框可攻、金環可疊。順序由下往上，帥不能疊。只攻掉頂層，敵方仍有下層時攻方留在原地。三層未成專陣時看上兩層。</p><p>後備可放自家底三排空地、糧倉周圍空地或直接疊上全場友軍。每方每局可撤回一次底三排的非帥頂棋，同兵種後備槽須為空。</p><b>'+maps[map][0]+'</b><p>'+maps[map][2]+' 水面不可落子，山丘讓弓射程加一。</p>'+[...names].map((n,i)=>n+'　'+desc[i]).join('<br>')+'<h2>陣法圖鑑</h2>'+Object.entries(formations).map(([code,[n,d]])=>'<p><b>'+[...code].map(title).join('＋')+'　'+n+'</b><br>'+d+'</p>').join('')+B('關閉','closeBox();render()','gold'))}
+function tap(i){
+ let g=now(),task=mode===2&&!rev&&!g.w?classes[lesson][4][g.stage]:null
+ if(task&&i!==task[sel===null?0:1]){
+ feedback=sel===null?'先選'+(task[0]<0?'後備':'盤上')+title(task[0]<0?g.r[0][-1-task[0]]:peak(g.b[task[0]]))+'。':'目標在 '+pos(task[1])+'，再試一次。'
+ helping=true;render();return}
+ feedback=''
+ if(i<0&&!turn())return
+ if(turn()&&sel!==null&&legal(g,sel).includes(i))return play(sel,i)
+ sel=sel===i?null:i<0||g.b[i]?i:null;render()
+}
+function guideUI(g,s,p,z,a){
+ let warning=[]
+ if(mode!==2&&g.d===2){
+ for(let sideId of [0,1]){
+ for(let cell of sideId?[75,76,77]:[3,4,5]){
+ let el=$('#board').children[cell];el.classList.add('fort');el.title='大營 '+pos(cell)
+ if(g.b[cell]&&own(peak(g.b[cell]))===sideId)el.classList.add('raid')}
+ if(invader(g.b,sideId)&&!g.w)warning.push(side[sideId][0]+'軍入營 · 再守 '+(2-(g.siege?.[sideId]||0))+' 次敵方行動即勝')
+ }}
+ $('#siege').textContent=warning.join(' ｜ ')
+
+ let c=classes[lesson],tip=$('#tips'),note=$('#note'),tray=$('#plan'),task=mode===2&&!rev&&!g.w?c[4][g.stage]:null
+ tray.innerHTML=''
+ if(p){let [n,d]=effect(z);tip.innerHTML='<b>'+[...z].map(title).join(' › ')+' '+(s<0?'後備':pos(s))+'</b><br>'+(z.length>1?n+' · ':'')+d+(s>=0&&hill.includes(s)&&id(p)===3?' 高地＋1':'')}
+ if(task){
+ note.textContent=(lesson+1)+' · '+c[0]+'　'+(feedback||c[5][g.stage])
+ let q=task[s===null?0:1]
+ if(helping){let mark=q<0?$('#camp button'):$('#board').children[q];mark?.classList.add('point')}
+ $('#bar').innerHTML=B('提示','helping=true;render()')+B('重試','train(lesson)')+B('選關','academy()')
+ }else if(!rev&&turn()){
+ if(g.d<2)note.textContent='布陣 · '+(g.r[g.t].length===4?'可先派一枚後備':'後備已派一枚')+'，鎖定後可疊兵'
+ else if(!p)note.textContent='金環疊兵 · 紅框進攻 · 入敵營守兩手可勝'
+ else if(s<0)note.textContent='綠點增援空地 · 金環直接組陣'
+ }
+ if(mode===2&&g.w&&!rev)$('#bar').innerHTML=B('重試','train(lesson)')+B('選關','academy()')+B('復盤','review(v)');if(mode===2&&rev)$('#bar').innerHTML+=B('選關','academy()')
+ if(rev||!turn())return
+ let options=a.filter(j=>j<81&&g.b[j]&&own(peak(g.b[j]))===g.t)
+ for(let j of options){
+ let [n,d]=effect(g.b[j]+p),btn=$('#board').children[j]
+ btn.classList.add('combo');btn.setAttribute('aria-label',pos(j)+' '+n+' '+d)
+ if(!task||j===task[1])tray.innerHTML+=B('<b>'+pos(j)+' '+n+'</b> '+d,'tap('+j+')')
+ }
+ if(a.includes(81)&&!task)tray.innerHTML+=B('撤回'+title(p)+' · 每方限一次','tap(81)')
+ if(s<0&&!a.length&&!task)note.textContent=g.d<2?'已派一枚，鎖定出戰後再增援':'暫無可增援位置'
+ if(!p&&g.d===2&&!task){let last=M[v-1]||'';if(last.includes('陣'))note.textContent=last}
+}
+
 function turn(){let g=now();return !rev&&!g.w&&(mode===3?connected&&me===g.t:mode===4?me===g.t:mode!==1||!g.t)}
 function play(f,j,remote=false){
 let g=now();if(rev||g.w||(!remote&&!turn()&&!(mode===1&&g.t))||(f===99?g.d>=2:!legal(g,f).includes(j)))return
 
-let h=apply(g,f,j);if(mode===2)h.t=0;M.push(side[g.t][0]+' '+(f===99?'完成布陣':(f<0?'增援'+title(g.r[g.t][-1-f]):title(peak(g.b[f]))+pos(f))+' → '+pos(j)+(g.b[j]?own(peak(g.b[j]))===g.t?' 疊':' 攻':'')));h.step=[f,j];H.push(h);v++;sel=null
+let h=apply(g,f,j);if(mode===2)h=advance(h);M.push(record(g,f,j)+(h.reply?' ｜ '+h.reply:''));h.step=[f,j];H.push(h);v++;sel=null
 if(mode===3&&room){cacheRoom(room);tell(room,"同步棋步中");pulse(room)}if(mode===4&&!remote&&(h.t!==me||h.w))shareGame();if(mode<2)try{localStorage.setItem(key,JSON.stringify({H,M,mode,level}))}catch{}
-render();if(mode===2&&v===3)pop('<h2>演武完成</h2><p>你已學會疊陣、增援與行軍。正式對局還能自由布陣，試著奪取敵帥。</p>'+B('挑戰新兵','start(1,0)','gold')+B('主選單','menu()'))}
-function tap(i){let g=now()
-if(mode===2&&!rev&&v<3&&i!==[[78,58,-1,78,58,40][v*2+Number(sel!==null)]][0])return
-if(i<0&&!turn())return;if(turn()&&sel!==null&&legal(g,sel).includes(i))return play(sel,i)
-sel=sel===i?null:i<0||g.b[i]?i:null;render()}
+render();if(mode===2&&h.w)medal()}
 function moves(g){let a=[];for(let i=-g.r[g.t].length;i<81;i++)for(let j of legal(g,i))a.push([i,j]);return a}
-function value(g,j){let p=peak(g.b[j]);return p&&own(p)!==g.t?worth[id(p)]:0}
+function threats(g,t){
+ let set=new Set()
+ for(let i=0;i<81;i++)if(g.b[i]&&own(peak(g.b[i]))===t)for(let j of legal({...g,t},i))if(j!==81)set.add(j)
+ return set
+}
+function choose(g,l=1,rng=Math.random,plain=false){
+ let t=g.t,b=g.b,danger=threats(g,1-t),king=b.indexOf(at('k',t)),check=danger.has(king),list=[]
+ for(let [f,j] of moves(g)){
+ let h=apply(g,f,j),z=b[j],p=f<0?g.r[t][-1-f]:peak(b[f]),score=rng()*[8,2.8,1.5][l]
+ if(h.w===side[t]+' 勝')return [f,j]
+ if(h.w?.includes('破營'))score-=900
+ if(invader(b,1-t)&&!invader(h.b,1-t))score+=22
+ if(invader(h.b,t))score+=g.siege?.[t]?9:4
+ if(j<81&&id(p)&&!invader(b,t))score+=Math.max(0,5-near(j,t?76:4))*1.15
+ if(j===81)score+=danger.has(f)?1:-8
+ else{
+ let enemy=z&&own(peak(z))!==t,arr=h.b[j],stay=enemy&&arr!==p
+ if(enemy)score+=worth[id(peak(z))]*1.32
+ if(!stay){
+ let along=t?y(j):8-y(j)
+ let enemyKing=b.indexOf(at('k',1-t)),distance=near(enemyKing,j);score-=(f>=0?distance-near(enemyKing,f):distance-7)*(g.n>36?1.5:.48);if(f>=0&&j===g.prev?.[t])score-=5;score+=.29*along-.13*Math.abs(4-x(j))
+ if(p.toLowerCase()==='k')score-=g.n<55?5:1
+ if(danger.has(j))score-=id(p)?worth[id(p)]*(g.n>45?.68:.9):120
+ if(hill.includes(j)&&id(p)===3)score+=1.6
+ if(depots.includes(j)&&!z)score+=3.8
+ if(!plain&&z&&!enemy&&['ss','ps','ra','sa'].includes(arr.toLowerCase()))score+=.8; if(!plain&&z&&!enemy)score+=formations[form(arr)]?(arr.length===3&&formations[arr.toLowerCase()]?(form(arr)==='spa'?4.5:6):1.85):-2.3
+ if(f>=0&&b[f].length>1&&!enemy)score-=plain?0:2.6
+ if(f<0)score+=plain?-1:(along>=3?3.4:-1.1)
+ if(!plain&&id(p)&&(!enemy||arr===p)){
+ let reach=0
+ for(let q of legal({...h,t},j)){
+ let target=h.b[q]
+ if(target&&own(peak(target))!==t)reach=Math.max(reach,id(peak(target))?worth[id(peak(target))]*.37:5.3)}
+ score+=reach*(g.n>35?1.45:1)
+ }
+ }
+ }
+ if(check&&l&&threats(h,1-t).has(h.b.indexOf(at('k',t))))score-=300
+ list.push({f,j,h,score})
+ }
+ list.sort((a,b)=>b.score-a.score)
+ if(l===2)for(let choice of list.slice(0,12)){
+ let risk=0
+ for(let j of threats(choice.h,1-t)){
+ let z=choice.h.b[j];if(z&&own(peak(z))===t)risk=Math.max(risk,worth[id(peak(z))])}
+ choice.score-=risk*1.22
+ }
+ let best=list.slice(0,l===2?12:1).sort((a,b)=>b.score-a.score)[0]
+ return best?[best.f,best.j]:null
+}
 function ai(){let g=now();if(rev||!g.t||mode!==1||g.w)return
-if(g.d<2)return play(99,0)
-let a=moves(g),best=-1e6,pick
-for(let [f,j] of a){let score=Math.random()*(level===0?16:1)+value(g,j)*3+(4-Math.abs(4-x(j)))*.14+y(j)*.13+(f<0?.6:0)+(depots.includes(j)?2:0)+(hill.includes(j)&&id(peak(f<0?g.r[g.t][-1-f]:g.b[f]))===3?1.5:0)
-if(level===2){let h=apply(g,f,j);score-=Math.max(0,...moves(h).map(([i,k])=>value(h,k)))*2.8}
-if(score>best){best=score;pick=[f,j]}}
-if(pick)play(...pick)}
+ if(g.d<2)return play(99,0)
+ let q=choose(g,level);if(q)play(...q)}
+
 function review(n){clearTimeout(timer);rev=true;v=Math.min(M.length,Math.max(0,n));sel=null;render()}
 function live(){clearInterval(auto);rev=false;v=M.length;sel=null;render()}
 function replay(){clearInterval(auto);if(v===M.length)review(0);auto=setInterval(()=>{if(v===M.length)return clearInterval(auto);review(v+1)},850)}
 function render(){
-clearTimeout(timer);let g=now(),t=g.t,b=g.b,s=sel,z=s===null?'':s<0?g.r[t][-1-s]:b[s],a=s!==null&&turn()?legal(g,s):[],p=peak(z||''),guide=[78,58,-1,78,58,40][2*v+Number(s!==null)],tut=mode===2&&!rev&&v<3
+clearTimeout(timer);let g=now(),t=g.t,b=g.b,s=sel,z=s===null?'':s<0?g.r[t][-1-s]:b[s],a=s!==null&&turn()?legal(g,s):[],p=peak(z||''),guide=null,tut=false
 $('#status').innerHTML='<div class=banner><span>'+side[t][0]+'</span></div><strong>'+(rev?'復盤 '+v+' / '+M.length:g.w||side[t].slice(4)+(g.d<2?'　布陣':'　行軍 '+(g.n+1)))+'</strong><small>'+['同機雙人','AI · '+['新兵','校尉','軍師'][level],'演武堂',connected?'連線中 · 你是'+side[me][0]:'等待連線','傳棋雙人'][mode]+'</small>'
 $('#board').innerHTML=b.map((u,i)=>{let r=water.includes(i),h=hill.includes(i),q=a.includes(i)&&(!tut||i===guide);return B((depots.includes(i)?'糧':bridge.includes(i)?'橋':'')+[...u].map(stone).join('')+(u.length>1?'<em>'+u.length+'</em>':''),'tap('+i+')',[r?'river':h?'hill':rock.includes(i)?'rock':paddy.includes(i)?'field':depots.includes(i)?'depot':bridge.includes(i)?'bridge':'',q?u&&own(peak(u))!==t?'hit':'target':'',s===i||tut&&guide===i?'sel':'',i===g.last?'last':''].join(' '))}).join('')
-$('#tips').innerHTML=p?'<b>'+[...z].map(title).join(' › ')+'</b> '+(s<0?'後備':pos(s))+'<br>'+(/sa$/i.test(z)?'箭樓陣 · 射程二至三格':/sp$/i.test(z)?'長槍陣 · 可斜行一步':desc[id(p)])+(hill.includes(s)&&id(p)===3?'，高地 +1':''):'<b>'+maps[map][1]+'</b><br>'+maps[map][2]
-army(p);if(p&&s>=0){let ghost=document.createElement("canvas");ghost.width=324;ghost.height=216;ghost.style.cssText="position:absolute;bottom:60%;left:50%;transform:translateX(-50%);width:104px;height:69px;pointer-events:none;z-index:6;filter:drop-shadow(0 2px 2px #0009)";ghost.style.left=x(s)===0?"105%":x(s)===8?"-5%":"50%";$("#board").children[s].append(ghost);let startTime=performance.now();function rise(t){if(!ghost.isConnected)return;let ctx=ghost.getContext("2d");ctx.clearRect(0,0,324,216);ctx.drawImage($("#info canvas"),0,0);ghost.style.opacity=Math.min(1,(1650-t+startTime)/400);if(t-startTime<1650)requestAnimationFrame(rise);else ghost.remove()}requestAnimationFrame(rise)}
-$('#note').textContent=tut?['① 點底排右側的弓兵','點亮框的盾兵，組成箭樓陣','② 點下方後備盾兵','點剛空出的底排位置增援','③ 點剛組成的箭樓陣','點亮框，讓弓兵前進兩格'][2*v+Number(s!==null)]:rev?M[v-1]||'開局':g.w||(!turn()?'等待對方行動':g.d<2?'點棋調整底三排，或直接出戰':'點己棋移動，或選後備增援')
+$('#tips').innerHTML='<b>'+maps[map][1]+'</b><br>'+maps[map][2]
+army(p);if(p&&s>=0&&a.every(i=>i===81||!b[i]||own(peak(b[i]))!==t)){let ghost=document.createElement("canvas");ghost.width=324;ghost.height=216;ghost.style.cssText="position:absolute;bottom:60%;left:50%;transform:translateX(-50%);width:104px;height:69px;pointer-events:none;z-index:6;filter:drop-shadow(0 2px 2px #0009)";ghost.style.left=x(s)===0?"105%":x(s)===8?"-5%":"50%";$("#board").children[s].append(ghost);let startTime=performance.now();function rise(t){if(!ghost.isConnected)return;let ctx=ghost.getContext("2d");ctx.clearRect(0,0,324,216);ctx.drawImage($("#info canvas"),0,0);ghost.style.opacity=Math.min(1,(1650-t+startTime)/400);if(t-startTime<1650)requestAnimationFrame(rise);else ghost.remove()}requestAnimationFrame(rise)}
+$('#note').textContent=
+rev?M[v-1]||'開局':g.w||(!turn()?'等待對方行動':g.d<2?'點棋調整底三排，或直接出戰':'點己棋移動，或選後備增援')
 $('#signal').hidden=mode!==3||!room;$('#signal').textContent=room?.msg||''
 $('#status').classList.toggle('wei',!!t)
 $('#camp').innerHTML=rev||g.w?'':'<label>後備</label>'+[...at('spar',t)].map(e=>{let i=g.r[t].indexOf(e);return i<0?'<span class=socket></span>':B(stone(e),'tap('+(-1-i)+')',s===-1-i||tut&&guide===-1-i?'gold':'')}).join('')
 $('#bar').innerHTML=rev?B('上手','clearInterval(auto);review(v-1)')+B('播放','replay()')+B('下手','clearInterval(auto);review(v+1)')+B('返回','live()','gold'):(g.d<2&&turn()?B('鎖定出戰','play(99,0)','gold'):'')+(mode===4&&(!turn()||g.w)?B('傳棋','shareGame()','gold'):'')+B('復盤','review(v)','scroll')+B(angle?'俯視':'斜視','tilt()','view')+(g.w?B('再戰','menu()','gold'):'')
 $('#log').textContent=M.slice(Math.max(0,v-2),v).join('　｜　')
-if(mode===1&&t&&!rev&&!g.w&&!dlg.open)timer=setTimeout(ai,500)}
+guideUI(g,s,p,z,a);if(mode===1&&t&&!rev&&!g.w&&!dlg.open)timer=setTimeout(ai,500)}
 function tilt(){angle=!angle;$('#board').style.transform=angle?'perspective(1050px) rotateX(26deg) scale(.94)':'';render()}
 let anim
 function army(p){
@@ -340,26 +524,26 @@ frame(t0+(!p?400:0))}
 const relay='wss://uaszbgrmozxdubudsyha.supabase.co/realtime/v1/websocket?apikey=sb_publishable_OilxrCPykjUmHaM-Dw-_EA_LpVTPDLB&vsn=1.0.0',enc=new TextEncoder(),hex=a=>Array.from(new Uint8Array(a),x=>x.toString(16).padStart(2,'0')).join('')
 let room=null
 function disconnect(){let r=room;room=null;connected=false;$('#signal').hidden=true;if(r){clearInterval(r.tick);r.ws?.close()}}
-function network(){let prev;try{prev=sessionStorage.getItem("q4-host")}catch{}pop('<h2>雙機對弈</h2><p>'+maps[next][0]+'　·　房主執蜀，受邀者執魏</p><p>透過遊戲專用中繼傳送棋步，不需同一個 Wi-Fi。請只分享給一位好友，兩人都用瀏覽器開啟。若手機休眠，回到原分頁會自動重連。</p>'+(prev&&/^[a-f0-9]{32}-[012]$/.test(prev)?B('回到上次的房間','linkRoom(0,"'+prev.slice(0,32)+'",'+prev.slice(-1)+')'):'')+B('建立房間','linkRoom(0)','gold')+B('傳棋對戰 · 每手分享連結','start(4)')+B('返回','menu()'))}
+function network(){let prev;try{prev=sessionStorage.getItem("q5-host")}catch{}pop('<h2>雙機對弈</h2><p>'+maps[next][0]+'　·　房主執蜀，受邀者執魏</p><p>透過遊戲專用中繼傳送棋步，不需同一個 Wi-Fi。請只分享給一位好友，兩人都用瀏覽器開啟。若手機休眠，回到原分頁會自動重連。</p>'+(prev&&/^[a-f0-9]{32}-[012]$/.test(prev)?B('回到上次的房間','linkRoom(0,"'+prev.slice(0,32)+'",'+prev.slice(-1)+')'):'')+B('建立房間','linkRoom(0)','gold')+B('傳棋對戰 · 每手分享連結','start(4)')+B('返回','menu()'))}
 function tell(r,msg){if(r===room){r.msg=msg;let n=$('#notice');if(n)n.textContent=msg;if(mode===3)$('#signal').textContent=msg}}
-function invite(){let r=room;if(!r)return;pop('<h2>'+maps[map][0]+' · 雙機對弈</h2><p id=notice></p>'+(me?'等候房主上線':'傳送下方連結給一位好友，請留在此頁。'+field)+B('重新連線','reconnect()')+B('回棋盤','closeBox();render()')+B('離開房間','disconnect();menu()'));if(!me)shareBox(location.href.split('#')[0]+'#q4='+r.secret+'-'+map);tell(r,r.msg)}
+function invite(){let r=room;if(!r)return;pop('<h2>'+maps[map][0]+' · 雙機對弈</h2><p id=notice></p>'+(me?'等候房主上線':'傳送下方連結給一位好友，請留在此頁。'+field)+B('重新連線','reconnect()')+B('回棋盤','closeBox();render()')+B('離開房間','disconnect();menu()'));if(!me)shareBox(location.href.split('#')[0]+'#q5='+r.secret+'-'+map);tell(r,r.msg)}
 function reconnect(){if(room){room.ws?.close();dial(room)}}
-function cacheRoom(r){try{if(!me)sessionStorage.setItem('q4-host',r.secret+'-'+map);sessionStorage.setItem('q4-'+r.secret+me,JSON.stringify({id:r.id,other:r.other,moves:H.slice(1).map(h=>h.step)}))}catch{}}
+function cacheRoom(r){try{if(!me)sessionStorage.setItem('q5-host',r.secret+'-'+map);sessionStorage.setItem('q5-'+r.secret+me,JSON.stringify({id:r.id,other:r.other,moves:H.slice(1).map(h=>h.step)}))}catch{}}
 function appendStep(a,sideExpected){
  if(!Array.isArray(a)||a.length!==2)return false
  let [f,j]=a,g=H.at(-1)
  if(g.w||g.t!==sideExpected||!Number.isInteger(f)||!Number.isInteger(j)||f< -4||f>80&&f!==99||(f===99?g.d>=2||j!==0:!legal(g,f).includes(j)))return false
  let h=apply(g,f,j);h.step=a
- M.push(side[g.t][0]+(f===99?' 完成布陣':(f<0?' 增援'+title(g.r[g.t][-f-1]):title(peak(g.b[f]))+pos(f))+' → '+pos(j)))
+ M.push(record(g,f,j))
  H.push(h);return true
 }
 async function linkRoom(role,secret=hex(crypto.getRandomValues(new Uint8Array(16))),battle=next){
  disconnect();me=role;next=battle;fresh(3)
- let old;try{old=JSON.parse(sessionStorage.getItem('q4-'+secret+me))}catch{}
+ let old;try{old=JSON.parse(sessionStorage.getItem('q5-'+secret+me))}catch{}
  let r=room={secret,id:old?.id||hex(crypto.getRandomValues(new Uint8Array(12))),other:old?.other||'',last:0,ref:0,msg:'連接中…',seq:Promise.resolve(),ready:false}
  for(let a of old?.moves||[])if(!appendStep(a,H.at(-1).t))break
  v=M.length;cacheRoom(r);render();invite()
- r.topic='realtime:qianjun4-'+hex(await crypto.subtle.digest('SHA-256',enc.encode(secret)))
+ r.topic='realtime:qianjun5-'+hex(await crypto.subtle.digest('SHA-256',enc.encode(secret)))
  r.key=await crypto.subtle.importKey('raw',enc.encode(secret),'AES-GCM',false,['encrypt','decrypt'])
  if(room!==r)return
  dial(r)
@@ -419,10 +603,10 @@ dlg.oncancel=()=>setTimeout(render,0)
 function shareBox(t){$('#out').value=t}
 async function copy(){let e=$('#out');e.select();try{await navigator.clipboard.writeText(e.value);$('#cp').textContent='已複製'}catch{document.execCommand('copy')}}
 const field='<textarea id=out readonly rows=3></textarea><button id=cp onclick="copy()">複製給好友</button>'
-function shareGame(){pop('將此局連結傳給對手。對手走完後會回傳新連結。'+field+B('查看棋盤','closeBox()'));shareBox(location.href.split('#')[0]+'#game='+map+'-'+H.slice(1).map(g=>g.step.map(i=>(i+5).toString(36).padStart(2,'0')).join('')).join(''))}
+function shareGame(){pop('將此局連結傳給對手。對手走完後會回傳新連結。'+field+B('查看棋盤','closeBox()'));shareBox(location.href.split('#')[0]+'#battle5='+map+'-'+H.slice(1).map(g=>g.step.map(i=>(i+5).toString(36).padStart(2,'0')).join('')).join(''))}
 function importGame(code){next=0;if(/^[012]-/.test(code)){next=+code[0];code=code.slice(2)}if(!/^(?:[a-z0-9]{4}){1,400}$/.test(code))return menu()
-fresh(4);for(let q of code.match(/..../g)){let f=parseInt(q.slice(0,2),36)-5,j=parseInt(q.slice(2),36)-5,g=now();if(g.w||f< -4||f>80&&f!==99||(f===99?g.d>=2||j!==0:!legal(g,f).includes(j)))return menu();let h=apply(g,f,j);h.step=[f,j];H.push(h);M.push(side[g.t][0]+(f===99?' 完成布陣':(f<0?' 增援':pos(f))+' → '+pos(j)));v++}me=now().t;render()}
-fresh(0);if(location.hash.startsWith('#game='))importGame(location.hash.slice(6));else if(/^#q4=[a-f0-9]{32}-[012]$/.test(location.hash)){
+fresh(4);for(let q of code.match(/..../g)){let f=parseInt(q.slice(0,2),36)-5,j=parseInt(q.slice(2),36)-5,g=now();if(g.w||f< -4||f>80&&f!==99||(f===99?g.d>=2||j!==0:!legal(g,f).includes(j)))return menu();let h=apply(g,f,j);h.step=[f,j];H.push(h);M.push(record(g,f,j));v++}me=now().t;render()}
+fresh(0);if(location.hash.startsWith('#battle5='))importGame(location.hash.slice(9));else if(/^#q5=[a-f0-9]{32}-[012]$/.test(location.hash)){
 let [secret,battle]=location.hash.slice(4).split('-');pop('<h2>'+maps[+battle][0]+'</h2>收到好友對弈邀請，你將執魏。'+B('加入對弈','joinMatch()','gold')+B('主選單','menu()'));window.joinMatch=()=>linkRoom(1,secret,+battle)
 }else menu()
 </script></html>
