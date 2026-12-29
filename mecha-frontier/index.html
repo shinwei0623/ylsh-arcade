@@ -11,9 +11,13 @@
 #hud,#pad{position:absolute;left:4%;right:4%;text-align:center}#hud{top:18%}#pad{bottom:6%}#pad button{padding:16px 13px;margin:2px}#pad button:active{background:#76f6df;color:#102331}#hud progress{width:32%;accent-color:#47fbd5;height:16px}#hud #foe{accent-color:#ff4866}#status{margin-top:12px;text-shadow:0 2px 4px black}#duel{background:#a63a24;border-color:#f97}
 @media(max-height:540px){#hud{top:3%;left:27%;right:29%;font-size:12px}#hud progress{width:24%}#pad{bottom:1%}#pad button{padding:8px 16px}#status{margin-top:2px}#tools{bottom:40px}}
 @media(max-width:375px){#tools button{padding:8px;font-size:13px}}
+body:has(#benchUI:not([hidden])) :is(header,footer,#msg){display:none}
+#top8,#bottom8{position:absolute;left:2%;right:2%;text-align:center;font-size:13px;color:#93ffef}#top8{top:3%}#bottom8{bottom:3%}#desc8{margin:8px}#ids8{max-height:12vh;overflow:auto;touch-action:pan-y;margin:6px}#ids8 button{touch-action:pan-y;padding:8px;margin:2px;font-size:13px}#chap8{padding:11px;background:#203b52;color:white;font-size:16px;border-radius:10px}
+@media(orientation:portrait){#tools button{padding:10px 6px;font-size:13px;margin:2px}}
+@media(max-height:550px){#top8{right:auto;width:21%}#bottom8{left:auto;width:21%}#ids8{max-height:33vh}#tools{bottom:28px}#tools button{padding:6px}}
 </style><body><script src="engine.js">
-</script><header><div><small id=tag>MF–01 / V0.7</small><h1 id=title1>機甲紀元</h1></div><div><button id=sound>音效 開</button> <button id=reset>↺ 復位</button></div></header>
-<div id=msg></div><div id=spot hidden>＋</div><div id=grip hidden></div><section id=fight hidden><div id=hud>我方 <progress id=mine max=100></progress>　<progress id=foe max=120></progress> 敵方<div id=status></div></div><div id=pad><button id=back>機庫</button><button id=again>重戰</button><br><button id=left>◀</button><button id=right>▶</button>　<button id=leap></button><button id=strike class=hot></button></div></section><footer><div id=tools><button id=duel>鐵甲擂台</button><button id=manual>手動組裝</button><button id=dress>自由換裝</button></div><div id=rack hidden></div><button id=exit hidden>離開組裝</button><div id=info></div><nav id=bar></nav> <button id=go class=hot></button></footer>
+</script><header><div><small id=tag>MF–01 / V0.8</small><h1 id=title1>機甲紀元</h1></div><div><button id=sound>音效 開</button> <button id=reset>↺ 復位</button></div></header>
+<div id=msg></div><div id=spot hidden>＋</div><div id=grip hidden></div><section id=fight hidden><div id=hud>我方 <progress id=mine max=100></progress>　<progress id=foe max=120></progress> 敵方<div id=status></div></div><div id=pad><button id=back>機庫</button><button id=again>重戰</button><br><button id=left>◀</button><button id=right>▶</button>　<button id=leap></button><button id=strike class=hot></button></div></section><section id=benchUI hidden><div id=top8><select id=chap8></select> <button id=close8>回機庫</button><div id=desc8></div></div><div id=bottom8>點零件拆裝 · 點編號獨看 · 拖空白旋轉<div id=ids8></div><button id=solo8>全部拆開</button> <button id=join8>裝回</button></div></section><footer><div id=tools><button id=fine>逐件拆裝</button><button id=duel>鐵甲擂台</button><button id=manual>手動組裝</button><button id=dress>自由換裝</button></div><div id=rack hidden></div><button id=exit hidden>離開組裝</button><div id=info></div><nav id=bar></nav> <button id=go class=hot></button></footer>
 <script>
 const T=THREE,$=id=>document.getElementById(id),r=new T.WebGLRenderer({alpha:true,antialias:true}),c=r.domElement,S=new T.Scene,C=new T.OrthographicCamera(-5,5,5,-5,.1,120)
 document.body.prepend(c);r.setPixelRatio(Math.min(devicePixelRatio,1.7))
@@ -106,7 +110,7 @@ C.up.set(0,1,0);if(battle)C.position.set(0,5,30);else if(play)C.position.set(0,2
 C.lookAt(0,0,0);C.setViewOffset(innerWidth,innerHeight,0,innerHeight*(innerHeight<540?.044:.036),innerWidth,innerHeight);C.updateProjectionMatrix()}
 onresize=()=>{r.setSize(innerWidth,innerHeight);camera()};onresize()
 function ui(){
-$('tag').textContent=play?'01 / MIDNIGHT DESK':'MF–01 / V0.7'
+$('tag').textContent=play?'01 / MIDNIGHT DESK':'MF–01 / V0.8'
 $('title1').textContent=play?'午夜書桌':'機甲紀元'
 $('reset').textContent=play?'↺ 重玩':'↺ 復位'
 $('bar').replaceChildren()
@@ -154,7 +158,7 @@ if(!play){let m=ray.intersectObjects(parts,true)[0]?.object;if(m)$('info').textC
 if(win)return;ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-.2),pt);dest={x:Math.max(-6.28,Math.min(6.28,pt.x)),z:Math.max(-4,Math.min(4,pt.z))}}
 let last=0
 function tick(t){requestAnimationFrame(tick);let dt=Math.min(.05,(t-last)/1000);last=t
-if(battle){fightFrame(dt);rig();r.render(S,C);return}if(manual){stage();r.render(S,C);return}if(!play){if(auto&&t>=auto){n++;beep(n===10?"lock":"snap");fx=1;auto=n===10?0:t+560;ui()}
+if(bench.visible){draw8(dt);return}if(battle){fightFrame(dt);rig();r.render(S,C);return}if(manual){stage();r.render(S,C);return}if(!play){if(auto&&t>=auto){n++;beep(n===10?"lock":"snap");fx=1;auto=n===10?0:t+560;ui()}
 if(auto){
 let u=Math.max(0,Math.min(1,(n-film+1-(auto-t)/560)/(11-film)))
 yaw=-1.53+1.99*(.5-.5*Math.cos(Math.PI*u));pitch=.12+.42*Math.sin(Math.PI*u);zoom=1.08-.13*Math.sin(Math.PI*u);camera()
@@ -457,7 +461,7 @@ function hull(g,col,rows){
  for(let i=1;i<7;i++)idx.push(0,i+1,i,n,n+i,n+i+1)
  let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.setIndex(idx);geo=geo.toNonIndexed();geo.computeVertexNormals();return mesh(g,geo,col,0,0,0)
 }
-head.home.y=1.73
+head.home.y=1.81
 dome(head,pearl,0,.13,-.12,1.31,1.12,1.14)
 hull(head,pearl,[[-.82,1.19,.55,-.92,.25],[-.28,1.33,.82,-1.16,.32],[.41,1.29,.86,-1.07,.38],[.91,.95,.58,-.77,.3],[1.13,.49,.34,-.46,.19]])
 box(head,ink,0,-.19,.83,2.15,.73,.37,.16)
@@ -477,12 +481,16 @@ pack.label='背部火焰環 C9 / C10'
 for(let i of [-1,1]){
  let k=i<0?0:1,a=parts[k?7:4],l=legs[k],h=parts[k?8:5]
  function p(g,col,pts,z,d=.07){plate(g,col,pts.map(([x,y])=>[x*i,y]),z,d)}
- p(head,0x36d5ff,[[.17,-.17],[.91,.02],[.69,-.29],[.32,-.32]],1.03,.035)
- p(head,pearl,[[.1,.38],[.92,.62],[1.21,.35],[.91,.03],[.12,-.14]],.9,.16)
- p(head,pearl,[[.4,-.42],[.95,-.21],[1.2,.02],[1.24,-.86],[.73,-.98],[.53,-.74]],.61,.43)
- p(head,gun,[[.77,-.48],[1,-.39],[1.06,-.73],[.81,-.79]],1.066)
- p(head,gold,[[.03,.08],[.47,.58],[2.01,1.39],[1.65,.8],[.19,-.04]],1.32,.1)
- p(head,gold,[[.11,.26],[.42,1.79],[.49,1.8],[.47,.45]],1.23)
+ p(head,0x00bfea,[[.13,-.14],[.95,.095],[.71,-.235],[.29,-.31]],1.03,.035)
+ p(head,pearl,[[.045,.35],[.92,.65],[1.23,.37],[1,.10],[.13,-.117]],.9,.16)
+ p(head,pearl,[[.42,-.36],[.97,-.22],[1.2,.06],[1.29,-.78],[.76,-.87],[.55,-.69]],.61,.43)
+ p(head,gun,[[.82,-.46],[1.015,-.4],[1.05,-.65],[.87,-.7]],1.066)
+ p(head,gold,[[.015,.065],[.48,.56],[2.16,1.22],[1.76,.67],[.16,-.045]],1.32,.1)
+ p(head,gold,[[.08,.22],[.44,1.75],[.53,1.77],[.48,.39]],1.23)
+ p(head,scarlet,[[.19,-.31],[.71,-.29],[.89,-.225],[.71,-.38],[.28,-.395]],1.074,.022)
+ p(head,0x8fefff,[[.28,-.19],[.76,-.038],[.69,-.096],[.36,-.21]],1.095,.009)
+ p(head,0xffdf67,[[.125,.098],[.47,.47],[2.025,1.13],[.54,.39]],1.443,.012)
+ groove(head,[[i*.57,-.43,1.073],[i*.7,-.52,1.073],[i*.75,-.8,1.073]],.012,gun)
  box(head,pearl,i*1.27,-.17,-.18,.19,.92,.61,.08)
  groove(head,[[i*1.37,.17,.08],[i*1.37,-.21,.08],[i*1.37,-.41,-.11]])
  p(core,gold,[[.37,.14],[.83,.24],[.77,-.11],[.39,-.18]],.826)
@@ -510,10 +518,40 @@ for(let i of [-1,1]){
  box(pack,gun,i*.51,.08,-.17,.47,.76,.31,.07)
  for(let j=0;j<3;j++)box(pack,B,i*.51,.27-j*.16,-.34,.32,.054,.07)
  let flame=group(pack,0,.47,-.51)
- let path=[]
- for(let j=0;j<=42;j++){let t=.08+j*.071;let radius=2.04+.09*Math.sin(8*t);path.push(new T.Vector3(i*Math.sin(t)*radius,-Math.cos(t)*radius,0))}
- mesh(flame,new T.TubeGeometry(new T.CatmullRomCurve3(path),56,.105,8,false),0xff4915,0,0,0)
- for(let j=2;j<41;j+=4){let q=path[j],fin=plate(flame,0xf5430b,[[0,-.16],[.09,.29],[.39,.48],[.18,.09]],-.055,.09);fin.position.copy(q);fin.scale.x=i;fin.rotation.z=i*(j*.071-1.45)}
+ flame.name=i===1?'C9':'C10'
+ function lick(points,radius,color){
+ let curve=new T.CatmullRomCurve3(points),N=radius.length*5,geo=new T.TubeGeometry(curve,N,1,10,false),pos=geo.attributes.position
+ for(let t=0;t<=N;t++){
+ let f=t/N*(radius.length-1),k=Math.min(radius.length-2,Math.floor(f)),w=T.MathUtils.lerp(radius[k],radius[k+1],f-k),center=curve.getPointAt(t/N)
+ for(let u=0;u<=10;u++){let m=t*11+u,q=new T.Vector3().fromBufferAttribute(pos,m).sub(center).multiplyScalar(w);q.z*=.74;q.add(center);pos.setXYZ(m,q.x,q.y,q.z)}}
+ geo.computeVertexNormals();let obj=mesh(flame,geo,color,0,0,0);obj.material.emissive.setHex(0x581000);obj.material.roughness=.26
+ }
+ function arc(t,r,z=0){return new T.Vector3(i*Math.sin(t)*r,-Math.cos(t)*r,z)}
+ let path=[],thick=[]
+ for(let j=0;j<=32;j++){let t=.065+j*.091,r=2.08+.095*Math.sin(9*t+i*.5)+.06*Math.cos(15*t);path.push(arc(t,r,.07*Math.sin(t*6)));thick.push(.134+.041*Math.cos(t*16)+.03*Math.sin(7*t))}
+ lick(path,thick,0xea360b)
+ for(let j of [2,5,9,12,16,20,23,26,29,31]){
+ let t=.065+j*.091,m=j%3===0?-1:1,r=2.08+m*(.37+.15*Math.cos(j*8+i))
+ lick([path[j],arc(t+.073,2.08+m*.18,-.04),arc(t+.131,r,.02),arc(t+.23,r+m*.08,-.05)],[.115,.14,.064,.004],j%2?0xff5e0b:0xf54008)}
+ for(let [x,y,z,rad] of [[.36,-.24,-.25,.155],[.36,-.24,-.38,.128],[.36,-.24,-.5,.09]])disc(pack,z===-.25?gun:scarlet,x*i,y,z,rad,.16).rotation.x=1.57
+ for(let joint of [[a,-i*.42,0,0],[l,0,.66,0],[h,0,.59,0]]){
+ let [g,x,y,z]=joint;dome(g,gun,x,y,z,.27,.25,.27);disc(g,B,x,y-.12,z,.286,.08)}
+ dome(a,scarlet,i*.12,.158,0,.61,.43,.63)
+ dome(l,pearl,0,-.17,.28,.512,.37,.61)
+ box(l,pearl,0,.03,-.48,.76,.56,.33,.13)
+ for(let j=0;j<3;j++)box(l,gun,0,.18-j*.125,-.654,.4,.05,.026)
+ box(h,gun,-i*.34,-.38,.41,.25,.34,.32,.08).rotation.z=i*.31
+ for(let j=0;j<2;j++)groove(h,[[i*.44,.34-j*.1,.37],[i*.47,.34-j*.1,.12]],.014,gun)
+
+}
+disc(core,gun,0,.67,0,.31,.24);dome(core,B,0,.79,0,.255,.24,.255)
+disc(waist,gun,0,.27,0,.49,.14)
+for(let i of [-1,1]){
+ let arc=[]
+ for(let j=0;j<=20;j++){let t=j*.061;arc.push(new T.Vector3(i*(1.32-.29*t*t),.225+.07*Math.cos(t*3),.36-t))}
+ groove(head,arc,.015,gun)
+ box(head,pearl,i*.52,-.17,-1.135,.95,.71,.22,.105)
+ for(let j=0;j<2;j++)box(head,B,i*.54,-.1-j*.21,-1.253,.77,.024,.018)
 }
 for(let g of parts){
  let pts=[]
@@ -528,6 +566,83 @@ for(let g of parts){
  let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pts,3))
  let lines=new T.LineSegments(geo,new T.LineBasicMaterial({color:ink,transparent:true,opacity:.4,depthWrite:false}));lines.raycast=()=>{};g.add(lines)
 }
+
+const bench=group(S),catalog=[],panel8=$('benchUI')
+let chapter=0,holding=null,focus8=null
+bench.visible=false
+const cards=['頭盔','胸身','右臂','左臂','右腿','左腿','腰甲','全身接合','火焰環','拳腳特效']
+function piece(ch,id,name,parent,filter,offset){
+ const obj=group(bench),origin=parent?parent.home.clone():new T.Vector3()
+ if(parent)for(let m of parent.children)if((m.isMesh||m.name==='C9'||m.name==='C10')&&filter(m))obj.add(m.clone())
+ const record={ch,id,name,obj,origin,out:new T.Vector3(...offset),apart:true}
+ catalog.push(record);return obj
+}
+function pc(ch,id,x,y,z,dx,dy,dz){
+ let g=piece(ch,'PC-'+id,'關節',null,null,[dx,dy,dz]);catalog.at(-1).origin.set(x,y,z)
+ if(id.startsWith('F')){mesh(g,new T.TorusGeometry(.13,.075,10,20),B,0,0,0);disc(g,D,0,-.15,0,.12,.14)}
+ else{box(g,B,0,-.09,0,.39,.4,.37,.07);dome(g,gun,0,.22,0,.205,.205,.205);disc(g,D,0,.1,0,.116,.25)}
+}
+const color8=m=>m.material.color.getHex(),classify=m=>[gold,0xffdf67].includes(color8(m))?'B1':m.position.z<.22?'A6':[ink,0x00bfea,0x8fefff,scarlet,gun].includes(color8(m))?'C1':'A4'
+for(let [id,label8,off] of [['A6','後盔',[0,0,-2.4]],['C1','面部內芯',[0,-1.6,0]],['A4','前盔',[-.8,0,2]],['B1','天線',[0,2.22,1.3]]])piece(0,id,label8,head,m=>classify(m)===id,off)
+piece(1,'C6','前胸',core,m=>m.position.z>.1,[0,.1,2])
+piece(1,'C5','後胸',core,m=>m.position.z<=.1,[0,-.8,-1])
+piece(1,'A15','背部接口',pack,m=>m.isMesh&&color8(m)!==0xff4915&&color8(m)!==0xff5612,[0,0,-2])
+pc(1,'C₁',-.93,.22,0,-1,0,0);pc(1,'C₂',.93,.22,0,1,0,0);pc(1,'D',0,.72,0,0,1,0);pc(1,'E',0,-.65,0,0,-1.2,.6)
+for(let k=0;k<2;k++){
+ let i=k?1:-1,ch=2+k,a=parts[k?7:4],h=parts[k?8:5],l=legs[k]
+ let upper=piece(ch,k?'A7':'A8','上臂軸',null,null,[-i*1.25,.72,0]);catalog.at(-1).origin.copy(a.home);disc(upper,pearl,0,0,0,.15,.95);box(upper,pearl,0,-.18,0,.43,.4,.41,.06)
+ pc(ch,k?'A':'B',i*1.5,-.32,0,-i*1.35,-.16,0)
+ piece(ch,k?'A11':'A10','前臂',h,m=>m.position.y>-.25,[0,0,1.34])
+ pc(ch,'F'+(k+1),i*1.51,-.29,0,i*1.38,0,0)
+ piece(ch,k?'A1':'A2','握拳',h,m=>m.position.y<=-.25,[0,-1.22,0])
+ piece(ch,k?'C4-左':'C4-右','肩甲',a,m=>true,[0,1.24,0])
+ let palm=piece(ch,k?'A12':'A13','開掌・選配',null,null,[i*1.39,-1,0]);catalog.at(-1).origin.copy(h.home);box(palm,gun,0,0,0,.55,.45,.26,.075)
+ for(let j=-2;j<3;j++)box(palm,D,j*.15,-.34+.045*Math.abs(j),0,.12,.54-.065*Math.abs(j),.16,.05).rotation.z=j*.2
+ piece(4+k,k?'A5':'A3','腿甲',l,m=>color8(m)!==scarlet,[0,.9,0])
+ piece(4+k,k?'C3':'C2','鞋底',l,m=>color8(m)===scarlet,[0,-.95,0])
+ pc(4+k,'F'+(3+2*k),i*.65,-1.26,0,-i*1.3,.64,0);pc(4+k,'F'+(4+2*k),i*.65,-1.93,0,i*1.3,-.44,0)
+ piece(8,k?'C9':'C10','火焰半環',pack,m=>m.name===(k?'C9':'C10'),[i*1.15,0,0])
+ let fire=piece(9,k?'C8':'C7','火焰特效・選配',null,null,[i*1.1,0,0])
+ for(let j=-2;j<=2;j++){let m=mesh(fire,new T.ConeGeometry(.27,1.45-.3*Math.abs(j),12),j%2?0xff7c13:0xef400f,j*.24,0,0);m.rotation.z=-j*.24}
+ dome(fire,0xfb510e,0,-.41,0,.63,.37,.33)
+}
+piece(6,'A9','腰部軸座',waist,m=>m.position.z<.3,[0,0,-1.2])
+piece(6,'A14','前裙甲',waist,m=>m.position.z>=.3,[0,0,1.2])
+function list8(){return catalog.filter(o=>chapter===7?!o.name.includes('選配'):o.ch===chapter)}
+function update8(){
+ let list=list8();$('desc8').textContent=focus8?focus8.id+'　'+focus8.name+' · 點返回整組':(chapter===7?'全身':cards[chapter])+'　拆出 '+list.filter(o=>o.apart).length+' / '+list.length
+ $('ids8').replaceChildren()
+ for(let o of list){let b=document.createElement('button');b.textContent=o.id;b.className=focus8===o?'hot':o.apart?'':'on';b.onclick=()=>{focus8=focus8===o?null:o;update8()};$('ids8').append(b)}
+ for(let o of catalog)o.obj.visible=focus8?o===focus8:list.includes(o)
+ if(focus8){let g=focus8.obj;g.position.set(0,0,0);bench.rotation.set(0,0,0);bench.scale.setScalar(1);bench.updateMatrixWorld(true);let bounds=new T.Box3().setFromObject(g);g.position.copy(bounds.getCenter(new T.Vector3())).negate();bench.scale.setScalar(4.1/Math.max(.3,...bounds.getSize(new T.Vector3()).toArray()))}
+ else bench.scale.setScalar([.89,1.23,1.05,1.05,1.42,1.42,1.7,.53,.91,1.68][chapter])
+ $('solo8').textContent=focus8?'返回整組':'全部拆開'
+}
+function center8(){return new T.Vector3(0,[1.85,0,-.6,-.6,-1.87,-1.87,-.96,0,.4,0][chapter],0).setX([0,0,-1.5,1.5,-.65,.65,0,0,0,0][chapter])}
+function offset8(o){if(chapter!==7)return o.out;let q=o.out.clone().multiplyScalar(.64);q.x+=([0,0,-2.15,2.15,-1.4,1.4,0,0,o.id==='C9'?2.45:-2.45][o.ch]);q.y+=([2.2,1.1,.45,.45,-2,-2,-.34,0,0][o.ch]);return q}function draw8(dt){
+ bench.rotation.y=yaw
+ if(!focus8)for(let o of list8()){
+ let target=o.origin.clone().sub(center8())
+ if(o.apart)target.add(offset8(o))
+ if(holding?.o!==o)o.obj.position.lerp(target,1-Math.exp(-dt*12))
+ }
+ r.render(S,C)
+}
+function show8(){
+ focus8=holding=null;yaw=chapter===6?-.84:-.49;pitch=.25;zoom=1;camera();update8()
+ for(let o of list8())o.obj.position.copy(o.origin).sub(center8()).add(o.apart?offset8(o):new T.Vector3())
+}
+$('fine').onclick=()=>{mode(false);lab.visible=false;bench.visible=true;panel8.hidden=false;show8()}
+$('close8').onclick=()=>{bench.visible=false;panel8.hidden=true;mode(false)}
+cards.forEach((s,i)=>$('chap8').add(new Option((i+1)+'　'+s,i)))
+$('chap8').onchange=e=>{chapter=+e.target.value;show8()}
+$('solo8').onclick=()=>{if(focus8)focus8=null;else list8().forEach(o=>o.apart=true);update8()}
+$('join8').onclick=()=>{for(let o of focus8?[focus8]:list8()){o.apart=!focus8&&o.name.includes('開掌');if(o.name==='握拳'){for(let v of list8())if(v.ch===o.ch&&v.name.includes('開掌'))v.apart=true}if(focus8&&o.name.includes('選配')&&o.ch<4){let fist=list8().find(v=>v.name==='握拳');if(fist)fist.apart=true}};focus8=null;beep('lock');update8()}
+function pick8(e){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},C);let m=ray.intersectObjects(list8().map(o=>o.obj),true)[0]?.object;while(m&&m.parent!==bench)m=m.parent;return list8().find(o=>o.obj===m)}
+c.addEventListener('pointerdown',e=>{if(!bench.visible||focus8)return;let o=pick8(e);if(o){holding={o,x:e.clientX,y:e.clientY,from:o.obj.position.clone()};drag=null;$('desc8').textContent=o.id+'　'+o.name}})
+c.addEventListener('pointermove',e=>{if(!holding)return;let {o,x,y,from}=holding;let q=bench.localToWorld(from.clone()).project(C);q.x+=2*(e.clientX-x)/innerWidth;q.y-=2*(e.clientY-y)/innerHeight;o.obj.position.copy(bench.worldToLocal(q.unproject(C)))})
+c.addEventListener('pointerup',e=>{if(!holding)return;let {o,x,y}=holding;holding=null;o.apart=Math.hypot(e.clientX-x,e.clientY-y)<8?!o.apart:o.obj.position.distanceTo(o.origin.clone().sub(center8()))>.72;if(!o.apart&&(o.name==='握拳'||o.name.includes('開掌')))for(let v of list8())if(v!==o&&v.ch===o.ch&&(v.name==='握拳'||v.name.includes('開掌')))v.apart=true;beep('snap');update8()})
+c.addEventListener('pointercancel',()=>holding=null)
 
 mode(false);requestAnimationFrame(tick)
 </script></body></html>
