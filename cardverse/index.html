@@ -6,7 +6,19 @@
 .row button{width:46px;height:46px;font-size:22px}.row{font-size:13px;color:#516867}#themes{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:9px 0 16px}#themes button{font-size:12px;font-weight:600}#themes div{height:36px;overflow:hidden;border-radius:10px;margin-bottom:4px}#themes .on div{outline:2px solid #164842;outline-offset:2px}footer{gap:10px}footer button,dialog button{background:white;border:1px solid #d6dcd6;border-radius:15px;height:50px;font-weight:bold;flex:1}#share,dialog button{background:#143f3c;color:white;flex:1.6}dialog{width:min(90%,340px);border:none;border-radius:24px;text-align:center;color:inherit}dialog::backdrop{background:#102728aa}canvas{width:225px;max-width:100%;image-rendering:pixelated}dialog button,input{width:100%}input{padding:10px;margin-bottom:12px;font-size:16px}h3{margin:6px}#note{text-align:center;font-size:13px;margin:8px}
 @media(prefers-reduced-motion:reduce){*,:after{animation:none!important;transition:none!important}}
 #editor input,#editor textarea{user-select:text;-webkit-user-select:text;min-height:48px}#editor textarea{min-height:110px}#modal input{min-height:48px}</style>
-<header><div><i></i>CardVerse</div><small>v0.3</small><button id="shelf">收藏夾</button></header>
+<header><div><i></i>CardVerse</div><small>v0.4</small><button id="cloudBtn">登入同步</button><button id="shelf">收藏夾</button></header><style>#account4{font-size:15px}#account4 input,#account4 textarea{font:16px Arial;min-height:48px}#account4 button:disabled{opacity:.45}#cloudBtn{height:42px;font-size:14px;font-weight:bold;color:#184f48}#cloudState{font-size:12px;text-align:center}#msg4{font-weight:bold;color:#90531b}</style>
+<div id="cloudState">本機模式 · 未同步</div>
+<dialog id="account4"><h3>私人雲端同步</h3><p id="msg4"></p><p id="provider4"></p>
+<div id="unsigned"><button id="login4">使用 Google 登入</button>
+<p>首次建立會匯入本機名片與收藏。換機請使用原帳號或復原碼。</p>
+<button id="create4" class="soft">建立私人空間與復原碼</button>
+<p>已有備份？</p><input id="input4" autocomplete="off" placeholder="貼上 64 碼復原碼"><button id="restore4">復原並同步</button></div>
+<div id="signed" hidden><button id="sync4">立即同步</button><button id="bind4">連結 Google 帳號</button>
+<p>復原碼可管理全部名片，請存入密碼管理器，勿分享。登入僅保留在本分頁。</p>
+<textarea id="code4" readonly hidden rows="4"></textarea><button class="soft" id="reveal4">顯示復原碼</button>
+<button class="soft" id="backup4">下載加密備份</button><button class="soft" id="reload4">重載雲端版本</button><button class="soft" id="exit4">離開私人空間</button></div>
+<button class="soft" onclick="account4.close()">關閉</button></dialog>
+
 <nav id="roles"></nav><button id="stage" aria-label="翻面查看個人介紹"><span id="spin"></span></button>
 <div class="row"><button id="prev" aria-label="上一張">←</button><span id="hint"></span><button id="next" aria-label="下一張">→</button></div>
 <div class="row"><strong>名片主題</strong><small id="count"></small></div><div id="themes"></div>
@@ -22,7 +34,7 @@
 dialog{max-height:88dvh;overscroll-behavior:contain}dialog button{margin-top:6px;min-height:44px}dialog .soft{background:#e6ede8;color:#143f3c}label{display:block;font-size:14px;text-align:left;font-weight:bold}input,textarea{font:16px Arial,sans-serif;border:1px solid #bdcbc5;border-radius:10px;padding:10px;width:100%;margin:4px 0 10px}dialog p{font-size:14px;line-height:1.6;overflow-wrap:anywhere}#thumb{width:70px;border-radius:50%}#editor h3{position:sticky;top:-16px;background:white;padding:10px;z-index:1}#error{color:#963518}body{padding-top:10px}nav{margin:10px 0}#stage{height:clamp(315px,41svh,455px)}#themes{margin-bottom:10px}
 #editor input,#editor textarea{user-select:text;-webkit-user-select:text;min-height:48px}#editor textarea{min-height:110px}#modal input{min-height:48px}</style>
 <p id="details" style="text-align:center;overflow-wrap:anywhere;font-size:14px" hidden></p><div id="tools"><button id="edit">編輯名片</button><button id="light" aria-pressed="false">傾斜光影</button><button id="contact">加入通訊錄</button></div>
-<dialog id="editor"><form id="fields"><h3>編輯名片</h3><p>只儲存在此瀏覽器，同網站頁面也可能讀取。請勿填入機密資料。</p>
+<dialog id="editor"><form id="fields"><h3>編輯名片</h3><p>未開啟同步時僅保存在本機。請勿填入機密資料。</p>
 <img hidden id="thumb" alt="照片預覽"><label>個人照片 · 自動置中裁切<input type="file" id="upload" accept="image/*"></label><button type="button" class="soft" id="clearPic">移除照片</button><p id="error"></p><div id="inputs"></div>
 <button id="save">儲存這張名片</button><button class="soft" type="button" onclick="editor.close()">取消</button><button class="soft" type="button" id="erase">清除此身分的修改</button></form></dialog>
 <style>
@@ -45,7 +57,7 @@ dialog{max-height:88dvh;overscroll-behavior:contain}dialog button{margin-top:6px
 <div id="statusBar"></div>
 <div id="rack"><button id="keep">＋ 收藏</button><button id="publish">發布名片</button><button id="withdraw">停止分享</button><button id="homeBtn">我的名片</button></div>
 <dialog id="wallet"><h3>我的收藏</h3><p id="help"></p><div id="pile"></div><div class="row"><button id="viewCard">開啟</button><button id="forget">移除</button><button onclick="wallet.close()">關閉</button></div></dialog>
-<dialog id="review"><h3>發布確認</h3><p id="reviewText"></p><p>名片加密儲存於雲端，任何取得連結或 QR Code 的人均可查看及轉傳。請只發布願意分享的內容。管理權保存在本瀏覽器，清除網站資料會失去更新及撤回能力。</p><button id="approve">確認發布</button><button class="soft" onclick="review.close()">取消</button></dialog>
+<dialog id="review"><h3>發布確認</h3><p id="reviewText"></p><p>名片加密儲存於雲端，任何取得連結或 QR Code 的人均可查看及轉傳。請只發布願意分享的內容。請先完成同步並保存復原碼，避免清除網站資料後失去管理權。</p><button id="approve">確認發布</button><button class="soft" onclick="review.close()">取消</button></dialog>
 <div id="busy" hidden><p id="busyText"></p><button onclick="location.reload()">重新整理</button><button onclick="location.href=location.pathname">回到首頁</button></div>
 <footer><button id="qr">▦　QR Code</button><button id="share">↗　分享名片</button></footer><div id="note" role="status"></div>
 <dialog id="modal"><h3 id="label"></h3><canvas width="246" height="246"></canvas><input readonly aria-label="名片網址"><button onclick="modal.close()">完成</button></dialog>
@@ -83,7 +95,7 @@ choices[r]=t=i;let [n,role,org,en,bio,tags]=people[r], [name,b,f]=styles[t]
 mark(roles,r);mark(themes,t);spin.style.transition='none';spin.className='';spin.style.setProperty('--bg',b);spin.style.setProperty('--fg',f)
 spin.innerHTML='<span class="face">'+art(t)+'<em>0'+(r+1)+'　/　'+en+'</em><b>T231</b><span>'+role+'</span><span class="base">'+org+'</span></span><span class="face back"><em>T231　/　'+en+'</em><strong>'+role+'</strong><p>'+bio+'</p><span>'+tags+'</span><em>YILAN　·　TAIWAN</em></span>'
 spin.offsetWidth;spin.style.transition='';updateHint();count.textContent=name+'　0'+(t+1)+' / 08';note.textContent=''
-personalize();if(!guest)try{localStorage.setItem("cv.theme."+r,t)}catch{}decorate();if(!guest&&location.protocol.startsWith('http'))history.replaceState(null,'','#'+r+t)
+personalize();if(!guest)try{store4.setItem("cv.theme."+r,t)}catch{}decorate();if(!guest&&location.protocol.startsWith('http'))history.replaceState(null,'','#'+r+t)
 }
 function updateHint(){if(guest){hint.textContent='收到的名片 · 點一下翻面';return}hint.textContent=(r+1)+' / 4　左右滑換身分 · 點一下'+(spin.className?'回正面':'翻面')}
 prev.onclick=()=>selectRole(r-1);next.onclick=()=>selectRole(r+1)
@@ -102,7 +114,7 @@ function valid(a){return Array.isArray(a)&&a.length===8&&a.every((v,k)=>typeof v
 function profile(){
 let p=people[r];data=['T231',p[1],p[2],p[4],p[5],'','',''];pic='';custom=false
 if(guest){data=guest;pic=remotePic;custom=true;return}
-try{let o=JSON.parse(localStorage.getItem(key()));if(o&&valid(o.data)){data=o.data;pic=/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(o.pic)?o.pic:'';custom=true}}catch{}
+try{let o=JSON.parse(store4.getItem(key()));if(o&&valid(o.data)){data=o.data;pic=/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(o.pic)?o.pic:'';custom=true}}catch{}
 }
 function personalize(){
 profile()
@@ -126,9 +138,9 @@ let c=document.createElement('canvas');c.width=c.height=384;let size=Math.min(im
 c.getContext('2d').drawImage(im,(im.width-size)/2,(im.height-size)/2,size,size,0,0,384,384);draft=c.toDataURL('image/jpeg',.84);preview();error.textContent=''}
 catch{error.textContent='無法讀取照片，請改選 JPG 或 PNG。'}finally{URL.revokeObjectURL(u);if(id===seq)save.disabled=clearPic.disabled=false}}
 fields.onsubmit=e=>{e.preventDefault();let a=controls.map(c=>c.value.trim().replace(/[\r\n]+/g,' '));if(!a[0])return controls[0].focus()
-try{localStorage.setItem(key(),JSON.stringify({data:a,pic:draft}))}catch{return alert('無法儲存，請檢查瀏覽器儲存空間。')}
-editor.close();choose(t);note.textContent='已儲存本機草稿，發布或更新才會同步。'}
-erase.onclick=()=>{if(confirm('移除這張名片的照片與修改，回復示範內容？')){localStorage.removeItem(key());editor.close();choose(t)}}
+try{store4.setItem(key(),JSON.stringify({data:a,pic:draft}))}catch{return alert('無法儲存，請檢查瀏覽器儲存空間。')}
+editor.close();choose(t);note.textContent='已儲存草稿，發布或更新才會同步。'}
+erase.onclick=()=>{if(confirm('移除這張名片的照片與修改，回復示範內容？')){store4.removeItem(key());editor.close();choose(t)}}
 function makeFile(){
 let clean=s=>s.replace(/[\\,;]/g,m=>'\\'+m)
 let [n,title,org,bio,tags,tel,email,url]=data.map(clean)
@@ -1632,7 +1644,7 @@ module.exports = QRCode;
 return require('./index')})();
 const api='https://uaszbgrmozxdubudsyha.supabase.co/rest/v1/rpc/cv_',pub='sb_publishable_OilxrCPykjUmHaM-Dw-_EA_LpVTPDLB'
 let remote='',remotePic='',idx=0,epoch=0
-const loadJSON=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}}
+const loadJSON=(k,d)=>{try{return JSON.parse(store4.getItem(k))||d}catch{return d}}
 const ownerKey=()=> 'cv.owner.'+r, owner=()=>loadJSON(ownerKey(),null)
 const hex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>x.toString(16).padStart(2,'0')).join('')
 const bytes=s=>Uint8Array.from(s.match(/../g),v=>parseInt(v,16))
@@ -1662,14 +1674,14 @@ function waitFor(msg){busyText.textContent=msg;busy.hidden=false}
 approve.onclick=async()=>{
 review.close();waitFor('正在發布…')
 try{let o=owner()||{id:crypto.randomUUID(),secret:hex(32),k:hex(32)},p=snapshot()
-localStorage.setItem(ownerKey(),JSON.stringify(o))
+store4.setItem(ownerKey(),JSON.stringify(o))
 let body=await crypt(o.k,p)
 if(body.length>240000)throw Error('照片太大，請更換照片。')
 if(!await rpc('write',{cid:o.id,secret:o.secret,body}))throw Error('未能發布，請檢查管理權或容量。')
-o.live=true;o.copy=JSON.stringify(p);localStorage.setItem(ownerKey(),JSON.stringify(o));decorate();refreshItem(addr(o),p);showCode(base+addr(o))
+o.live=true;o.copy=JSON.stringify(p);store4.setItem(ownerKey(),JSON.stringify(o));decorate();refreshItem(addr(o),p);showCode(base+addr(o))
 }catch(e){alert('發布未確認，請重試。'+e.message)}finally{busy.hidden=true}}
 withdraw.onclick=async()=>{let o=owner();if(!o||!confirm('撤回雲端名片？原連結將失效，已下載的副本無法取回。'))return
-waitFor('撤回中…');try{if(await rpc('write',{cid:o.id,secret:o.secret,body:null})||await rpc('read',{cid:o.id})===null){localStorage.removeItem(ownerKey());removeItem(addr(o));decorate()}else alert('未能撤回，請確認管理權。')}catch{alert('撤回未確認，請重試。')}finally{busy.hidden=true}}
+waitFor('撤回中…');try{if(await rpc('write',{cid:o.id,secret:o.secret,body:null})||await rpc('read',{cid:o.id})===null){store4.removeItem(ownerKey());removeItem(addr(o));decorate()}else alert('未能撤回，請確認管理權。')}catch{alert('撤回未確認，請重試。')}finally{busy.hidden=true}}
 function showCode(url){
 let q=new QR(10,0);q.addData(url);q.make()
 let canvas=modal.querySelector('canvas'),ctx=canvas.getContext('2d'),size=q.getModuleCount()
@@ -1686,7 +1698,7 @@ return ''+r+t}
 qr.onclick=()=>{let s=current();if(s)showCode(base+s)}
 share.onclick=async()=>{let s=current();if(!s)return;try{if(navigator.share)return await navigator.share({title:data[0],url:base+s});await navigator.clipboard.writeText(base+s);note.textContent='已複製名片連結'}catch(e){if(e.name!=='AbortError')showCode(base+s)}}
 const list=()=>loadJSON('cv.wallet',[])
-function saveList(a){try{localStorage.setItem('cv.wallet',JSON.stringify(a));shelf.textContent='收藏夾 '+a.length;return true}catch{alert('收藏空間不足，請先移除部分名片。');return false}}
+function saveList(a){try{store4.setItem('cv.wallet',JSON.stringify(a));shelf.textContent='收藏夾 '+a.length;return true}catch{alert('收藏空間不足，請先移除部分名片。');return false}}
 function removeItem(id){saveList(list().filter(x=>x.id!==id))}
 function refreshItem(id,p){let a=list(),item=a.find(x=>x.id===id);if(item){item.p=p;saveList(a)}}
 keep.onclick=()=>{let o=owner(),id=remote||(guest?location.hash.slice(1):o?.live&&o.copy===JSON.stringify(snapshot())?addr(o):'local'+r+t)
@@ -1723,5 +1735,93 @@ let p=await crypt(k,body,true);if(ticket!==epoch)return;showGuest(p,h);busy.hidd
 homeBtn.onclick=()=>{location.replace(location.pathname)}
 onhashchange=route
 window.addEventListener("pageshow",e=>{if(e.persisted&&remote)route()})
-route()
+const authRoot=api.split('/rest/')[0]+'/auth/v1',here=base.slice(0,-1)
+let vault=null,rev=0,record={},working=false,changed=false,timer4,blocked=false
+const slots=['cv.wallet',...Array.from({length:4},(_,i)=>['cv.theme.'+i,'cv.owner.'+i,'cardverse.v2.'+i]).flat()]
+function localCopy(){return Object.fromEntries(slots.map(k=>[k,localStorage.getItem(k)]).filter(x=>x[1]!=null))}
+function status4(msg){cloudState.textContent=msg;msg4.textContent=msg}
+const store4={
+getItem(k){return vault?record[k]??null:localStorage.getItem(k)},
+setItem(k,v){if(!vault)return localStorage.setItem(k,v);if(record[k]===v)return;record[k]=v;schedule()},
+removeItem(k){if(!vault)return localStorage.removeItem(k);delete record[k];schedule()}}
+function schedule(){changed=true;status4('待同步 · 請勿關閉');clearTimeout(timer4);timer4=setTimeout(push4,350)}
+function b64(buf){return btoa(String.fromCharCode(...new Uint8Array(buf))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')}
+async function hash4(s){return await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))}
+async function derive(seed){
+if(!/^[0-9a-f]{64}$/.test(seed))throw Error('復原碼應為 64 碼。')
+let h=async prefix=>Array.from(new Uint8Array(await hash4(prefix+seed)),x=>x.toString(16).padStart(2,'0')).join('')
+let v=await h('cv4-id')
+return {seed,vid:[v.slice(0,8),v.slice(8,12),v.slice(12,16),v.slice(16,20),v.slice(20,32)].join('-'),token:await h('cv4-auth'),key:await h('cv4-data')}}
+const remote4=(v,expected=0,packet=null)=>rpc('vault',{vid:v.vid,token:v.token,expected,packet})
+async function push4(){
+if(!vault||working||blocked||!changed)return
+working=true;changed=false;status4('同步中…')
+try{let res=await remote4(vault,rev,await crypt(vault.key,record))
+if(!res?.rev){blocked=true;throw Error()}
+rev=res.rev;status4('已同步 · 第 '+rev+' 版')
+}catch{changed=true;status4(blocked?'版本衝突或容量已滿 · 請先備份再重載':'同步未確認 · 請重試並保留本頁');return}
+finally{working=false}
+if(changed)await push4()}
+function draw4(){signed.hidden=!vault;unsigned.hidden=!!vault;bind4.hidden=!vault||sessionStorage.cvGoogle==='1';code4.value='';cloudBtn.textContent=vault?'同步管理':'登入同步'}
+function repaint(){choices=people.map((p,i)=>loadJSON('cv.theme.'+i,p[6]));if(!guest)choose(choices[r]);else decorate()}
+async function enter(seed,create=false,google=false){
+if(working||changed)throw Error('請先完成同步。')
+let v=await derive(seed),a=await remote4(v),obj
+if(a)obj=await crypt(v.key,a.packet,true)
+else{
+if(!create)throw Error('找不到備份，請確認復原碼。')
+obj=localCopy()
+if(!confirm('將本機四種身分的資料、照片、管理權與收藏加密同步至私人空間？不會自動發布。'))return
+a=await remote4(v,0,await crypt(v.key,obj))
+if(!a?.rev)throw Error('無法建立，請重試。')}
+vault=v;record=obj;rev=a.rev;blocked=false;changed=false
+sessionStorage.cvSession=seed;sessionStorage.cvGoogle=google?'1':'0'
+draw4();repaint();status4((google?'Google · ':'')+'已同步 · 第 '+rev+' 版')
+if(!google){code4.value=seed;code4.hidden=false}
+}
+async function task4(fn){if(working)return;account4.inert=true;try{await fn()}catch(e){status4(e.message||'請檢查連線後重試')}finally{account4.inert=false}}
+cloudBtn.onclick=()=>{draw4();code4.hidden=true;account4.showModal();if(!vault||!bind4.hidden)settings4()}
+async function settings4(){
+try{let cfg=await (await fetch(authRoot+'/settings',{headers:{apikey:pub}})).json()
+provider4.textContent=cfg.external?.google?'Google 登入已啟用':'此專案尚未啟用 Google，請先用復原碼同步。'
+login4.disabled=bind4.disabled=!cfg.external?.google
+}catch{provider4.textContent='未能確認 Google 服務狀態。'}}
+create4.onclick=()=>task4(()=>enter(hex(32),true))
+restore4.onclick=()=>task4(()=>enter(input4.value.trim().toLowerCase()))
+reveal4.onclick=()=>{code4.hidden=false;code4.value=vault.seed;code4.select()}
+sync4.onclick=()=>task4(async()=>{if(changed)return push4();await enter(vault.seed,false,sessionStorage.cvGoogle==='1')})
+reload4.onclick=()=>{if(working||!confirm('以雲端版本重載，捨棄這一頁尚未同步的修改？'))return;changed=blocked=false;task4(()=>enter(vault.seed,false,sessionStorage.cvGoogle==='1'))}
+backup4.onclick=()=>task4(async()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({rev,packet:await crypt(vault.key,record)})]));a.download='CardVerse-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)})
+exit4.onclick=()=>{if(working||changed)return alert('尚未同步，請先重試或備份。');if(!confirm('請確認已保存復原碼。離開後回到本機模式，原有本機資料會保留。'))return;sessionStorage.removeItem('cvSession');sessionStorage.removeItem('cvGoogle');location.replace(here+'?local=1')}
+login4.onclick=bind4.onclick=()=>task4(async()=>{
+if(changed||working)throw Error('請先完成同步。')
+let verifier=hex(32);sessionStorage.cvVerify=verifier
+let url=new URL(authRoot+'/authorize')
+url.search=new URLSearchParams({provider:'google',redirect_to:here,code_challenge:b64(await hash4(verifier)),code_challenge_method:'s256'})
+location.assign(url)})
+async function boot4(){
+let u=new URL(location.href),code=u.searchParams.get('code'),seed=sessionStorage.cvSession
+draw4()
+if(location.hash.startsWith('#c/')&&!code&&!seed)return route();if(seed||code)waitFor('讀取私人名片…')
+try{
+if(code){
+history.replaceState(null,'',here)
+let verifier=sessionStorage.cvVerify;sessionStorage.removeItem('cvVerify')
+if(!verifier)throw Error('請在原分頁重新登入。')
+let x=await fetch(authRoot+'/token?grant_type=pkce',{method:'POST',headers:{apikey:pub,'Content-Type':'application/json'},body:JSON.stringify({auth_code:code,code_verifier:verifier})})
+if(!x.ok)throw Error('Google 驗證未完成。')
+let token=(await x.json()).access_token
+let res=await fetch(api+'account',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({seed:seed||hex(32)})})
+if(!res.ok)throw Error('帳號連結未完成。')
+let linked=await res.json()
+if(seed&&seed!==linked)throw Error('此 Google 帳號已有其他備份，未覆寫。')
+await enter(linked,true,true)
+}else if(seed)await enter(seed,false,sessionStorage.cvGoogle==='1')
+}catch(e){status4(e.message);if(!location.hash.startsWith('#c/'))account4.showModal()}
+await route()}
+window.addEventListener('beforeunload',e=>{if(changed||working){e.preventDefault();e.returnValue=''}})
+async function pull4(){if(!vault||changed||working||guest||document.hidden||document.querySelector('dialog[open]'))return
+try{let v=vault,a=await remote4(v);if(a?.rev>rev){let obj=await crypt(v.key,a.packet,true);if(v===vault&&!changed&&!working&&a.rev>rev&&!document.querySelector('dialog[open]')){record=obj;rev=a.rev;repaint();status4('已同步 · 第 '+rev+' 版')}}}catch{status4('暫時無法讀取雲端，請確認網路。')}}
+document.addEventListener('visibilitychange',pull4);window.addEventListener('focus',pull4)
+boot4()
 </script></html>
