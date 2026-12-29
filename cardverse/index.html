@@ -6,7 +6,7 @@
 .row button{width:46px;height:46px;font-size:22px}.row{font-size:13px;color:#516867}#themes{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:9px 0 16px}#themes button{font-size:12px;font-weight:600}#themes div{height:36px;overflow:hidden;border-radius:10px;margin-bottom:4px}#themes .on div{outline:2px solid #164842;outline-offset:2px}footer{gap:10px}footer button,dialog button{background:white;border:1px solid #d6dcd6;border-radius:15px;height:50px;font-weight:bold;flex:1}#share,dialog button{background:#143f3c;color:white;flex:1.6}dialog{width:min(90%,340px);border:none;border-radius:24px;text-align:center;color:inherit}dialog::backdrop{background:#102728aa}canvas{width:225px;max-width:100%;image-rendering:pixelated}dialog button,input{width:100%}input{padding:10px;margin-bottom:12px;font-size:16px}h3{margin:6px}#note{text-align:center;font-size:13px;margin:8px}
 @media(prefers-reduced-motion:reduce){*,:after{animation:none!important;transition:none!important}}
 #editor input,#editor textarea{user-select:text;-webkit-user-select:text;min-height:48px}#editor textarea{min-height:110px}#modal input{min-height:48px}</style>
-<header><div><i></i>CardVerse</div><small>名片時光　v0.2</small></header>
+<header><div><i></i>CardVerse</div><small>v0.3</small><button id="shelf">收藏夾</button></header>
 <nav id="roles"></nav><button id="stage" aria-label="翻面查看個人介紹"><span id="spin"></span></button>
 <div class="row"><button id="prev" aria-label="上一張">←</button><span id="hint"></span><button id="next" aria-label="下一張">→</button></div>
 <div class="row"><strong>名片主題</strong><small id="count"></small></div><div id="themes"></div>
@@ -25,7 +25,28 @@ dialog{max-height:88dvh;overscroll-behavior:contain}dialog button{margin-top:6px
 <dialog id="editor"><form id="fields"><h3>編輯名片</h3><p>只儲存在此瀏覽器，同網站頁面也可能讀取。請勿填入機密資料。</p>
 <img hidden id="thumb" alt="照片預覽"><label>個人照片 · 自動置中裁切<input type="file" id="upload" accept="image/*"></label><button type="button" class="soft" id="clearPic">移除照片</button><p id="error"></p><div id="inputs"></div>
 <button id="save">儲存這張名片</button><button class="soft" type="button" onclick="editor.close()">取消</button><button class="soft" type="button" id="erase">清除此身分的修改</button></form></dialog>
-<dialog id="send"><h3>分享前確認</h3><p id="summary"></p><p>連結包括以上文字與聯絡資料，不含照片。取得連結的人都能讀取及轉傳。日後修改不會更新舊連結。</p><button id="linkBtn">分享文字名片連結</button><button id="fileBtn">傳送聯絡人檔（含已選照片）</button><button class="soft" onclick="send.close()">取消</button></dialog>
+<style>
+#shelf{font-size:14px;background:#173e3b;color:white;border-radius:14px;padding:11px 15px}
+#rack{display:flex;gap:7px;margin:8px 0}#rack button{flex:1;border:1px solid #ccd6cf;font-size:14px;border-radius:12px;min-height:42px;font-weight:bold}
+#rack button[hidden],button[hidden]{display:none!important}
+#wallet{width:min(94%,440px);background:#102c2d;color:white;text-align:left;padding:20px;border-radius:26px}
+#wallet button{background:transparent;color:inherit;border:1px solid #ffffff42}
+#pile{padding:10px 0;max-height:52svh;overflow:auto;touch-action:pan-y}
+#pile button{display:block;position:relative;overflow:hidden;margin:0;border-radius:18px;height:102px;text-align:left;padding:13px 16px;box-shadow:0 -4px 10px #0002;transition:height .3s}
+#pile button+button{margin-top:-22px}#pile button.focused{height:215px}
+#pile svg{position:absolute;right:0;bottom:0;width:100%;height:210px}
+#pile button:not(.focused) svg{width:32%;height:110px;opacity:.66}
+#pile span{display:block;position:absolute;left:16px;top:12px;font-size:21px;max-width:70%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#pile small{display:block;color:inherit;font-size:13px}#pile img{width:54px;height:54px;position:absolute;right:16px;top:12px;border-radius:50%}
+#statusBar{font-size:13px;line-height:1.55;margin:7px 0;text-align:center;color:#34554e}
+#busy{position:fixed;inset:0;background:#f5f4ef;z-index:50;text-align:center;padding:30vh 8vw}#busy button{padding:15px}
+#modal canvas{width:min(100%,275px)}#modal input{font-family:Arial}#wallet .row button{width:30%;font-size:14px;color:white}#wallet p{color:#c7dfd2}
+</style>
+<div id="statusBar"></div>
+<div id="rack"><button id="keep">＋ 收藏</button><button id="publish">發布名片</button><button id="withdraw">停止分享</button><button id="homeBtn">我的名片</button></div>
+<dialog id="wallet"><h3>我的收藏</h3><p id="help"></p><div id="pile"></div><div class="row"><button id="viewCard">開啟</button><button id="forget">移除</button><button onclick="wallet.close()">關閉</button></div></dialog>
+<dialog id="review"><h3>發布確認</h3><p id="reviewText"></p><p>名片加密儲存於雲端，任何取得連結或 QR Code 的人均可查看及轉傳。請只發布願意分享的內容。管理權保存在本瀏覽器，清除網站資料會失去更新及撤回能力。</p><button id="approve">確認發布</button><button class="soft" onclick="review.close()">取消</button></dialog>
+<div id="busy" hidden><p id="busyText"></p><button onclick="location.reload()">重新整理</button><button onclick="location.href=location.pathname">回到首頁</button></div>
 <footer><button id="qr">▦　QR Code</button><button id="share">↗　分享名片</button></footer><div id="note" role="status"></div>
 <dialog id="modal"><h3 id="label"></h3><canvas width="246" height="246"></canvas><input readonly aria-label="名片網址"><button onclick="modal.close()">完成</button></dialog>
 <script>
@@ -62,7 +83,7 @@ choices[r]=t=i;let [n,role,org,en,bio,tags]=people[r], [name,b,f]=styles[t]
 mark(roles,r);mark(themes,t);spin.style.transition='none';spin.className='';spin.style.setProperty('--bg',b);spin.style.setProperty('--fg',f)
 spin.innerHTML='<span class="face">'+art(t)+'<em>0'+(r+1)+'　/　'+en+'</em><b>T231</b><span>'+role+'</span><span class="base">'+org+'</span></span><span class="face back"><em>T231　/　'+en+'</em><strong>'+role+'</strong><p>'+bio+'</p><span>'+tags+'</span><em>YILAN　·　TAIWAN</em></span>'
 spin.offsetWidth;spin.style.transition='';updateHint();count.textContent=name+'　0'+(t+1)+' / 08';note.textContent=''
-personalize();if(!guest&&location.protocol.startsWith('http'))history.replaceState(null,'','#'+r+t)
+personalize();if(!guest)try{localStorage.setItem("cv.theme."+r,t)}catch{}decorate();if(!guest&&location.protocol.startsWith('http'))history.replaceState(null,'','#'+r+t)
 }
 function updateHint(){if(guest){hint.textContent='收到的名片 · 點一下翻面';return}hint.textContent=(r+1)+' / 4　左右滑換身分 · 點一下'+(spin.className?'回正面':'翻面')}
 prev.onclick=()=>selectRole(r-1);next.onclick=()=>selectRole(r+1)
@@ -71,12 +92,8 @@ stage.onpointerdown=e=>{start=[e.clientX,e.clientY];stage.setPointerCapture(e.po
 stage.onpointercancel=()=>start=null
 stage.onpointerup=e=>{if(!start)return;let x=e.clientX-start[0],y=e.clientY-start[1];start=null;if(Math.abs(x)>35&&Math.abs(x)>Math.abs(y)){block=Date.now()+320;selectRole(r+(x<0?1:-1))}}
 stage.onclick=e=>{if(e.detail&&Date.now()<block)return;spin.classList.toggle('flip');updateHint()}
-function init(){let h=location.hash;guest=null;if(/^#[0-3][0-7](~|$)/.test(h)){r=+h[1];t=+h[2];if(h[3]==='~'){try{let x=JSON.parse(decodeURIComponent(h.slice(4)));if(!valid(x))throw Error();guest=x}catch{document.body.textContent='名片連結不完整，請向對方索取完整連結。';return}}}choose(t)}
+function init(){choices=choices.map((v,j)=>loadJSON('cv.theme.'+j,v));t=choices[r];let h=location.hash;guest=null;if(/^#[0-3][0-7](~|$)/.test(h)){r=+h[1];t=+h[2];if(h[3]==='~'){try{let x=JSON.parse(decodeURIComponent(h.slice(4)));if(!valid(x))throw Error();guest=x}catch{document.body.textContent='名片連結不完整，請向對方索取完整連結。';return}}}choose(t)}
 onhashchange=init
-const codes=["/iA9P8Ew9BBuoKdLt1IMRdurfVLsFbFxB/qqqv4BJT0Avl5SPmxvTpt4wemizRinqfi5rz3DwoiZDj0mMawAXl/kqrFA2OQIW7vTqEqWwaLWk8okoj3c4c/pJvy4sH1RkWrvuohJ+QBcK0V/kFHq0FzO8euoWK/N15n2XuqGCNkE6iic/pFI1QA=", "/qA9P8FdQtBum8rrt1sMRdumS4rsEpzFB/qqqv4Bk+YAtyPkpahvTptl5zLPdzkRcpXzrz3G7JP0uRzQ6sBCfl/kP3otbkicgNZwqEqWzjF/JRf4WVBswQ/pJKuVBqaiSgdZuohJ+QBRncY/urxqEFSO8eulLn+l1eRAhuqmCNkEXPPx/vz+DgA=", "/iA9P8Ew9BBuoKdLt1cMRduq/VLsFfFxB/qqqv4BBT0Avl5SPixvTpto2emixRSnqfnxLz3AaoiZDnkmMaxhTl/kqrFA2OAIW7viqVqW0CLWk86mgj3e6J/pJr7YsH1xkWrvu4hJ+QBeK0V/mdHq0FTO8euuOK/N1hn2XuqGCNkEyiic/pFI1QA=", "/iA9P8Ew9BBuoKdLt14MRduqfVLsFbFxB/qqqv4BBT0Avk5SPmhvTptYyemixBinqfS7Lz3A4kiZDj1mMawjbl/ki6FA2KAqW7vBqVqWySoSk87soj3eyF/pJjqYsH0wkWrvu4hJ+QB+K0V/iFHq0FyO8euu+K/N1wn2XuqmCNkEyiic/pFI1QA=", "/iA9P8Ew9BBusKdLt1IMRduq/VLsFTFxB/qqqv4BFT0Avl5SPixPTptY2emi1BynqfQ5rz3ATgiZDr8mMaxgXl/ki6FA2KAIW7vBqMKW2KpWk8Io4j3cwc/pJvrYsH0TsWrvmohJ+QB+K0V/kNHq0FCO8euuWK/N18n2XuqGCNkE+iic/pFI1QA=", "/iA9P8Ew9BBusKdLt1sMRduqfVLsFXFxB/qqqv4BFT0Avk5SPmhPTptoyemi1RCnqflzrz3AxsiZDvtmMawifl/kqrFA2OAqW7viqMKWwaKSk8Jiwj3c4Q/pJn6YsH1SsWrvmohJ+QBeK0V/gVHq0FjO8euumK/N1tn2XuqmCNkE+iic/pFI1QA=", "/qA9P8FdQtBui8rrt1cMRdumy4rsEhzFB/qqqv4Bg+YAtzPkpexPTptl9zLPZz0RcpVxLz3GQNP0uZ6Q6sABTl/kP3otbki+gNZwqdKW37E7JRs8GVBuyJ/pJGvVBqaBagdZm4hJ+QBRncY/ojxqEFiO8euljn+l1SRAhuqGCNkEbPPx/vz+DgA=", "/kOzP8EshdBujNaLt02CddunjJLsFUC1B/qqqv4ARPoAlr+VUErBdnjkoC6+oS1gtYu1F95PDw+Ffs6hLd3JVrxq23ZcqRTtR8odkTEY4aWO4gcn/kwYwLxnH/vkwbqxrRsoo2vH+YBAWsZ/lKAr0FNA0QukiW/V1ygxQukoMDsEq++A/uCPyQA=", "/mA9P8EQ9BBusKdLt14MRduqfVLsFXFxB/qqqv4BBT0Avk5SPihvTptL0emizZCjqf29Lz3CwwiZDrkmMawBTl/kiqFA2KAoW7vyqEqWwSYWk88qQj3fTN/pJj7YsH1ysWrvmphJ+QB8K0V/mFHq0FzO8eusmK/N1ln2XuqmCNkE6iic/pFI1QA=", "/mA9P8EQ9BBusKdLt1cMRduq/VLsFTFxB/qqqv4BBT0Avl5SPmxvTpt7wemizJyjqfD3Lz3CS8iZDv1mMaxDbl/kq7FA2OAKW7vRqEqW2C7Sk89gYj3fbB/pJrqYsH0zsWrvmphJ+QBcK0V/idHq0FSO8eusWK/N10n2XuqGCNkE6iic/pFI1QA=", "/mA9P8EQ9BBusKdLt1sMRdur/VLsFTFxB/qqqv4BJT0Avk5SPmhvTptbyemixZyjqfz1rz3BawiZDv0mMaxgXl/kiqFA2KQoW7vDqVqW0KYWk8uoYj3dRY/pJny4sH1SsWrvm5hJ+QB+K0V/kdHq0FTO8euq+K/N19n2XuqmCNkEyiic/pFI1QA=", "/mA9P8EQ9BBusKdLt1IMRdurfVLsFXFxB/qqqv4BJT0Avl5SPixvTptr2emixJCjqfG/rz3B48iZDrlmMawifl/kq7FA2OQKW7vgqVqWya7Sk8viQj3dZU/pJvj4sH0TsWrvm5hJ+QBeK0V/gFHq0FyO8euqOK/N1sn2XuqGCNkEyiic/pFI1QA=", "/mA9P8EQ9BBuoKdLt14MRdur/VLsFfFxB/qqqv4BNT0Avk5SPmhPTptryemi1JSjqfE9Lz3BT4iZDjsmMaxhTl/kq7FA2OQoW7vgqMKW2C6Wk8cmAj3fbN/pJji4sH0wkWrvuphJ+QBeK0V/mNHq0FCO8euqmK/N1gn2XuqmCNkE+iic/pFI1QA=", "/mA9P8EQ9BBuoKdLt1cMRdurfVLsFbFxB/qqqv4BNT0Avl5SPixPTptb2emi1Zijqfx3Lz3Bx0iZDn9mMawjbl/kiqFA2KQKW7vDqMKWwSZSk8dsIj3fTB/pJrz4sH1xkWrvuphJ+QB+K0V/iVHq0FjO8euqWK/N1xn2XuqGCNkE+iic/pFI1QA=", "/mA9P8EQ9BBuoKdLt1sMRduqfVLsFbFxB/qqqv4BFT0Avk5SPihPTpt70emi3JijqfB1rz3C54iZDn8mMawAXl/kq7FA2OAoW7vRqdKWya6Wk8OkIj3dZY/pJnrYsH0QkWrvu5hJ+QBcK0V/kVHq0FiO8eus+K/N14n2XuqmCNkE2iic/pFI1QA=", "/mA9P8EQ9BBuoKdLt1IMRduq/VLsFfFxB/qqqv4BFT0Avl5SPmxPTptLwemi3ZSjqf0/rz3Cb0iZDjtmMaxCfl/kiqFA2KAKW7vyqdKW0KZSk8PuAj3dRU/pJv6YsH1RkWrvu5hJ+QB8K0V/gNHq0FDO8eusOK/N1pn2XuqGCNkE2iic/pFI1QA=", "/kOzP8E8hdBunNaLt0CCddulDJLsFUC1B/qqqv4AZPoAlq+VUErhdnj3uD6+uK1gtY5xF95Mg8+Ffs6BLd2KZrxq2mZcqRDPR8oPgakY+aEK4gYnXkwZ5OxnHz/kwbrRvRsoo2vH+YBgWsZ/jCAr0FNA0QugCW/V1igxQulIMDsEu++A/uCPyQA=", "/iA9P8Eg9BBuoKdLt1oMRdup/VLsFXFxB/qqqv4BFT0Avk5SPmxvTptb2fmixZCnqfC1Lz3AasiZDvsGMaxCfl/kirFA2KAqW7viuUqW0S7Sk8eqYj3f7M/pJny4sH1ToWrvm4hJ+QBcK0V/gdHq0FiO8eusuK/N10n2XurmCNkEyiic/pFI1QA=", "/kOzP8E8hdBunNaLt0WCddukjJLsFQC1B/qqqv4ARPoAlq+VUArhdnjnoD6+sKFgtY85l95PK8+FfoqBLd3rdrxq2mZcqRTPR8o+gLkY6CEK4gKlfkwb7bxnH32EwbrxvRsoomvH+YBiWsZ/haAr0FtA0QumaW/V16gxQulIMDsEm++A/uCPyQA=", "/qA9P8FNQtBum8rrt18MRduly4rsElzFB/qqqv4Bg+YAtyPkpaxvTptm9yLPdrERcpH9rz3GZBP0udqw6sAjbl/kPmotbkicgNZTuFqW1jW/JR6+mVBt5Z/pJO21BqbBegdZmohJ+QBzncY/szxqEFCO8eunbn+l1aRAhurmCNkEXPPx/vz+DgA=", "/iA9P8Eg9BBusKdLt1MMRduo/VLsFbFxB/qqqv4BJT0Avl5SPmhPTptL0fmi3ZinqfF/Lz3DboiZDj1GMaxgXl/kirFA2KQIW7vTucKW0S6Wk8/sAj3f7A/pJv6YsH1QgWrvu4hJ+QBeK0V/kNHq0FyO8euqeK/N1gn2XurGCNkE2iic/pFI1QA=", "/iA9P8Eg9BBusKdLt1oMRduofVLsFfFxB/qqqv4BJT0Avk5SPixPTpt7wfmi3JSnqfw1Lz3D5kiZDnkGMawifl/kq6FA2OQqW7vwucKWyCZSk8+mIj3fzM/pJnrYsH0RgWrvu4hJ+QB+K0V/gVHq0FTO8euquK/N1xn2XurmCNkE2iic/pFI1QA=", "/iA9P8Eg9BBusKdLt1YMRdupfVLsFfFxB/qqqv4BBT0Avl5SPihPTptbyfmi1ZSnqfA3rz3AxoiZDnlGMawBTl/kirFA2KAIW7viuNKWwK6Wk8tuIj3d5V/pJrz4sH1wgWrvuohJ+QBcK0V/mVHq0FSO8eusGK/N14n2XurGCNkE+iic/pFI1QA=", "/iA9P8Eg9BBusKdLt18MRdup/VLsFbFxB/qqqv4BBT0Avk5SPmxPTptr2fmi1Jinqf19rz3ATkiZDj0GMaxDbl/kq6FA2OAqW7vBuNKW2aZSk8skAj3dxZ/pJji4sH0xgWrvuohJ+QB8K0V/iNHq0FzO8eus2K/N1pn2XurmCNkE+iic/pFI1QA=", "/mA9P8EA9BBusKdLt18MRduofVLsFfFxB/qqqv4BNT0Avk5SPmxvTptY2fmixBSjqfj7rz3B44iZDjtGMawBTl/ki7FA2KQoW7vguUqWyKLWk8Luoj3cYR/pJjqYsH0xgWrvu5hJ+QBcK0V/mFHq0FDO8euouK/N15n2XurmCNkEyiic/pFI1QA=", "/mA9P8EA9BBusKdLt1YMRduo/VLsFbFxB/qqqv4BNT0Avl5SPihvTptoyfmixRijqfWxrz3Ba0iZDn8GMaxDbl/kqqFA2OQKW7vDuUqW0aoSk8Kkgj3cQd/pJr7YsH1wgWrvu5hJ+QB8K0V/idHq0FiO8euoeK/N1on2XurGCNkEyiic/pFI1QA=", "/mA9P8EA9BBusKdLt1oMRdup/VLsFbFxB/qqqv4BFT0Avk5SPixvTptIwfmizBijqfmzLz3CS4iZDn9GMaxgXl/ki7FA2KAoW7vRuFqW2SLWk8Zsgj3eaE/pJnj4sH0RgWrvuphJ+QBeK0V/kdHq0FjO8euu2K/N1hn2XurmCNkE6iic/pFI1QA=", "/mA9P8EA9BBusKdLt1MMRdupfVLsFfFxB/qqqv4BFT0Avl5SPmhvTpt40fmizRSjqfT5Lz3Cw0iZDjsGMawifl/kqqFA2OAKW7vyuFqWwCoSk8Ymoj3eSI/pJvy4sH1QgWrvuphJ+QB+K0V/gFHq0FCO8euuGK/N1wn2XurGCNkE6iic/pFI1QA=", "/mA9P8EA9BBuoKdLt18MRdup/VLsFXFxB/qqqv4BBT0Avk5SPixPTpt4wfmi3RCjqfR7rz3CbwiZDrlGMaxhTl/kqqFA2OAoW7vyucKW0apWk8ri4j3cQR/pJjz4sH1zoWrvm5hJ+QB+K0V/mNHq0FyO8euuuK/N18n2XurmCNkE2iic/pFI1QA=", "/uA9P8FtQtBum8rrt1YMRduky4rsElzFB/qqqv4Bs+YAtzPkpehPTptl5yLPZzEVcpkxrz3HQRP0uZiw6sAjbl/kP2otbky8gNZRucKW3jn/JRc+GVBsYd/pJGvVBqaAegdZm5hJ+QBzncY/sjxqEFTO8eujzn+l1bRAhurGCNkEbPPx/vz+DgA=", "/uA9P8FtQtBum8rrt1oMRduly4rsElzFB/qqqv4Bk+YAtyPkpexPTptF7yLPbjEVcpUzLz3EYdP0uZjw6sAAXl/kHnotbgiegNZDuNKW1rE7JRP2GVBuSE/pJK31BqbhegdZmphJ+QBRncY/qjxqEFSO8eulbn+l1SRAhurmCNkETPPx/vz+DgA=", "/qchP8EjehBujp+rt1QQNdusjJLsF0mRB/qqqv4BVPoAi5lOfJCswKO7x8FBRZe/2D9lXvrawfB6gInlv5VaD5j4+nZcqRzp1YMDtup1SKWO4gk2k/rF5rcKqMo7PkQK0K3z619V+IB/pUW/rukrUEvSkSusaW/V0WEV0uglhuEEi++A/tZUpIA="]
-qr.onclick=()=>{let ctx=document.querySelector('canvas').getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,246,246);ctx.fillStyle='#102827';let bytes=atob(codes[r*8+t]);for(let i=0;i<1089;i++)if(bytes.charCodeAt(i>>3)&128>>(i%8))ctx.fillRect(24+i%33*6,24+Math.floor(i/33)*6,6,6)
-label.textContent='T231 · '+people[r][1];modal.querySelector('input').value=base+r+t;modal.showModal()}
-share.onclick=async()=>{let url=base+r+t;try{if(navigator.share)return await navigator.share({title:'T231 · '+people[r][1],url});await navigator.clipboard.writeText(url);note.textContent='名片連結已複製'}catch(e){if(e.name!=='AbortError')qr.click()}}
 const names=['姓名／暱稱','職稱','單位','自我介紹','專長／興趣','電話','Email','網站'],limits=[10,18,22,65,22,24,80,120]
 inputs.innerHTML=names.map((name,k)=>'<label>'+name+(k===3?'<textarea rows="2"':'<input type="'+(['text','email','url'][k-5]||'text')+'"')+(k===5?' inputmode="tel"':'')+' placeholder="請輸入" maxlength="'+limits[k]+'" '+(k===0?'required':'')+'>'+(k===3?'</textarea>':'')+'</label>').join('')
 const controls=[...inputs.querySelectorAll('input,textarea')],key=()=> 'cardverse.v2.'+r
@@ -84,7 +101,7 @@ let data,pic='',draft='',custom=false,guest=null,seq=0
 function valid(a){return Array.isArray(a)&&a.length===8&&a.every((v,k)=>typeof v==='string'&&v.length<=limits[k]&&!/[\r\n]/.test(v))}
 function profile(){
 let p=people[r];data=['T231',p[1],p[2],p[4],p[5],'','',''];pic='';custom=false
-if(guest){data=guest;custom=true;return}
+if(guest){data=guest;pic=remotePic;custom=true;return}
 try{let o=JSON.parse(localStorage.getItem(key()));if(o&&valid(o.data)){data=o.data;pic=/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(o.pic)?o.pic:'';custom=true}}catch{}
 }
 function personalize(){
@@ -110,7 +127,7 @@ c.getContext('2d').drawImage(im,(im.width-size)/2,(im.height-size)/2,size,size,0
 catch{error.textContent='無法讀取照片，請改選 JPG 或 PNG。'}finally{URL.revokeObjectURL(u);if(id===seq)save.disabled=clearPic.disabled=false}}
 fields.onsubmit=e=>{e.preventDefault();let a=controls.map(c=>c.value.trim().replace(/[\r\n]+/g,' '));if(!a[0])return controls[0].focus()
 try{localStorage.setItem(key(),JSON.stringify({data:a,pic:draft}))}catch{return alert('無法儲存，請檢查瀏覽器儲存空間。')}
-editor.close();choose(t);note.textContent='已存於此瀏覽器 · 分享時可選連結或聯絡人檔'}
+editor.close();choose(t);note.textContent='已儲存本機草稿，發布或更新才會同步。'}
 erase.onclick=()=>{if(confirm('移除這張名片的照片與修改，回復示範內容？')){localStorage.removeItem(key());editor.close();choose(t)}}
 function makeFile(){
 let clean=s=>s.replace(/[\\,;]/g,m=>'\\'+m)
@@ -121,11 +138,6 @@ let text=lines.filter(Boolean).map(line=>{let s='',len=0;for(let ch of line){let
 return new File([text],'CardVerse.vcf',{type:'text/vcard'})}
 function download(){let a=document.createElement('a');a.href=URL.createObjectURL(makeFile());a.download='CardVerse.vcf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);note.textContent='開啟 .vcf 檔，依手機提示確認新增聯絡人。'}
 contact.onclick=download
-fileBtn.onclick=async()=>{let files=[makeFile()];send.close();try{if(navigator.canShare?.({files}))return await navigator.share({files})}catch(e){if(e.name==='AbortError')return}download()}
-const demoShare=share.onclick
-share.onclick=()=>{if(!custom)return demoShare();summary.textContent=data.filter(Boolean).join(' · ');send.showModal()}
-linkBtn.onclick=async()=>{let url=base+r+t+'~'+encodeURIComponent(JSON.stringify(data));send.close();try{if(navigator.share)return await navigator.share({url,title:'CardVerse'});await navigator.clipboard.writeText(url);note.textContent='已複製名片連結'}catch(e){if(e.name==='AbortError')return;label.textContent='長按複製連結';modal.querySelector('canvas').hidden=true;modal.querySelector('input').value=url;modal.showModal()}}
-modal.onclose=()=>modal.querySelector('canvas').hidden=false
 let active=false,origin=null
 function tilt(x,y){x=Math.max(-1,Math.min(x,1));y=Math.max(-1,Math.min(y,1))
 for(let [k,v] of Object.entries({rx:-6*y+'deg',ry:8*x+'deg',dx:-5*x+'px',dy:-5*y+'px',tx:4*x+'px',ty:4*y+'px',gx:50+x*44+'%',gy:50+y*44+'%'}))stage.style.setProperty('--'+k,v)}
@@ -136,5 +148,1580 @@ light.onclick=async()=>{active=!active;origin=null;light.setAttribute('aria-pres
 if(!active)return
 note.textContent='輕輕傾斜手機，或在名片上移動指尖。'
 try{let D=window.DeviceOrientationEvent;if(!D||D.requestPermission&&await D.requestPermission()!=='granted')throw Error();if(active)addEventListener('deviceorientation',sensor)}catch{note.textContent='感測器未啟用，可用手指或滑鼠移動光影。'}}
-init()
+/*
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+==============================================================
+This product also include the following software:
+==============================================================
+
+ QRCode for JavaScript
+
+ Copyright (c) 2009 Kazuhiko Arase
+
+ URL: http://www.d-project.com/
+
+ Licensed under the MIT license:
+   http://www.opensource.org/licenses/mit-license.php
+
+ The word "QR Code" is registered trademark of 
+ DENSO WAVE INCORPORATED
+   http://www.denso-wave.com/qrcode/faqpatent-e.html
+
+Located in ./vendor/QRCode
+- project has been modified to work in Node and some refactoring was done for code cleanup
+
+Copyright (c) 2009 Kazuhiko Arase
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. */
+const QR=(()=>{let m={},cache={};function require(s){if(!cache[s]){let obj=cache[s]={exports:{}};m[s](obj,require)}return cache[s].exports}
+m['./QR8bitByte']=function(module,require){
+var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+};
+m['./QRBitBuffer']=function(module,require){
+function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+};
+m['./QRErrorCorrectLevel']=function(module,require){
+module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+};
+m['./QRMaskPattern']=function(module,require){
+module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+};
+m['./QRMath']=function(module,require){
+var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+};
+m['./QRMode']=function(module,require){
+module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+};
+m['./QRPolynomial']=function(module,require){
+var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+};
+m['./QRRSBlock']=function(module,require){
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+};
+m['./QRUtil']=function(module,require){
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+};
+m['./index']=function(module,require){
+//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+};
+return require('./index')})();
+const api='https://uaszbgrmozxdubudsyha.supabase.co/rest/v1/rpc/cv_',pub='sb_publishable_OilxrCPykjUmHaM-Dw-_EA_LpVTPDLB'
+let remote='',remotePic='',idx=0,epoch=0
+const loadJSON=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}}
+const ownerKey=()=> 'cv.owner.'+r, owner=()=>loadJSON(ownerKey(),null)
+const hex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>x.toString(16).padStart(2,'0')).join('')
+const bytes=s=>Uint8Array.from(s.match(/../g),v=>parseInt(v,16))
+async function crypt(key,value,read=false){
+let k=await crypto.subtle.importKey('raw',bytes(key),'AES-GCM',false,[read?'decrypt':'encrypt'])
+if(read){let a=Uint8Array.from(atob(value),x=>x.charCodeAt(0));return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},k,a.slice(12))))}
+let iv=crypto.getRandomValues(new Uint8Array(12)),a=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(value))))
+let str=String.fromCharCode(...iv);for(let i=0;i<a.length;i+=8192)str+=String.fromCharCode(...a.slice(i,i+8192));return btoa(str)
+}
+async function rpc(fn,args){
+let ctrl=new AbortController,timeout=setTimeout(()=>ctrl.abort(),15000)
+try{let res=await fetch(api+fn,{method:'POST',headers:{apikey:pub,'Content-Type':'application/json'},body:JSON.stringify(args),signal:ctrl.signal,referrerPolicy:'no-referrer'})
+if(!res.ok)throw Error('連線失敗，請稍後重試。');return await res.json()}finally{clearTimeout(timeout)}}
+const snapshot=()=>({data,pic,r,t})
+const addr=o=>'c/'+o.id+'/'+o.k
+function decorate(){
+themes.hidden=!!guest;themes.style.display=guest?'none':'';count.parentNode.style.display=guest?'none':'';keep.hidden=location.hash==='#saved'&&!!guest
+let o=owner(),live=remote||(!guest&&o?.live&&addr(o)),dirty=live&&!guest&&o.copy!==JSON.stringify(snapshot())
+publish.hidden=!!guest||!custom&&!o;withdraw.hidden=!!guest||!o;homeBtn.hidden=!guest
+publish.textContent=o?.live?'更新名片':'發布名片';qr.hidden=!!guest&&!remote
+statusBar.textContent=remote?'已讀取分享版 · 重新開啟會取得最新內容':guest?'舊版文字名片':dirty?'有未發布的修改 · 按更新後沿用原 QR Code':live?'已發布 · 同一個 QR Code 可讀取最新版':custom?'本機草稿 · 發布後可分享照片與專屬 QR Code':'示範名片 · 編輯後可發布個人版本'
+shelf.textContent='收藏夾 '+list().length
+}
+function reviewCard(){reviewText.textContent=(pic?'含個人照片 · ':'無照片 · ')+data.filter(Boolean).join(' · ')+' · '+styles[t][0];review.showModal()}
+publish.onclick=reviewCard
+function waitFor(msg){busyText.textContent=msg;busy.hidden=false}
+approve.onclick=async()=>{
+review.close();waitFor('正在發布…')
+try{let o=owner()||{id:crypto.randomUUID(),secret:hex(32),k:hex(32)},p=snapshot()
+localStorage.setItem(ownerKey(),JSON.stringify(o))
+let body=await crypt(o.k,p)
+if(body.length>240000)throw Error('照片太大，請更換照片。')
+if(!await rpc('write',{cid:o.id,secret:o.secret,body}))throw Error('未能發布，請檢查管理權或容量。')
+o.live=true;o.copy=JSON.stringify(p);localStorage.setItem(ownerKey(),JSON.stringify(o));decorate();refreshItem(addr(o),p);showCode(base+addr(o))
+}catch(e){alert('發布未確認，請重試。'+e.message)}finally{busy.hidden=true}}
+withdraw.onclick=async()=>{let o=owner();if(!o||!confirm('撤回雲端名片？原連結將失效，已下載的副本無法取回。'))return
+waitFor('撤回中…');try{if(await rpc('write',{cid:o.id,secret:o.secret,body:null})||await rpc('read',{cid:o.id})===null){localStorage.removeItem(ownerKey());removeItem(addr(o));decorate()}else alert('未能撤回，請確認管理權。')}catch{alert('撤回未確認，請重試。')}finally{busy.hidden=true}}
+function showCode(url){
+let q=new QR(10,0);q.addData(url);q.make()
+let canvas=modal.querySelector('canvas'),ctx=canvas.getContext('2d'),size=q.getModuleCount()
+canvas.width=canvas.height=(size+8)*6;ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#123436'
+for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(q.isDark(y,x))ctx.fillRect((x+4)*6,(y+4)*6,6,6)
+label.textContent=data[0]+' · '+data[1];modal.querySelector('input').value=url;modal.showModal()}
+function current(){
+if(remote)return remote
+if(guest)return location.hash.slice(1)
+let o=owner()
+if(o?.live&&o.copy===JSON.stringify(snapshot()))return addr(o)
+if(custom||o){reviewCard();return}
+return ''+r+t}
+qr.onclick=()=>{let s=current();if(s)showCode(base+s)}
+share.onclick=async()=>{let s=current();if(!s)return;try{if(navigator.share)return await navigator.share({title:data[0],url:base+s});await navigator.clipboard.writeText(base+s);note.textContent='已複製名片連結'}catch(e){if(e.name!=='AbortError')showCode(base+s)}}
+const list=()=>loadJSON('cv.wallet',[])
+function saveList(a){try{localStorage.setItem('cv.wallet',JSON.stringify(a));shelf.textContent='收藏夾 '+a.length;return true}catch{alert('收藏空間不足，請先移除部分名片。');return false}}
+function removeItem(id){saveList(list().filter(x=>x.id!==id))}
+function refreshItem(id,p){let a=list(),item=a.find(x=>x.id===id);if(item){item.p=p;saveList(a)}}
+keep.onclick=()=>{let o=owner(),id=remote||(guest?location.hash.slice(1):o?.live&&o.copy===JSON.stringify(snapshot())?addr(o):'local'+r+t)
+if(saveList([{id,p:snapshot()},...list().filter(x=>x.id!==id)]))shelf.click()}
+function stack(){
+let a=list();pile.replaceChildren();viewCard.hidden=forget.hidden=!a.length;help.textContent=a.length?'左右滑動或點選卡片 · 開啟雲端名片時更新本機預覽':'還沒有收藏。選擇一張名片，按「＋ 收藏」即可加入。'
+a.forEach(({p},j)=>{let b=document.createElement('button');b.className=j===idx?'focused':'';b.style.background=styles[p.t][1];b.style.color=styles[p.t][2];b.innerHTML=art(p.t).replaceAll('orb','orb'+j).replaceAll('shade','shade'+j)
+let n=document.createElement('span'),sub=document.createElement('small');n.textContent=p.data[0];sub.textContent=p.data[1];n.append(sub);b.append(n)
+if(p.pic){let im=new Image;im.src=p.pic;b.append(im)}
+b.onclick=()=>{if(Date.now()<suppress)return;if(idx===j)viewCard.click();else{idx=j;stack()}};pile.append(b)})
+pile.children[idx]?.scrollIntoView({block:'nearest'})}
+shelf.onclick=()=>{idx=0;wallet.showModal();stack()}
+let sx,sy,suppress=0
+pile.ontouchstart=e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY}
+pile.ontouchend=e=>{let dx=e.changedTouches[0].clientX-sx,n=list().length;if(n&&Math.abs(dx)>Math.max(35,Math.abs(e.changedTouches[0].clientY-sy))){idx=(idx+(dx<0?1:-1)+n)%n;suppress=Date.now()+350;stack()}}
+forget.onclick=()=>{removeItem(list()[idx].id);idx=0;stack()}
+viewCard.onclick=()=>{let {id,p}=list()[idx];wallet.close()
+if(id.startsWith('local')){history.replaceState(null,'',location.pathname+'#saved');showGuest(p,'');share.hidden=qr.hidden=true;statusBar.textContent='本機收藏副本';return}
+if(location.hash==='#'+id)route();else location.hash=id}
+function showGuest(p,id){
+if(!valid(p.data)||!Number.isInteger(p.r)||!people[p.r]||!Number.isInteger(p.t)||!styles[p.t]||typeof p.pic!=='string'||p.pic&&!/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(p.pic))throw Error()
+remote=id;guest=p.data;remotePic=p.pic;r=p.r;choose(p.t);if(id)refreshItem(id,p)}
+async function route(){
+let ticket=++epoch,h=location.hash.slice(1)
+remote='';remotePic='';guest=null;busy.hidden=true;share.hidden=false
+if(!h.startsWith('c/'))return init()
+waitFor('讀取最新名片…')
+try{if(!/^c\/[0-9a-f-]{36}\/[0-9a-f]{64}$/.test(h))throw Error()
+let [,cid,k]=h.split('/'),body=await rpc('read',{cid})
+if(ticket!==epoch)return
+if(!body){removeItem(h);return waitFor('名片已撤回或不存在。')}
+let p=await crypt(k,body,true);if(ticket!==epoch)return;showGuest(p,h);busy.hidden=true
+}catch{if(ticket===epoch)waitFor('無法開啟，請確認網路與連結是否完整。')}}
+homeBtn.onclick=()=>{location.replace(location.pathname)}
+onhashchange=route
+window.addEventListener("pageshow",e=>{if(e.persisted&&remote)route()})
+route()
 </script></html>
