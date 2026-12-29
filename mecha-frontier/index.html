@@ -16,9 +16,11 @@ body:has(#benchUI:not([hidden])) :is(header,footer,#msg){display:none}
 @media(orientation:portrait){#tools button{padding:10px 6px;font-size:13px;margin:2px}}
 @media(max-height:550px){#top8{right:auto;width:21%}#bottom8{left:auto;width:21%}#ids8{max-height:33vh}#tools{bottom:28px}#tools button{padding:6px}}
 #turn9 button{padding:10px 11px;margin:2px}#angle9{white-space:pre;font:bold 14px monospace}#launch9{background:#ffb732;color:#172333}#launch9:disabled{opacity:.45}#ids8{max-height:9vh}#bottom8{bottom:1%}#top8{top:1%}@media(max-height:550px){#turn9 button{padding:6px}#ids8{max-height:22vh}#bottom8 button{padding:6px}#bottom8{width:24%}}@media(orientation:portrait){#tools button{padding:8px 5px;font-size:12px}}
+html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-touch-callout:none}canvas,#press10{touch-action:none!important}#progress10{height:8px;accent-color:#76f6df;width:140px}#angle9{font:700 13px system-ui}#axis9 button{padding:9px 13px}#ids8{overscroll-behavior:contain}#bottom8{pointer-events:none}#bottom8 button,#ids8{pointer-events:auto}#press10:active{background:#69eace}
+@media(max-height:550px){#bottom8{width:26%;bottom:2%}#axis9 button,#bottom8 button{font-size:12px;padding:6px}#ids8{max-height:16vh}#progress10{width:90%}}
 </style><body><script src="engine.js">
-</script><header><div><small id=tag>MF–01 / V0.9</small><h1 id=title1>機甲紀元</h1></div><div><button id=sound>音效 開</button> <button id=reset>↺ 復位</button></div></header>
-<div id=msg></div><div id=spot hidden>＋</div><div id=grip hidden></div><section id=fight hidden><div id=hud>我方 <progress id=mine max=100></progress>　<progress id=foe max=120></progress> 敵方<div id=status></div></div><div id=pad><button id=back>機庫</button><button id=again>重戰</button><br><button id=left>◀</button><button id=right>▶</button>　<button id=leap></button><button id=strike class=hot></button></div></section><section id=benchUI hidden><div id=top8><select id=chap8></select> <button id=close8>回機庫</button><div id=desc8></div></div><div id=bottom8>拖空白旋轉視角 · 每格 45°<div id=axis9><div id=angle9></div><div id=turn9></div></div><div id=ids8></div><button id=solo8>全部拆開</button> <button id=launch9>出擊</button></div></section><footer><div id=tools><button id=fine>逐件拆裝</button><button id=duel>鐵甲擂台</button><button id=manual>手動組裝</button><button id=dress>自由換裝</button></div><div id=rack hidden></div><button id=exit hidden>離開組裝</button><div id=info></div><nav id=bar></nav> <button id=go class=hot></button></footer>
+</script><header><div><small id=tag>MF–01 / V1.0</small><h1 id=title1>機甲紀元</h1></div><div><button id=sound>音效 開</button> <button id=reset>↺ 復位</button></div></header>
+<div id=msg></div><div id=spot hidden>＋</div><div id=grip hidden></div><section id=fight hidden><div id=hud>我方 <progress id=mine max=100></progress>　<progress id=foe max=120></progress> 敵方<div id=status></div></div><div id=pad><button id=back>機庫</button><button id=again>重戰</button><br><button id=left>◀</button><button id=right>▶</button>　<button id=leap></button><button id=strike class=hot></button></div></section><section id=benchUI hidden><div id=top8><select id=chap8></select> <button id=close8>回機庫</button><div id=desc8></div></div><div id=bottom8><div id=axis9><div id=angle9></div><progress id=progress10 max=1></progress><div id=turn9></div><button id=zero10>回正</button> <button id=press10 class=hot>按住壓入</button></div><div id=ids8></div><button id=solo8>全部拆開</button> <button id=launch9>出擊</button></div></section><footer><div id=tools><button id=fine>逐件拆裝</button><button id=duel>鐵甲擂台</button><button id=manual>手動組裝</button><button id=dress>自由換裝</button></div><div id=rack hidden></div><button id=exit hidden>離開組裝</button><div id=info></div><nav id=bar></nav> <button id=go class=hot></button></footer>
 <script>
 const T=THREE,$=id=>document.getElementById(id),r=new T.WebGLRenderer({alpha:true,antialias:true}),c=r.domElement,S=new T.Scene,C=new T.OrthographicCamera(-5,5,5,-5,.1,120)
 document.body.prepend(c);r.setPixelRatio(Math.min(devicePixelRatio,1.7))
@@ -111,7 +113,7 @@ C.up.set(0,1,0);if(battle)C.position.set(0,5,30);else if(play)C.position.set(0,2
 C.lookAt(0,0,0);C.setViewOffset(innerWidth,innerHeight,0,innerHeight*(innerHeight<540?.044:.036),innerWidth,innerHeight);C.updateProjectionMatrix()}
 onresize=()=>{r.setSize(innerWidth,innerHeight);camera()};onresize()
 function ui(){
-$('tag').textContent=play?'01 / MIDNIGHT DESK':'MF–01 / V0.9'
+$('tag').textContent=play?'01 / MIDNIGHT DESK':'MF–01 / V1.0'
 $('title1').textContent=play?'午夜書桌':'機甲紀元'
 $('reset').textContent=play?'↺ 重玩':'↺ 復位'
 $('bar').replaceChildren()
@@ -147,11 +149,11 @@ if(i===2&&open&&bot.position.x>-.8&&bot.position.x<1){say("先讓本體離開閘
 active=i;ui()}
 let ring=mesh(world,new T.RingGeometry(.99,1.08,48),F,0,.29,0);ring.rotation.x=-Math.PI/2
 let ray=new T.Raycaster(),pt=new T.Vector3(),touch=new Map(),gap
-c.onpointerdown=e=>{if(manual)return;c.setPointerCapture(e.pointerId);touch.set(e.pointerId,e);drag={x:e.clientX,y:e.clientY,m:0};if(touch.size===2)gap=dist()}
+c.onpointerdown=e=>{if(manual||selected&&bench.visible)return;c.setPointerCapture(e.pointerId);touch.set(e.pointerId,e);drag={x:e.clientX,y:e.clientY,m:0};if(touch.size===2)gap=dist()}
 function dist(){let [a,b]=touch.values();return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
 c.onpointermove=e=>{if(!drag||play)return;touch.set(e.pointerId,e);if(touch.size===2){let d=dist();scale(gap/d);gap=d;drag.m=100;return}
 let dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;yaw+=dx*.012;pitch=Math.max(-.65,Math.min(1.3,pitch+dy*.01));camera()}
-function scale(q){if(!play&&!manual){zoom=Math.max(.54,Math.min(1.65,zoom*q));camera()}}
+function scale(q){if(!play&&!manual&&!selected){zoom=Math.max(.54,Math.min(1.65,zoom*q));camera()}}
 c.onwheel=e=>scale(Math.exp(e.deltaY*.001))
 c.onpointercancel=()=>{touch.clear();drag=null}
 c.onpointerup=e=>{touch.delete(e.pointerId);if(!drag||drag.m>8){drag=null;return}drag=null;ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},C)
@@ -301,13 +303,13 @@ function idle(t){
  for(let i of [4,7,5,8]){parts[i].position.y=parts[i].home.y+.045*breath;parts[i].rotation.x=-.09+.05*breath}
 }
 function arena(){
- mode(false);equip9();battle=true;lab.visible=false;pit.visible=true;pit.add(bot);bot.scale.setScalar(.49);camera()
+ mode(false);equip9();mount10();battle=true;lab.visible=false;pit.visible=true;pit.add(bot);bot.scale.setScalar(.49);camera()
  x=-3.8;ex=3.8;hp=100;eh=120;v=jump=atk=step=impact=stun=land=elapsed=hitTime=0;next=2.6;shot=charging=ended=false;dir=1
  $('tag').textContent='02 / IRON DECK';$('title1').textContent='鐵甲擂台';$('reset').textContent='↺ 重戰';controls.hidden=false
  $('strike').textContent=weapon===1?'雙焰斬':weapon===2?'炎輪擊':gear[1]?'磁力爪':'重拳';$('leap').textContent=gear[2]?'噴射跳':'跳躍'
 }
-function leave(){battle=false;heldWeapon.visible=false;for(let m of pack.children)m.visible=true;rig();pit.visible=false;controls.hidden=true;resetPose()}
-$('duel').onclick=()=>{weapon=0;arena()};$('back').onclick=()=>mode(false);$('again').onclick=arena
+function leave(){restore10();battle=false;heldWeapon.visible=false;for(let m of pack.children)m.visible=true;rig();pit.visible=false;controls.hidden=true;resetPose()}
+$('duel').onclick=()=>{weapon=0;carry=false;arena()};$('back').onclick=()=>mode(false);$('again').onclick=arena
 $('reset').onclick=()=>battle?arena():mode(play)
 for(let id of ['left','right','leap','strike']){
  let el=$(id);el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);keys.add(id)}
@@ -636,14 +638,14 @@ for(let w of [1,2]){
  }
 }
 const pool=[...catalog,...recipes.flat()]
-function list8(){return chapter>9?recipes[chapter-10]:catalog.filter(o=>chapter===7?!o.name.includes('選配'):o.ch===chapter)}
+function list8(){return chapter>9?recipes[chapter-10]:catalog.filter(o=>chapter===7?(o.name==='握拳'? !catalog.some(v=>v.ch===o.ch&&v.name.includes('開掌')&&!v.apart):o.name.includes('開掌')?!o.apart:!o.name.includes('選配')):o.ch===chapter)}
 function center8(){return new V([0,0,-1.5,1.5,-.65,.65,0,0,0,0,0,0][chapter],[1.85,0,-.6,-.6,-1.87,-1.87,-.96,0,.4,0,0,0][chapter],0)}
 function target(o){
  let pos=o.origin.clone().sub(center8())
  if(chapter===9)pos.set(o.id==='C7'?-.22:.22,0,0)
  return pos
 }
-function clean9(g){for(let m of [...g.children])g.remove(m)}
+function clean9(g){let first=g.children[0];for(let m of [...g.children]){if(g===guide||g===rack9&&m!==first)m.traverse(x=>{if(x.isMesh){x.geometry.dispose();x.material.dispose()}});g.remove(m)}}
 function equip9(){
  clean9(heldWeapon);heldWeapon.visible=!!weapon
  for(let m of pack.children)if(m.name==='C9'||m.name==='C10'||m.material?.color.getHex()===0xff4915||m.material?.color.getHex()===0xff5612)m.visible=!weapon
@@ -658,78 +660,182 @@ function pivot(o){
  return b.getCenter(new V())
 }
 let mid9=new V(),aim9=new V(),ghostMat=new T.MeshBasicMaterial({color:0x68edff,transparent:true,opacity:.24,depthWrite:false})
+const sideCam=new T.OrthographicCamera(-1.56,1.56,1.08,-1.08,.01,40)
+sideCam.position.set(12,0,.25);sideCam.lookAt(0,0,.25);sideCam.layers.set(2)
+function side10(){
+ let w=Math.min(146,innerWidth*.31),h=w*.69,x=innerWidth-w-10,y=innerHeight*.70-h*.5
+ if(innerHeight<550){x=12;y=18}
+ r.setScissorTest(true);r.setScissor(x,y,w,h);r.setViewport(x,y,w,h)
+ r.setClearColor(0x10263a,1);r.render(S,sideCam);r.setClearColor(0,0);r.setScissorTest(false);r.setViewport(0,0,innerWidth,innerHeight)
+}
+let doublePin=false;let press=false,depth=0,kind='',axis='move',fitRadius=.22,travel=.59,tilt=0,view9=null,installed=new Set(),carry=false
+const modes=['平移','自由轉','X','Y','Z']
+function tool9(k){
+ axis=k;[...$('turn9').children].forEach((el,j)=>el.className=j===k?'on':'')
+}
+modes.forEach((name,k)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>tool9(k);$('turn9').append(b)})
+function click10(){
+ if(!sound||!ac)return
+ for(let [delay,hz,len] of [[0,2400,.027],[.046,690,.065],[.053,126,.12]]){
+ let t=ac.currentTime+delay,osc=ac.createOscillator(),vol=ac.createGain()
+ osc.type=hz>1000?'square':'triangle';osc.frequency.setValueAtTime(hz,t);osc.frequency.exponentialRampToValueAtTime(hz*.31,t+len)
+ vol.gain.setValueAtTime(hz>1000?.04:.2,t);vol.gain.exponentialRampToValueAtTime(.0001,t+len)
+ osc.connect(vol);vol.connect(ac.destination);osc.start(t);osc.stop(t+len)}
+ navigator.vibrate?.([12,35,18])
+}
 function pick9(o){
- selected=o;moving=null;preview=false;clean9(rack9);clean9(guide)
+ selected=o;moving=null;press=false;depth=0;drag=null;touch.clear();clean9(rack9);clean9(guide)
  if(o){
- mid9=pivot(o);aim9=target(o).add(mid9)
- for(let g of [rack9,guide]){
- let m=o.obj.clone();m.position.copy(mid9).negate();m.visible=true;g.add(m)
- if(g===guide)m.traverse(x=>{if(x.isMesh)x.material=ghostMat})
- let key=group(g);let disc9=mesh(key,new T.TorusGeometry(.34,.044,8,32),g===guide?F:Y,0,0,0)
- box(key,g===guide?F:Y,0,.42,0,.12,.24,.09);box(key,g===guide?F:Y,.32,-.16,.1,.18,.1,.12)
- key.traverse(x=>{if(x.isMesh){x.material.depthTest=false;x.material.transparent=true;x.renderOrder=10}})
+ doublePin=['A4','A6','C5','C6','C7','C8'].includes(o.id);kind=o.id.startsWith('PC')||/^(A1|A2|A12|A13|A3|A5)$/.test(o.id)?'球頭':/^(B1|A4|A6|C5|C6|A9|A14|C1)$/.test(o.id)?'方榫':'圓柱'
+ fitRadius=kind==='球頭'?.23:kind==='方榫'?.195:.17
+ let model=cloneCentered(o);
+ let rotation=/^(A1|A2|A12|A13|C2|C3|A3|A5|C4-左|C4-右|PC-D|PC-E)$/.test(o.id)?-Math.PI/2:/^(A6|C5|A15|C9|C10)$/.test(o.id)?Math.PI:0
+ if(chapter<10)model.rotation.x=rotation;
+ model.visible=true;model.children[0].visible=true
+ let size=new T.Box3().setFromObject(model).getSize(new V())
+ let factor=2.25/Math.max(...size.toArray());model.scale.setScalar(factor);model.position.z=.26+size.z*factor/2;rack9.add(model)
+ let pin=group(rack9);pin.rotation.x=Math.PI/2
+ disc(pin,gun,0,.31,0,.32,.23)
+ if(kind==='方榫')box(pin,Y,0,-.1,0,fitRadius*2,.74,.25,.022)
+ else{disc(pin,Y,0,-.105,0,kind==='球頭'?.135:fitRadius,.74);if(kind==='球頭')dome(pin,Y,0,-.28,0,.23,.23,.23)}
+ const sq=kind==='方榫',r0=fitRadius+.036
+ let sh=new T.Shape();sh.absarc(0,0,.53,0,Math.PI*2,false);let hole=new T.Path()
+ if(sq){hole.moveTo(-r0,-.16);hole.lineTo(-r0,.16);hole.lineTo(r0,.16);hole.lineTo(r0,-.16);hole.closePath()}else hole.absarc(0,0,r0,0,Math.PI*2,true)
+ sh.holes.push(hole)
+ mesh(guide,new T.ExtrudeGeometry(sh,{depth:.66,bevelEnabled:false}),B,0,0,-.66)
+ let rim=mesh(guide,new T.TorusGeometry(.49,.027,6,40),F,0,0,.01)
+ box(guide,F,0,.57,.02,.085,.18,.05)
+ let mark=group(rack9);mark.position.z=3
+ for(let m of [mesh(mark,new T.TorusGeometry(.49,.023,6,40),Y,0,0,0),box(mark,Y,0,.57,0,.085,.18,.05)]){
+ m.renderOrder=8;m.material.depthTest=false;m.material.transparent=true;m.material.opacity=.85}
+ guide.position.set(0,0,0);rack9.position.set(-1.09,.72,.94);rack9.rotation.set(0,0,((pool.indexOf(o)%5)+1)*.33)
+ if(doublePin){
+ let twin=pin.clone();pin.position.x=-.53;twin.position.x=.53;rack9.add(twin)
+ for(let m of [...guide.children]){let second=m.clone();m.position.x-=.53;second.position.x+=.53;guide.add(second)}
+ twin.traverse(m=>m.layers.enable(2))
  }
- guide.position.copy(aim9);rack9.position.copy(aim9);rack9.position.x+=aim9.x>0?-1.8:1.8;rack9.position.y+=aim9.y>0?-1.1:1.1
- angle=[0,0,0];angle[catalog.indexOf(o)<0?2:catalog.indexOf(o)%3]=90
+ for(let obj of [guide,pin])obj.traverse(m=>m.layers.enable(2))
+ for(let l of S.children)if(l.isLight)l.layers.enable(2)
+ tool9(0)
  }
  refresh9()
 }
-function turn9(){
- rack9.rotation.set(...angle.map(a=>a*rad))
- $('angle9').textContent=angle.map((a,i)=>'XYZ'[i]+a+'°').join('  ')
+function turn9(){}
+function contact10(){
+ const sq=kind==='方榫',r0=fitRadius+.036
+ let worst=-1,q=rack9.quaternion
+ for(let offset of doublePin?[-.53,.53]:[0])for(let z of [-.47,-.28,.035]){
+ let r=kind==='球頭'&&z!==-.28?.135:fitRadius
+ for(let j=0;j<(sq?4:12);j++){
+ let a=j*Math.PI/6,p=new V(offset+(sq?(j%2?r:-r):r*Math.cos(a)),sq?(j<2?-.125:.125):r*Math.sin(a),z).applyQuaternion(q)
+ let x=p.x-offset+rack9.position.x,y=p.y+rack9.position.y
+ worst=Math.max(worst,sq?Math.max(Math.abs(x)-r0,Math.abs(y)-.16):Math.hypot(x,y)-r0)
+ }}
+ return worst
 }
+function draw8(dt){
+ if(!selected){bench.rotation.y=yaw;r.render(S,C);return}
+ let p=rack9.position,d=Math.hypot(p.x,p.y),err=rack9.quaternion.angleTo(new T.Quaternion())/rad
+ if(!moving&&d<.17&&err<5){p.x*=Math.exp(-dt*22);p.y*=Math.exp(-dt*22)}
+ let collides=contact10()>0,blocked=collides||err>5
+ let msg=err>5?'轉正黃標':d>.16?'對準青圈':blocked?'孔緣接觸':'可壓入'
+ if(press){
+ let resistance=1+ (kind==='球頭'?6:4)*Math.exp(-((depth-.69)**2)/.015)
+ depth+=dt*1.95/resistance
+ if(blocked){depth=Math.min(depth,.464);msg=err>5?'方向錯誤，已擋住':'撞到孔緣，請平移'}
+ else msg=depth>.5?'克服阻力中':'壓入中'
+ }else depth=Math.max(0,depth-dt*3.6)
+ p.z=.94-depth*.97;if(blocked&&depth>=.464)p.z=.49
+ $('angle9').textContent=(doublePin?'雙':'')+kind+' · 偏角 '+err.toFixed(1)+'° · '+msg
+ $('progress10').value=depth
+ if(depth>=1&&!blocked){click10();fit9()}
+ r.render(S,C);if(selected)side10()
+}
+const hold10=$('press10')
+hold10.onpointerdown=e=>{e.preventDefault();hold10.setPointerCapture(e.pointerId);press=true;beep('motor')}
+hold10.onlostpointercapture=hold10.onpointercancel=hold10.onpointerup=()=>press=false
+window.addEventListener('blur',()=>{press=false;moving=null})
+for(let type of ['touchstart','touchmove'])c.addEventListener(type,e=>{if(e.cancelable)e.preventDefault()},{passive:false})
+c.addEventListener('pointerdown',e=>{
+ if(!bench.visible||!selected||moving||press)return
+ e.preventDefault();c.setPointerCapture(e.pointerId);moving={id:e.pointerId,x:e.clientX,y:e.clientY,mode:axis}
+})
+c.addEventListener('pointermove',e=>{
+ if(!moving||moving.id!==e.pointerId||!selected)return
+ e.preventDefault();let dx=e.clientX-moving.x,dy=e.clientY-moving.y;moving.x=e.clientX;moving.y=e.clientY
+ let q=rack9.quaternion,p=rack9.position,k=2*C.right/innerWidth/bench.scale.x
+ if(moving.mode===0){p.x=T.MathUtils.clamp(p.x+dx*k,-2,2);p.y=T.MathUtils.clamp(p.y-dy*k,-1.8,1.8)}
+ else{
+ let amount=(Math.abs(dx)>Math.abs(dy)?dx:-dy)*.012
+ let vec=moving.mode===1?new V(dy,dx,0):new V(+(axis===2),+(axis===3),+(axis===4))
+ if(vec.lengthSq())q.premultiply(new T.Quaternion().setFromAxisAngle(vec.normalize(),moving.mode===1?Math.hypot(dx,dy)*.011:amount)).normalize()
+ }
+})
+function end10(e){if(moving?.id===e.pointerId)moving=null}
+c.addEventListener('pointerup',end10);c.addEventListener('pointercancel',end10);c.addEventListener('lostpointercapture',end10)
+$('zero10').onclick=()=>{if(selected&&!press){rack9.quaternion.identity();tool9(0)}}
 function refresh9(){
- let list=list8();for(let o of pool){o.obj.visible=list.includes(o)&&!o.apart&&o!==selected;o.obj.position.copy(target(o))}
+ let list=list8();for(let o of pool){o.obj.visible=!selected&&list.includes(o)&&!o.apart;o.obj.position.copy(target(o))}
  rack9.visible=guide.visible=!!selected;turn9()
  $('axis9').hidden=!selected
  $('ids8').replaceChildren()
  for(let o of list){let b=document.createElement('button');b.textContent=(o.apart?'':'✓')+o.id;b.className=selected===o?'hot':o.apart?'':'on';b.onclick=()=>{if(o===selected){pick9(null);return}o.apart=true;pick9(o)};$('ids8').append(b)}
  let count=list.filter(o=>!o.apart).length
- $('desc8').textContent=selected?selected.id+' '+selected.name+' · 旋轉後拖黃圈到青圈':'已裝 '+count+' / '+list.length+' · 點下方編號取件'
- $('launch9').disabled=chapter>=10&&count!==list.length
+ $('desc8').textContent=selected?selected.id+' '+selected.name+' · 平移對孔 · 轉正後長按':'已裝 '+count+' / '+list.length+' · 點下方編號取件'
+ $('launch9').disabled=!!selected||chapter>=10&&count!==list.length
  $('launch9').textContent=chapter>=10?'武器 '+(chapter===10?'A':'B')+' 出擊':'進入擂台'
  $('solo8').textContent=selected?'放回零件盤':'全部拆下'
  bench.scale.setScalar([.88,1.05,1.12,1.12,1.22,1.22,1.2,.77,.84,1.25,.98,.96][chapter])
- if(selected){yaw=-.16;pitch=.13;zoom=1;camera()}
+ if(selected){yaw=0;pitch=0;zoom=1;bench.rotation.set(0,0,0);bench.scale.setScalar(Math.min(1.36,innerHeight<550?.94:1.36));camera()}
 }
 function fit9(){
  if(!selected)return false
- let d=rack9.position.distanceTo(aim9)
- if(rack9.quaternion.angleTo(new T.Quaternion())>rad*4){$('desc8').textContent='方向錯誤 · 將 X、Y、Z 都轉回 0°';beep('hit');return false}
+ if(depth<1||contact10()>0)return false;let d=Math.hypot(rack9.position.x,rack9.position.y)
+ if(rack9.quaternion.angleTo(new T.Quaternion())>rad*5){$('desc8').textContent='方向錯誤 · 將 X、Y、Z 都轉回 0°';beep('hit');return false}
  if(d>.44){$('desc8').textContent='卡榫尚未對準 · 將黃圈移至青圈';return false}
- let o=selected;o.apart=false;if(chapter===8)for(let recipe of recipes)for(let piece of recipe)piece.apart=true;if(chapter>=10){for(let m of catalog)if(m.ch===8||m.ch===9)m.apart=true;for(let other of recipes[chapter===10?1:0])other.apart=true}
+ let o=selected;o.apart=false;if(chapter===8||chapter===9)for(let recipe of recipes)for(let piece of recipe)piece.apart=true;if(chapter>=10){for(let m of catalog)if(m.ch===8||m.ch===9)m.apart=true;for(let other of recipes[chapter===10?1:0])other.apart=true}
  if(o.ch===2||o.ch===3)for(let v of catalog)if(v.ch===o.ch&&v!==o&&((o.name==='握拳'&&v.name.includes('開掌'))||(v.name==='握拳'&&o.name.includes('開掌'))))v.apart=true
  beep('lock');pick9(null);$('desc8').textContent=o.id+' 已鎖定 · '+($('launch9').disabled?'繼續組裝':chapter>=10?'武器完成！可出擊':'選下一件');return true
 }
-function draw8(dt){bench.rotation.y=yaw;r.render(S,C)}
+
 function show8(){yaw=-.4;pitch=.22;zoom=1;camera();pick9(null)}
 $('fine').onclick=()=>{mode(false);lab.visible=false;bench.visible=true;panel8.hidden=false;show8()}
-function close9(){bench.visible=false;panel8.hidden=true;moving=null;mode(false)}
+function close9(){selected=null;press=false;bench.visible=false;panel8.hidden=true;moving=null;mode(false)}
 $('close8').onclick=close9
 cards.push('武器 A · 雙焰刃','武器 B · 炎輪槌')
 cards.forEach((s,i)=>$('chap8').add(new Option((i+1)+' '+s,i)))
 $('chap8').onchange=e=>{chapter=+e.target.value;show8()}
 $('solo8').onclick=()=>{if(!selected)for(let o of list8())o.apart=true;pick9(null)}
-$('launch9').onclick=()=>{if(chapter>=10&&list8().some(o=>o.apart))return;weapon=chapter>=10?chapter-9:0;close9();arena()}
-for(let i=0;i<3;i++)for(let d of [-1,1]){
- let b=document.createElement('button');b.textContent='XYZ'[i]+(d<0?'−':'+');b.onclick=()=>{angle[i]=(angle[i]+d*45+360)%360;turn9();if(rack9.position.distanceTo(aim9)<.44)fit9()};$('turn9').append(b)
-}
-function drag9(e){
- ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},C)
- let normal=new V(0,0,1).applyQuaternion(bench.quaternion)
- let plane=new T.Plane().setFromNormalAndCoplanarPoint(normal,bench.localToWorld(aim9.clone()))
- let p=ray.ray.intersectPlane(plane,new V())
- return p?bench.worldToLocal(p):aim9.clone()
-}
-c.addEventListener('pointerdown',e=>{
- if(!bench.visible||!selected)return
- let p=drag9(e)
- if(p.distanceTo(rack9.position)>.98&&!ray.intersectObject(rack9,true).length)return
- moving={id:e.pointerId,delta:rack9.position.clone().sub(p)};drag=null
-})
-c.addEventListener('pointermove',e=>{if(moving?.id===e.pointerId)rack9.position.copy(drag9(e)).add(moving.delta)})
-c.addEventListener('pointerup',e=>{if(moving?.id===e.pointerId){moving=null;fit9()}})
-c.addEventListener('pointercancel',()=>moving=null)
+$('launch9').onclick=()=>{if(selected||chapter>=10&&list8().some(o=>o.apart))return;weapon=chapter>=10?chapter-9:0;close9();carry=true;arena()}
 
+const mounts=[]
+function restore10(){for(let [m,was] of mounts){m.visible=was;if(m.userData.extra)m.removeFromParent()}mounts.length=0}
+function mount10(){
+ if(!carry)return
+ const anchors=[head,core,parts[4],parts[7],legs[0],legs[1],waist]
+ for(let o of catalog){
+ if(o.apart||o.ch>6||o.name.includes('開掌'))continue
+ let parent=anchors[o.ch]
+ if(o.id==='A15')parent=pack
+ if(o.id==='A10'||o.id==='A2')parent=hand
+ if(o.id==='A11'||o.id==='A1')parent=parts[8]
+ let clone=o.obj.clone();clone.position.copy(o.origin).sub(parent.home);clone.visible=false;clone.userData.extra=true
+ for(let part of parent.children)if(part.isMesh&&clone.children.some(m=>m.geometry===part.geometry))toggle(part,false)
+ parent.add(clone);toggle(clone,true)
+ }
+ function toggle(m,b){mounts.push([m,m.visible]);m.visible=b}
+ for(let k=0;k<2;k++){
+ let h=parts[k?8:5],palm=catalog.find(o=>o.ch===2+k&&o.name.includes('開掌'))
+ if(!palm.apart&&!(weapon&&k===0)){
+ for(let m of h.children)if(m.isMesh&&m.position.y<=-.25)toggle(m,false)
+ let open=palm.obj.clone();open.position.set(0,-.3,.25);open.visible=false;h.add(open);open.userData.extra=true;toggle(open,true)
+ }
+ let fx=catalog.find(o=>o.id===(k?'C8':'C7'))
+ if(!weapon&&!fx.apart){
+ let m=fx.obj.clone();m.position.set(0,-.54,.83);m.rotation.x=Math.PI/2;m.visible=false;m.userData.extra=true;h.add(m);toggle(m,true)
+ }
+ }
+ if(!weapon)for(let m of pack.children)if(m.name==='C9'||m.name==='C10')toggle(m,!catalog.find(o=>o.id===m.name).apart)
+}
 mode(false);requestAnimationFrame(tick)
 </script></body></html>
