@@ -9,7 +9,7 @@ main{max-width:620px;padding:24px 16px 60px}h1{font:900 36px system-ui;margin:24
 <section id="in"><h2>02　從備份還原</h2><p>請只選自己匯出的 JSON 檔。勾選卡帶會替換同名紀錄，檔案裡沒有的項目會保留。</p><label class="pick">選擇存檔並預覽<input id="choose" type="file" accept=".json,application/json"></label>
 <div id="preview" hidden><p id="stamp"></p><div id="rows"></div><button id="apply">匯入勾選的卡帶</button></div></section>
 <p id="msg" role="status"></p><button id="undo" hidden>復原上一次匯入</button>
-<p>只在本機讀寫。檔案可能包含玩家名稱、造型與遊戲紀錄，請妥善保存。僅能搬移遊戲已儲存的內容，行進中的戰鬥不會保存。</p><a href="./">回到遊戲目錄 →</a></main>
+<p>只在本機讀寫。檔案可能包含玩家名稱、造型與遊戲紀錄，請妥善保存。僅能搬移遊戲已儲存的內容，行進中的戰鬥不會保存。飛行紀元的飛行進度由其獨立網站管理，本頁只備份合集收藏與開啟紀錄。</p><a href="./">回到遊戲目錄 →</a></main>
 <script>
 const $=id=>document.getElementById(id),old=location.hostname.endsWith('.chatgpt.site'),dest='https://shinwei0623.github.io/ylsh-arcade/transfer.html',source='https://ylsh-arcade-vol1.workspace-036317.chatgpt.site/transfer.html'
 $('tip').textContent=old?'舊站 · 用曾經玩過遊戲的瀏覽器下載存檔，再到新站選取檔案。':'新站 · 選擇備份檔，核對每款遊戲的進度後再匯入。'
@@ -20,7 +20,8 @@ const groups=[
  ['ink','墨彩對決','mocai-fz','mocai-team3','mocai-seen','mocai-mute'],
  ['note','音符守護者','guardian-1','isles-v1','qinjian-1'],
  ['land','噶瑪蘭尼亞','kavalania-3','kav-auto'],
- ['thread','線的另一端'],['river','抓住雅博渡口'],['star','閃閃造型師','starstylist-v1']
+ ['thread','線的另一端'],['river','抓住雅博渡口'],['star','閃閃造型師','starstylist-v1'],
+ ['fly','飛行紀元 福爾摩沙（合集收藏／開啟紀錄）']
 ].map(([id,title,...rest])=>({title,keys:['deck-'+id,...rest]}))
 const keys=groups.flatMap(g=>g.keys),backup='ylsh-arcade-undo-v1',msg=t=>$('msg').textContent=t
 function current(){return Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]).filter(x=>x[1]!==null))}
