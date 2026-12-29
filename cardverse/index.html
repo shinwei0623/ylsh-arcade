@@ -5,8 +5,14 @@
 #spin,.face{display:block;position:absolute;inset:0;border-radius:24px}#spin{transform-style:preserve-3d;transition:transform .52s cubic-bezier(.2,.7,.25,1);box-shadow:0 13px 23px -11px #102b3d66}.flip{transform:rotateY(180deg)}.face{overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--bg);color:var(--fg);text-align:left;padding:22px 24px}.back{transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:space-between}.back strong{font-size:23px}.back p{line-height:1.8;margin:8px 0}.face svg{position:absolute;width:100%;height:100%;inset:0}.face b,.face em,.face span{position:relative;display:block}.face em{font:600 10px monospace;letter-spacing:2px}.face b{font:normal clamp(44px,7svh,72px)/1 Georgia;margin:5% 0 6px;letter-spacing:-2px}.face span{font-weight:650;letter-spacing:1px}.face .base{position:absolute;bottom:19px;left:23px;color:white;text-shadow:0 1px 4px #122;font-size:12px}.face:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 38%,#fff3,transparent 60%);transform:translateX(-100%);animation:glint 8s infinite;pointer-events:none}@keyframes glint{35%,100%{transform:translateX(100%)}}.float{animation:drift 6s ease-in-out infinite alternate}@keyframes drift{to{transform:translate(6px,-6px)}}
 .row button{width:46px;height:46px;font-size:22px}.row{font-size:13px;color:#516867}#themes{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:9px 0 16px}#themes button{font-size:12px;font-weight:600}#themes div{height:36px;overflow:hidden;border-radius:10px;margin-bottom:4px}#themes .on div{outline:2px solid #164842;outline-offset:2px}footer{gap:10px}footer button,dialog button{background:white;border:1px solid #d6dcd6;border-radius:15px;height:50px;font-weight:bold;flex:1}#share,dialog button{background:#143f3c;color:white;flex:1.6}dialog{width:min(90%,340px);border:none;border-radius:24px;text-align:center;color:inherit}dialog::backdrop{background:#102728aa}canvas{width:225px;max-width:100%;image-rendering:pixelated}dialog button,input{width:100%}input{padding:10px;margin-bottom:12px;font-size:16px}h3{margin:6px}#note{text-align:center;font-size:13px;margin:8px}
 @media(prefers-reduced-motion:reduce){*,:after{animation:none!important;transition:none!important}}
-#editor input,#editor textarea{user-select:text;-webkit-user-select:text;min-height:48px}#editor textarea{min-height:110px}#modal input{min-height:48px}</style>
-<header><div><i></i>CardVerse</div><small>v0.4</small><button id="cloudBtn">登入同步</button><button id="shelf">收藏夾</button></header><style>#account4{font-size:15px}#account4 input,#account4 textarea{font:16px Arial;min-height:48px}#account4 button:disabled{opacity:.45}#cloudBtn{height:42px;font-size:14px;font-weight:bold;color:#184f48}#cloudState{font-size:12px;text-align:center}#msg4{font-weight:bold;color:#90531b}</style>
+#editor input,#editor textarea{user-select:text;-webkit-user-select:text;min-height:48px}#editor textarea{min-height:110px}#modal input{min-height:48px}#spin{transition:transform .56s cubic-bezier(.34,.04,.19,1);transform:rotateY(0deg)}
+#spin.flip{transform:rotateY(180deg)}
+.face.back{background:radial-gradient(ellipse at 100% 105%,var(--accent) -95%,transparent 65%),var(--bg)}
+.face.back:after{content:"";position:absolute;right:22px;bottom:24px;width:48px;height:9px;background:repeating-linear-gradient(115deg,var(--fg) 0 1px,transparent 1px 5px);opacity:.6}
+#stage{translate:var(--slide,0px) 0}
+@media(prefers-reduced-motion:reduce){#stage{transform:none}}
+</style>
+<header><div><i></i>CardVerse</div><small>v0.4.1</small><button id="cloudBtn">登入同步</button><button id="shelf">收藏夾</button></header><style>#account4{font-size:15px}#account4 input,#account4 textarea{font:16px Arial;min-height:48px}#account4 button:disabled{opacity:.45}#cloudBtn{height:42px;font-size:14px;font-weight:bold;color:#184f48}#cloudState{font-size:12px;text-align:center}#msg4{font-weight:bold;color:#90531b}</style>
 <div id="cloudState">本機模式 · 未同步</div>
 <dialog id="account4"><h3>私人雲端同步</h3><p id="msg4"></p><p id="provider4"></p>
 <div id="unsigned"><button id="login4">使用 Google 登入</button>
@@ -83,7 +89,18 @@ if(t===5)scene+=rep(16,i=>{let x=i*24,y=199+Math.cos(i*4)*32+i*3;return path('M'
 if(t===7)scene+=box(25,269,300,85,'#b96241')+rep(2,j=>rep(12,i=>box(32+i*24,277+j*36,16,26,bg)+box(35+i*24,281+j*36,10,22,dark)))+box(19,258,315,11,dark)+box(134,219,81,135,bg)+path('M123 231L174 196L226 231Z')+circle(174,241,13,dark)+circle(174,241,11,'white')+path('M174 232v9l6 3','none',dark,2)+rep(3,i=>path('M'+(142+i*23)+' 350v-62a10 10 0 0 1 20 0v62Z'))+rep(12,i=>circle(i%2?335-i*2:i*4,279+i*7,25,i%3?dark:c))+path('M0 342Q100 360 350 340V400H0')
 if(t===4)scene=rep(25,i=>path('M175 244L'+(i*52-450)+' 400M0 '+(244+i*i/3)+'H350','none',c,.7))+'<g class="float">'+rep(12,i=>'<g transform="translate(240 202) rotate('+i*5+')">'+path('M0 -94L81 -47V47L0 94L-81 47V-47Z','none',i%2?a:c)+'</g>')+path('M240 155l41 24v46l-41 24 -41 -24v-46Z M199 179l41 24 41 -24M240 203v46',bg,a,2)+'</g>'
 if(t===6)scene=rep(60,i=>box(i*83%350,i*i*13%280,2,2,'white'))+rep(12,i=>box(260-Math.round(Math.sin(i*.27)*6)*7,117+i*7,14*Math.round(Math.sin(i*.27)*6),6,a))+rep(35,i=>box(i*10,256+Math.round(Math.cos(i/3)*5)*8,10,200,c))+rep(19,i=>{let y=256+i*77%76;return box(i*19,y,19,150,dark)+box(i*19+4,y+8,5,7,a)})+rep(11,i=>box(i*32,345,31,7,'#77fcd4'))+['00111100','01111110','11000011','11011011','01111110','10111101','00100100','01100110'].map((r,y)=>rep(8,x=>r[x]=='1'?box(70+x*7,289+y*7,7,7,a):'')).join('')
-return '<svg aria-hidden="true" viewBox="0 0 350 400" preserveAspectRatio="none"><defs><radialGradient id="orb" cx=".3" cy=".2" r=".85"><stop stop-color="white"/><stop offset=".3" stop-color="'+a+'"/><stop offset=".8" stop-color="'+c+'"/><stop offset="1" stop-color="white"/></radialGradient><linearGradient id="shade" x2="0" y2="1"><stop stop-color="'+dark+'" stop-opacity="0"/><stop offset="1" stop-color="'+dark+'"/></linearGradient></defs>'+scene+box(0,310,350,90,'url(#shade)')+'</svg>'}
+const ink=(d,col=fg,w=1)=>path(d,'none',col,w)
+const star=(x,y,k)=>path('M'+x+' '+y+'q0 '+k+' '+k+' '+k+'q-'+k+' 0 -'+k+' '+k+'q0 -'+k+' -'+k+' -'+k+'q'+k+' 0 '+k+' -'+k,fg)
+if(t===0)scene+=rep(24,i=>circle(189+i*73%150,28+i*61%265,i%3*.45+.4,fg))+star(217,98,9)+star(312,235,6)+ink('M201 164C99 237 321 253 347 147','#dcffff',1.4)
+if(t===1)scene+=ink('M23 160V272L74 323H144M208 39H299L327 67V133',a)+rep(32,i=>'<g transform="rotate('+i*11.25+' 245 245)">'+ink('M245 194V'+(i%4?190:183),a)+'</g>')+star(263,223,8)+star(301,54,5)
+if(t===2)scene+=rep(4,i=>ink('M'+(180+i*22)+' '+(143+i*9)+'h'+(110-i*16),bg,4))+path('M210 252h95l-14 9h-68Z')+path('M252 201v48h-31Z',bg)+path('M256 211v38h27Z',dark)+rep(15,i=>circle(35+i*19,254+Math.sin(i)*10,i%3+1,bg))
+if(t===3)scene+=rep(24,i=>ink('M'+(37+i*71%251)+' '+(267+i*23%53)+'h'+(6+i%6*5),bg,.9))+path('M121 286q27 6 58 -1l-9 7h-38Z')+circle(148,273,3,dark)+path('M142 285l6-10 8 10Z')+ink('M155 279l16 20',dark,1.6)+box(307,61,14,25,a)+ink('M310 65h8v7h-8v9h8v-6',bg,1.5)
+if(t===4)scene+=rep(6,i=>{let y=169+i*9,x=51+i*13;return ink('M'+x+' '+y+'h39l25 25h41',i%2?a:c)+circle(x,y,2,a)})+rep(14,i=>box(220+i*7,48,3,i%3?5:10,a))
+if(t===5)scene+=path('M184 351Q270 315 216 286Q191 269 238 254Q208 272 233 282Q299 307 249 351',bg)+box(132,270,64,42,'#bc5532')+box(176,246,9,23,dark)+path('M120 274l44-34 44 34Z')+box(143,282,13,15,bg)+box(169,281,15,31,dark)+rep(3,i=>circle(180+i*6,237-i*12,3+i,bg))
+if(t===6)scene+=rep(3,i=>box(186+i*16,301-i*12,10,12,'#ffb443')+box(188+i*16,301-i*12,5,9,'#fff3ac'))+rep(9,i=>box(204+i*13,62,9,6,i<7?'#77fcd4':c))+rep(6,i=>box(25+i*44,205+i%3*8,12,3,fg))
+if(t===7)scene+=rep(13,i=>path('M'+(25+i*23)+' 269l10 15 10 -15Z',[a,'#d65339',bg][i%3]))+path('M209 118l110-40 -39 60 -23-16 -14 14 -1-20Z','white')+path('M242 116l77-38 -62 44 -14 14Z','#92bcb0')+'<path d="M80 200Q130 138 224 127" stroke="'+dark+'" fill="none" stroke-dasharray="4 5"/>'
+scene='<rect width="350" height="400" fill="url(#sky41)"/>'+scene
+return '<svg aria-hidden="true" viewBox="0 0 350 400" preserveAspectRatio="none"><defs><radialGradient id="sky41" cx=".84" cy=".51" r=".7"><stop stop-color="'+a+'" stop-opacity=".4"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient><radialGradient id="orb" cx=".3" cy=".2" r=".85"><stop stop-color="white"/><stop offset=".3" stop-color="'+a+'"/><stop offset=".8" stop-color="'+c+'"/><stop offset="1" stop-color="white"/></radialGradient><linearGradient id="shade" x2="0" y2="1"><stop stop-color="'+dark+'" stop-opacity="0"/><stop offset="1" stop-color="'+dark+'"/></linearGradient></defs>'+scene+box(0,310,350,90,'url(#shade)')+'</svg>'}
 let r=0,t=7,choices=people.map(p=>p[6])
 const base='https://shinwei0623.github.io/ylsh-arcade/cardverse/#'
 roles.innerHTML=people.map((p,i)=>'<button onclick="selectRole('+i+')">'+p[0]+'</button>').join('')
@@ -92,7 +109,7 @@ function selectRole(i){if(guest)return;r=(i+4)%4;choose(choices[r])}
 function mark(el,k){Array.from(el.children).forEach((b,i)=>{b.classList.toggle('on',i===k);b.setAttribute('aria-pressed',i===k)})}
 function choose(i){
 choices[r]=t=i;let [n,role,org,en,bio,tags]=people[r], [name,b,f]=styles[t]
-mark(roles,r);mark(themes,t);spin.style.transition='none';spin.className='';spin.style.setProperty('--bg',b);spin.style.setProperty('--fg',f)
+mark(roles,r);mark(themes,t);spin.style.transition='none';spin.className='';spin.style.setProperty('--accent',styles[t][3]);spin.style.setProperty('--bg',b);spin.style.setProperty('--fg',f)
 spin.innerHTML='<span class="face">'+art(t)+'<em>0'+(r+1)+'　/　'+en+'</em><b>T231</b><span>'+role+'</span><span class="base">'+org+'</span></span><span class="face back"><em>T231　/　'+en+'</em><strong>'+role+'</strong><p>'+bio+'</p><span>'+tags+'</span><em>YILAN　·　TAIWAN</em></span>'
 spin.offsetWidth;spin.style.transition='';updateHint();count.textContent=name+'　0'+(t+1)+' / 08';note.textContent=''
 personalize();if(!guest)try{store4.setItem("cv.theme."+r,t)}catch{}decorate();if(!guest&&location.protocol.startsWith('http'))history.replaceState(null,'','#'+r+t)
@@ -100,10 +117,34 @@ personalize();if(!guest)try{store4.setItem("cv.theme."+r,t)}catch{}decorate();if
 function updateHint(){if(guest){hint.textContent='收到的名片 · 點一下翻面';return}hint.textContent=(r+1)+' / 4　左右滑換身分 · 點一下'+(spin.className?'回正面':'翻面')}
 prev.onclick=()=>selectRole(r-1);next.onclick=()=>selectRole(r+1)
 let start,block=0
-stage.onpointerdown=e=>{start=[e.clientX,e.clientY];stage.setPointerCapture(e.pointerId)}
-stage.onpointercancel=()=>start=null
-stage.onpointerup=e=>{if(!start)return;let x=e.clientX-start[0],y=e.clientY-start[1];start=null;if(Math.abs(x)>35&&Math.abs(x)>Math.abs(y)){block=Date.now()+320;selectRole(r+(x<0?1:-1))}}
-stage.onclick=e=>{if(e.detail&&Date.now()<block)return;spin.classList.toggle('flip');updateHint()}
+const motionOK=()=>!matchMedia('(prefers-reduced-motion:reduce)').matches
+let slideAnim,frame,lift
+stage.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return
+ slideAnim?.cancel();start={x:e.clientX,y:e.clientY,id:e.pointerId,time:performance.now(),dx:0};stage.setPointerCapture(e.pointerId)
+}
+stage.addEventListener('pointermove',e=>{
+ if(!start||e.pointerId!==start.id||guest)return
+ let x=e.clientX-start.x,y=e.clientY-start.y
+ if(!start.drag&&Math.abs(x)>8&&Math.abs(x)>Math.abs(y)*1.25)start.drag=true
+ if(!start.drag||!motionOK())return
+ start.dx=Math.tanh(x/145)*68
+ if(!frame)frame=requestAnimationFrame(()=>{frame=0;if(start)stage.style.setProperty('--slide',start.dx+'px')})
+})
+function release(e,cancel=false){
+ if(!start||e.pointerId!==start.id)return
+ const d=start,x=e.clientX-d.x,y=e.clientY-d.y
+ start=null;cancelAnimationFrame(frame);frame=0;stage.style.removeProperty('--slide')
+ const pass=!cancel&&!guest&&Math.abs(x)>Math.abs(y)*1.2&&(Math.abs(x)>35||(Math.abs(x)>21&&performance.now()-d.time<160))
+ if(cancel||d.drag||pass||Math.hypot(x,y)>12)block=Date.now()+300
+ else block=0
+ if(pass){lift?.cancel();selectRole(r+(x<0?1:-1))}
+ if((pass||d.dx)&&motionOK())slideAnim=stage.animate([{translate:(pass?-Math.sign(x)*52:d.dx)+'px 0',opacity:pass?.76:1},{translate:'0px 0',opacity:1}],{duration:225,easing:'cubic-bezier(.19,.8,.3,1)'})
+}
+stage.onpointerup=e=>release(e)
+stage.onpointercancel=stage.onlostpointercapture=e=>release(e,true)
+stage.onclick=e=>{if(e.detail&&Date.now()<block)return;spin.classList.toggle('flip');updateHint()
+ if(motionOK()){lift?.cancel();lift=spin.animate([{scale:'1'},{scale:'.945',offset:.42},{scale:'1'}],{duration:540})}}
 function init(){choices=choices.map((v,j)=>loadJSON('cv.theme.'+j,v));t=choices[r];let h=location.hash;guest=null;if(/^#[0-3][0-7](~|$)/.test(h)){r=+h[1];t=+h[2];if(h[3]==='~'){try{let x=JSON.parse(decodeURIComponent(h.slice(4)));if(!valid(x))throw Error();guest=x}catch{document.body.textContent='名片連結不完整，請向對方索取完整連結。';return}}}choose(t)}
 onhashchange=init
 const names=['姓名／暱稱','職稱','單位','自我介紹','專長／興趣','電話','Email','網站'],limits=[10,18,22,65,22,24,80,120]
@@ -154,7 +195,7 @@ let active=false,origin=null
 function tilt(x,y){x=Math.max(-1,Math.min(x,1));y=Math.max(-1,Math.min(y,1))
 for(let [k,v] of Object.entries({rx:-6*y+'deg',ry:8*x+'deg',dx:-5*x+'px',dy:-5*y+'px',tx:4*x+'px',ty:4*y+'px',gx:50+x*44+'%',gy:50+y*44+'%'}))stage.style.setProperty('--'+k,v)}
 function sensor(e){if(!active||e.beta==null||e.gamma==null)return;origin??=[e.gamma,e.beta];tilt((e.gamma-origin[0])/24,(e.beta-origin[1])/24)}
-stage.onpointermove=e=>{if(active&&!origin){let b=stage.getBoundingClientRect();tilt(2*(e.clientX-b.left)/b.width-1,2*(e.clientY-b.top)/b.height-1)}}
+stage.onpointermove=e=>{if(!start&&active&&!origin){let b=stage.getBoundingClientRect();tilt(2*(e.clientX-b.left)/b.width-1,2*(e.clientY-b.top)/b.height-1)}}
 stage.onpointerleave=()=>{if(!origin)tilt(0,0)}
 light.onclick=async()=>{active=!active;origin=null;light.setAttribute('aria-pressed',active);light.textContent=active?'關閉光影':'傾斜光影';removeEventListener('deviceorientation',sensor);tilt(0,0);note.textContent=''
 if(!active)return
@@ -1683,7 +1724,7 @@ o.live=true;o.copy=JSON.stringify(p);store4.setItem(ownerKey(),JSON.stringify(o)
 withdraw.onclick=async()=>{let o=owner();if(!o||!confirm('撤回雲端名片？原連結將失效，已下載的副本無法取回。'))return
 waitFor('撤回中…');try{if(await rpc('write',{cid:o.id,secret:o.secret,body:null})||await rpc('read',{cid:o.id})===null){store4.removeItem(ownerKey());removeItem(addr(o));decorate()}else alert('未能撤回，請確認管理權。')}catch{alert('撤回未確認，請重試。')}finally{busy.hidden=true}}
 function showCode(url){
-let q=new QR(10,0);q.addData(url);q.make()
+let q=new QR(url.length<=62?4:10,0);q.addData(url);q.make()
 let canvas=modal.querySelector('canvas'),ctx=canvas.getContext('2d'),size=q.getModuleCount()
 canvas.width=canvas.height=(size+8)*6;ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#123436'
 for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(q.isDark(y,x))ctx.fillRect((x+4)*6,(y+4)*6,6,6)
