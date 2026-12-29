@@ -12,7 +12,7 @@
 #stage{translate:var(--slide,0px) 0}
 @media(prefers-reduced-motion:reduce){#stage{transform:none}}
 </style>
-<header><div><i></i>CardVerse</div><small>v0.5</small><button id="cloudBtn">登入同步</button><button id="shelf">收藏夾</button></header><style>#account4{font-size:15px}#account4 input,#account4 textarea{font:16px Arial;min-height:48px}#account4 button:disabled{opacity:.45}#cloudBtn{height:42px;font-size:14px;font-weight:bold;color:#184f48}#cloudState{font-size:12px;text-align:center}#msg4{font-weight:bold;color:#90531b}</style>
+<header><div><i></i>CardVerse</div><small>v0.6</small><button id="cloudBtn">登入同步</button><button id="shelf">收藏夾</button></header><style>#account4{font-size:15px}#account4 input,#account4 textarea{font:16px Arial;min-height:48px}#account4 button:disabled{opacity:.45}#cloudBtn{height:42px;font-size:14px;font-weight:bold;color:#184f48}#cloudState{font-size:12px;text-align:center}#msg4{font-weight:bold;color:#90531b}</style>
 <div id="cloudState">本機模式 · 未同步</div>
 <dialog id="account4"><h3>私人雲端同步</h3><p id="msg4"></p><p id="provider4"></p>
 <div id="unsigned"><button id="login4">使用 Google 登入</button>
@@ -108,6 +108,16 @@ dialog{max-height:88dvh;overscroll-behavior:contain}dialog button{margin-top:6px
 @keyframes trail{to{stroke-dashoffset:-36}}
 #spin:not(.flip) .back svg *,#spin.flip .face:first-child svg *,#pile svg *{animation-play-state:paused}
 }
+
+#stage{perspective:820px}
+#spin .face svg{transform:scale(1.078) translate(var(--dx,0px),var(--dy,0px))}
+#spin .near{translate:var(--tx,0px) var(--ty,0px);transition:translate .13s}
+#spin .face:before{box-shadow:inset 0 0 0 1px #ffffff6b,inset var(--sx,0px) 0 32px -22px #ffffff90}
+#stage #spin[data-fx]{transform:none;transform-style:flat;overflow:hidden}
+#stage #spin[data-fx] .face{transform:none;backface-visibility:visible}
+#stage #spin[data-fx="2"]{box-shadow:none;overflow:visible}
+#stage .film{position:absolute;inset:0;width:100%;height:100%;border-radius:24px;pointer-events:none;z-index:6;transform:translateZ(1px)}
+@media(prefers-reduced-motion:reduce){#stage{transform:none!important}#spin .face svg{transform:scale(1.045)}}
 </style>
 <div id="statusBar"></div>
 <div id="rack"><button id="keep">＋ 收藏</button><button id="publish">發布名片</button><button id="withdraw">停止分享</button><button id="homeBtn">我的名片</button></div>
@@ -152,6 +162,16 @@ if(t===7)scene+=rep(13,i=>path('M'+(25+i*23)+' 269l10 15 10 -15Z',[a,'#d65339',b
 if(t===5)scene+=rep(8,i=>'<g class="leaf" style="animation-delay:-'+(i*1.73)+'s">'+path('M'+(70+i*36)+' 128q12 -9 14 -1q-6 8 -14 1',i%2?c:a)+'</g>')
 if(t===0)scene+=anim('glint',star(201,226,12)+star(303,63,8))
 if(t===4)scene+=anim('scan',box(158,132,160,2,a))
+let accents=''
+if(t===0)accents=rep(4,i=>ink('M40 '+(323+i*6)+'C150 216 206 389 355 '+(132+i*12),i%2?a:fg,.75))+rep(9,i=>circle(47+i*33,297+Math.sin(i)*25,1+(i%3),fg))
+if(t===1)accents=rep(12,i=>'<g transform="rotate('+i*30+' 245 245)">'+path('M245 141l3 7 -3 7 -3 -7Z',a)+'</g>')+ink('M25 302l27 27h59 M25 312l17 17',a,1.4)+star(63,257,6)
+if(t===2)accents=rep(3,i=>ink('M'+(47+i*26)+' '+(192-i%2*11)+'q7 -2 11 5q3 -6 10 -5',dark,1.8))+rep(12,i=>circle(200+i*11,268+Math.sin(i*4)*6,i%3+1,bg))+ink('M245 205v-16l17 5 -17 5',dark,1.2)
+if(t===3)accents=rep(8,i=>ink('M'+(42+i*30)+' '+(316+i%3*5)+'q17 -3 33 0',bg,.65))+rep(9,i=>path('M'+(i*9)+' 359q-2 -37 '+(i*3-17)+' -55q13 18 5 55',dark))
+if(t===4)accents=rep(16,i=>'<g transform="rotate('+i*22.5+' 240 202)">'+ink('M240 96v'+(i%4?5:12),fg,1.5)+'</g>')+ink('M24 264v34h49m221 0h32v-42',a,2)+rep(6,i=>box(42+i*11,279,6,7+i%3*3,i%2?a:c))
+if(t===5)accents=rep(3,i=>{let x=23+i*36,y=310+i%2*13;return box(x,y,3,31,dark)+path('M'+x+' '+(y-31)+'l-15 44h32Z',c)+ink('M'+x+' '+(y-15)+'v40m0-17l8-8m-8 16l-9-9',dark,1.5)})+rep(7,i=>ink('M'+(224+i%2*10)+' '+(316+i*5)+'h'+(7+i*2),'white',1.2))
+if(t===6)accents=rep(6,i=>box(159+i*24,325-i%2*13,9,4,'#77fcd4'))+rep(5,i=>{let x=39+i*59,y=180-((i*37)%48);return box(x,y,3,11,fg)+box(x-4,y+4,11,3,fg)})+rep(11,i=>box(i*32+3,353,24,3,c))
+if(t===7)accents=rep(2,i=>{let x=47+i*214;return box(x,309,42,3,bg)+rep(4,j=>box(x+j*12,300,2,9,bg))})+rep(4,i=>ink('M'+(140-i*7)+' '+(338+i*5)+'h'+(70+i*14),bg,2))+rep(15,i=>circle(14+i*22,348+Math.cos(i*3)*7,i%3+1,i%2?bg:a))
+scene+=anim('near',accents)
 scene='<rect width="350" height="400" fill="url(#sky41)"/>'+scene
 return '<svg aria-hidden="true" viewBox="0 0 350 400" preserveAspectRatio="none"><defs><radialGradient id="sky41" cx=".84" cy=".51" r=".7"><stop stop-color="'+a+'" stop-opacity=".4"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient><radialGradient id="orb" cx=".3" cy=".2" r=".85"><stop stop-color="white"/><stop offset=".3" stop-color="'+a+'"/><stop offset=".8" stop-color="'+c+'"/><stop offset="1" stop-color="white"/></radialGradient><linearGradient id="shade" x2="0" y2="1"><stop stop-color="'+dark+'" stop-opacity="0"/><stop offset="1" stop-color="'+dark+'"/></linearGradient></defs>'+scene+box(0,310,350,90,'url(#shade)')+'</svg>'}
 let r=0,t=7,choices=people.map(p=>p[6])
@@ -161,7 +181,7 @@ themes.innerHTML=styles.map(([name,b,f,a,c],i)=>'<button onclick="choose('+i+')"
 function selectRole(i){if(guest)return;r=(i+4)%4;choose(choices[r])}
 function mark(el,k){Array.from(el.children).forEach((b,i)=>{b.classList.toggle('on',i===k);b.setAttribute('aria-pressed',i===k)})}
 function choose(i){
-lift?.cancel();spin.dataset.theme=i;choices[r]=t=i;let [n,role,org,en,bio,tags]=people[r], [name,b,f]=styles[t]
+resetFX();spin.dataset.theme=i;choices[r]=t=i;let [n,role,org,en,bio,tags]=people[r], [name,b,f]=styles[t]
 mark(roles,r);mark(themes,t);spin.style.transition='none';spin.className='';spin.style.setProperty('--accent',styles[t][3]);spin.style.setProperty('--bg',b);spin.style.setProperty('--fg',f)
 spin.innerHTML='<span class="face">'+art(t)+'<em>0'+(r+1)+'　/　'+en+'</em><b>T231</b><span>'+role+'</span><span class="base">'+org+'</span></span><span class="face back"><em>T231　/　'+en+'</em><strong>'+role+'</strong><p>'+bio+'</p><span>'+tags+'</span><em>YILAN　·　TAIWAN</em></span>'
 spin.offsetWidth;spin.style.transition='';updateHint();count.textContent=name+'　0'+(t+1)+' / 08';note.textContent=''
@@ -178,7 +198,7 @@ function updateHint(){if(guest){hint.textContent='收到的名片 · 點一下�
 prev.onclick=()=>selectRole(r-1);next.onclick=()=>selectRole(r+1)
 let start,block=0
 const motionOK=()=>!matchMedia('(prefers-reduced-motion:reduce)').matches
-let slideAnim,frame,lift
+let slideAnim,frame
 stage.onpointerdown=e=>{
  if(!e.isPrimary||e.button!==0)return
  slideAnim?.cancel();start={x:e.clientX,y:e.clientY,id:e.pointerId,time:performance.now(),dx:0};stage.setPointerCapture(e.pointerId)
@@ -198,23 +218,109 @@ function release(e,cancel=false){
  const pass=!cancel&&!guest&&Math.abs(x)>Math.abs(y)*1.2&&(Math.abs(x)>35||(Math.abs(x)>21&&performance.now()-d.time<160))
  if(cancel||d.drag||pass||Math.hypot(x,y)>12)block=Date.now()+300
  else block=0
- if(pass){lift?.cancel();selectRole(r+(x<0?1:-1))}
+ if(pass){selectRole(r+(x<0?1:-1))}
  if((pass||d.dx)&&motionOK())slideAnim=stage.animate([{translate:(pass?-Math.sign(x)*52:d.dx)+'px 0',opacity:pass?.76:1},{translate:'0px 0',opacity:1}],{duration:225,easing:'cubic-bezier(.19,.8,.3,1)'})
 }
 stage.onpointerup=e=>release(e)
 stage.onpointercancel=stage.onlostpointercapture=e=>release(e,true)
-let lastTurn=-1
+let lastTurn=-1,bag=[],fxFrame=0
+function resetFX(){
+ cancelAnimationFrame(fxFrame)
+ stage.querySelector('.film')?.remove()
+ spin.removeAttribute('data-fx')
+ for(const el of spin.children){el.style.clipPath='';el.style.zIndex='';el.style.opacity='';el.style.scale=''}
+}
+function turn6(k,back){
+ const outgoing=spin.children[back?0:1],incoming=spin.children[back?1:0]
+ spin.dataset.fx=k
+ outgoing.style.zIndex=2
+ incoming.style.zIndex=1
+ const canvas=document.createElement('canvas')
+ canvas.className='film';canvas.setAttribute('aria-hidden','true');stage.append(canvas)
+ const w=stage.clientWidth,h=stage.clientHeight,d=Math.min(devicePixelRatio,2)
+ canvas.width=w*d;canvas.height=h*d
+ const ctx=canvas.getContext('2d'),[,bg,fg,a,c]=styles[t],rand=Math.random
+ const reverse=rand()<.5,phase=rand()*6,slant=(rand()<.5?-1:1)*(.09+rand()*.14)
+ ctx.scale(d,d)
+ if(reverse){ctx.translate(w,0);ctx.scale(-1,1)}
+ const duration=[910,815,990][k]+rand()*120
+ const dots=Array.from({length:k===2?520:52},(_,i)=>{
+ const x=(i%26+rand())*w/26,y=(Math.floor(i/26)+rand())*h/(k===2?20:2)
+ return {x,y,r:rand()*3+1,dx:(rand()-.5)*w*.7,dy:(rand()-.5)*h*.8,col:[fg,a,c,'#fff',a][i%5],s:rand()*6}
+ })
+ const coord=x=>reverse?w-x:x
+ const first=performance.now()
+ function draw(now){
+ let p=Math.min(1,Math.max(0,(now-first)/duration)),q=p*p*(3-2*p),peak=Math.sin(Math.PI*q)
+ if(p>=1){resetFX();return}
+ ctx.clearRect(0,0,w,h)
+ if(k===2){
+ const out=p<.5,local=out?p*2:2-2*p,fade=Math.min(1,local*1.23)
+ outgoing.style.opacity=out?1-fade:0;incoming.style.opacity=out?0:1-fade
+ const face=out?outgoing:incoming
+ face.style.scale=1-.1*fade
+ const radius=78*(1-local)
+ face.style.clipPath='circle('+radius+'% at 50% 50%)'
+ for(const v of dots){
+ let angle=peak*(phase>3?1:-1)*(.45+v.s*.12),cs=Math.cos(angle),sn=Math.sin(angle)
+ let x=v.x-w/2+v.dx*peak,y=v.y-h/2+v.dy*peak
+ ctx.fillStyle=v.col;ctx.globalAlpha=Math.min(1,peak*2)*(.62+.37*Math.sin(v.s+q*7))
+ let r=v.r*(.55+peak)
+ let u=w/2+x*cs-y*sn,b=h/2+x*sn+y*cs
+ if(t===6)ctx.fillRect(u,b,r*2,r*2)
+ else{ctx.beginPath();ctx.arc(u,b,r,0,Math.PI*2);ctx.fill()}
+ }
+ ctx.globalAlpha=1
+ }else{
+ const edge=y=>w*(1-q+peak*(k===0?.075*Math.sin(phase+y*8+q*9)+.037*Math.cos(y*15-q*13):slant*(y-.5)-.10*Math.sin(Math.PI*y)))
+ let pts=[],n=44
+ for(let i=0;i<=n;i++)pts.push([edge(i/n),h*i/n])
+ outgoing.style.clipPath='polygon('+coord(0)+'px 0px,'+pts.map(([x,y])=>coord(x).toFixed(1)+'px '+y.toFixed(1)+'px').join(',')+','+coord(0)+'px '+h+'px)'
+ function ribbon(left,right,color){
+ ctx.beginPath()
+ for(let [x,y] of pts)ctx.lineTo(x+left(y/h),y)
+ for(let i=n;i>=0;i--){let [x,y]=pts[i];ctx.lineTo(x+right(y/h),y)}
+ ctx.closePath();ctx.fillStyle=color;ctx.fill()
+ }
+ if(k===0){
+ ctx.globalAlpha=peak
+ ribbon(()=>-22,y=>20+12*Math.sin(11*y+q*15),c+'88')
+ ribbon(y=>-11+6*Math.cos(y*13+q*10),()=>9,a)
+ ribbon(()=>-2,()=>1.4,'#ffffffdd')
+ for(const v of dots){
+ let x=edge(v.y/h)+Math.cos(v.s+q*6)*64*peak,y=v.y+v.dy*peak*.27
+ ctx.beginPath();ctx.arc(x,y,v.r*peak*1.75,0,7);ctx.fillStyle=v.col;ctx.fill()
+ ctx.beginPath();ctx.arc(x-1,y-1,v.r*.64*peak,3.4,5.6);ctx.strokeStyle='white';ctx.stroke()
+ }
+ ctx.globalAlpha=1
+ }else{
+ let width=y=>peak*(27+55*(slant<0?y:1-y)+20*Math.sin(y*Math.PI))
+ for(let i=12;i>0;i--)ribbon(()=>0,()=>peak*i*2.7,'#0a10260a')
+ for(let i=0;i<42;i++){
+ let f=i/42
+ ribbon(y=>-width(y)*(i+1)/42,y=>-width(y)*f+.45,bg)
+ ribbon(y=>-width(y)*(i+1)/42,y=>-width(y)*f+.45,f<.68?'rgba(255,255,255,'+(.86*Math.sin(f*4.6))+')':'rgba(10,15,32,'+((f-.68)*1.42)+')')
+ }
+ ribbon(()=>-1,()=>0,'#ffffffbb')
+ }
+ }
+ fxFrame=requestAnimationFrame(draw)
+ }
+ draw(first)
+}
 stage.onclick=e=>{
  if(e.detail&&Date.now()<block)return
- if(lift?.playState==='running')lift.finish()
+ resetFX()
  const back=spin.classList.toggle('flip');updateHint()
  if(!motionOK())return
- let k=(lastTurn+1+Math.floor(Math.random()*4))%5;lastTurn=k
- let sign=Math.random()<.5?-1:1,arc=(7+Math.random()*11)*sign
- let [pitch,roll,drift]=[[.3,1,1],[-1,.35,-.4],[.86,-.65,.65],[-.55,-.5,-1],[1,.2,.2]][k]
- const pose=(p,h,z)=>({transform:'translate3d('+drift*arc*h+'px,'+(-10*z)+'px,0) rotateZ('+roll*arc*h*.58+'deg) rotateX('+pitch*arc*z+'deg) rotateY('+((back?0:180)+sign*p*180)+'deg) scale('+(1-.13*z)+')'})
- lift=spin.animate([pose(0,0,0),{...pose(.17,.68,.51),offset:.23},{...pose(.54,1,1),offset:.47},{...pose(.94,-.2,.25),offset:.78},pose(1,0,0)],{duration:565+Math.random()*105,easing:'cubic-bezier(.38,.08,.25,1)'})
+ if(!bag.length){
+ bag=[0,1,2]
+ for(let i=2;i>0;i--){let j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}
+ if(bag[2]===lastTurn)[bag[0],bag[2]]=[bag[2],bag[0]]
+ }
+ lastTurn=bag.pop();turn6(lastTurn,back)
 }
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetFX()})
 function init(){choices=choices.map((v,j)=>loadJSON('cv.theme.'+j,v));t=choices[r];let h=location.hash;guest=null;if(/^#[0-3][0-7](~|$)/.test(h)){r=+h[1];t=+h[2];if(h[3]==='~'){try{let x=JSON.parse(decodeURIComponent(h.slice(4)));if(!valid(x))throw Error();guest=x}catch{document.body.textContent='名片連結不完整，請向對方索取完整連結。';return}}}choose(t)}
 onhashchange=init
 const names=['姓名／暱稱','職稱','單位','自我介紹','專長／興趣','電話','Email','網站'],limits=[10,18,22,65,22,24,80,120]
@@ -263,8 +369,8 @@ function download(){let a=document.createElement('a');a.href=URL.createObjectURL
 contact.onclick=download
 let active=false,origin=null
 function tilt(x,y){x=Math.max(-1,Math.min(x,1));y=Math.max(-1,Math.min(y,1))
-for(let [k,v] of Object.entries({sx:-10*x+'px',sy:15-8*y+'px',rx:-8*y+'deg',ry:10*x+'deg',dx:-5*x+'px',dy:-5*y+'px',tx:4*x+'px',ty:4*y+'px',gx:50+x*44+'%',gy:50+y*44+'%'}))stage.style.setProperty('--'+k,v)}
-let sensorFrame=0,axisX=0,axisY=0;function sensor(e){if(!motionOK()||!active||e.beta==null||e.gamma==null)return;origin??=[e.gamma,e.beta];let x=(e.gamma-origin[0])/22,y=(e.beta-origin[1])/22,angle=(screen.orientation?.angle||window.orientation||0)*Math.PI/180
+for(let [k,v] of Object.entries({sx:-18*x+'px',sy:19-13*y+'px',rx:-12*y+'deg',ry:15*x+'deg',dx:-10*x+'px',dy:-10*y+'px',tx:7*x+'px',ty:7*y+'px',gx:50+x*44+'%',gy:50+y*44+'%'}))stage.style.setProperty('--'+k,v)}
+let sensorFrame=0,axisX=0,axisY=0;function sensor(e){if(!motionOK()||!active||e.beta==null||e.gamma==null)return;origin??=[e.gamma,e.beta];let x=(e.gamma-origin[0])/17,y=(e.beta-origin[1])/17,angle=(screen.orientation?.angle||window.orientation||0)*Math.PI/180
 axisX=x*Math.cos(angle)+y*Math.sin(angle);axisY=y*Math.cos(angle)-x*Math.sin(angle)
 if(!sensorFrame)sensorFrame=requestAnimationFrame(()=>{sensorFrame=0;if(active&&origin)tilt(axisX,axisY)})}
 stage.onpointermove=e=>{if(active&&!origin&&motionOK()){let b=stage.getBoundingClientRect();tilt(2*(e.clientX-b.left)/b.width-1,2*(e.clientY-b.top)/b.height-1)}}
