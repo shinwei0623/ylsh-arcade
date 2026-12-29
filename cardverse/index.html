@@ -5,11 +5,27 @@
 #spin,.face{display:block;position:absolute;inset:0;border-radius:24px}#spin{transform-style:preserve-3d;transition:transform .52s cubic-bezier(.2,.7,.25,1);box-shadow:0 13px 23px -11px #102b3d66}.flip{transform:rotateY(180deg)}.face{overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--bg);color:var(--fg);text-align:left;padding:22px 24px}.back{transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:space-between}.back strong{font-size:23px}.back p{line-height:1.8;margin:8px 0}.face svg{position:absolute;width:100%;height:100%;inset:0}.face b,.face em,.face span{position:relative;display:block}.face em{font:600 10px monospace;letter-spacing:2px}.face b{font:normal clamp(44px,7svh,72px)/1 Georgia;margin:5% 0 6px;letter-spacing:-2px}.face span{font-weight:650;letter-spacing:1px}.face .base{position:absolute;bottom:19px;left:23px;color:white;text-shadow:0 1px 4px #122;font-size:12px}.face:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 38%,#fff3,transparent 60%);transform:translateX(-100%);animation:glint 8s infinite;pointer-events:none}@keyframes glint{35%,100%{transform:translateX(100%)}}.float{animation:drift 6s ease-in-out infinite alternate}@keyframes drift{to{transform:translate(6px,-6px)}}
 .row button{width:46px;height:46px;font-size:22px}.row{font-size:13px;color:#516867}#themes{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:9px 0 16px}#themes button{font-size:12px;font-weight:600}#themes div{height:36px;overflow:hidden;border-radius:10px;margin-bottom:4px}#themes .on div{outline:2px solid #164842;outline-offset:2px}footer{gap:10px}footer button,dialog button{background:white;border:1px solid #d6dcd6;border-radius:15px;height:50px;font-weight:bold;flex:1}#share,dialog button{background:#143f3c;color:white;flex:1.6}dialog{width:min(90%,340px);border:none;border-radius:24px;text-align:center;color:inherit}dialog::backdrop{background:#102728aa}canvas{width:225px;max-width:100%;image-rendering:pixelated}dialog button,input{width:100%}input{padding:10px;margin-bottom:12px;font-size:16px}h3{margin:6px}#note{text-align:center;font-size:13px;margin:8px}
 @media(prefers-reduced-motion:reduce){*,:after{animation:none!important;transition:none!important}}
-</style>
-<header><div><i></i>CardVerse</div><small>名片時光　v0.1</small></header>
+#editor input,#editor textarea{user-select:text;-webkit-user-select:text;min-height:48px}#editor textarea{min-height:110px}#modal input{min-height:48px}</style>
+<header><div><i></i>CardVerse</div><small>名片時光　v0.2</small></header>
 <nav id="roles"></nav><button id="stage" aria-label="翻面查看個人介紹"><span id="spin"></span></button>
 <div class="row"><button id="prev" aria-label="上一張">←</button><span id="hint"></span><button id="next" aria-label="下一張">→</button></div>
 <div class="row"><strong>名片主題</strong><small id="count"></small></div><div id="themes"></div>
+<style>
+#stage{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s;transform-style:preserve-3d}
+.face:before{content:'';position:absolute;inset:0;z-index:3;background:radial-gradient(circle at var(--gx,25%) var(--gy,15%),#fff4,transparent 48%);pointer-events:none}
+.face svg{transform:scale(1.045) translate(var(--dx,0px),var(--dy,0px));transition:transform .15s}
+.face b,.face span,.avatar{transform:translate(var(--tx,0px),var(--ty,0px));transition:transform .15s}
+.avatar{position:absolute;right:6%;top:6%;width:21%;aspect-ratio:1;border-radius:50%;border:3px solid #fff;box-shadow:0 6px 20px #0003}
+.face b{max-width:72%;overflow-wrap:anywhere}.face span,.back strong,.back p{overflow-wrap:anywhere}.back p{line-height:1.5;font-size:14px}.back{padding:18px}.back span{font-size:13px}
+#tools{display:flex;gap:6px;margin:0 0 10px}#tools button{flex:auto;border-radius:12px;background:#e3e9e3;font-size:14px;font-weight:bold;min-height:43px}
+#tools button[aria-pressed=true]{background:#164842;color:white}
+dialog{max-height:88dvh;overscroll-behavior:contain}dialog button{margin-top:6px;min-height:44px}dialog .soft{background:#e6ede8;color:#143f3c}label{display:block;font-size:14px;text-align:left;font-weight:bold}input,textarea{font:16px Arial,sans-serif;border:1px solid #bdcbc5;border-radius:10px;padding:10px;width:100%;margin:4px 0 10px}dialog p{font-size:14px;line-height:1.6;overflow-wrap:anywhere}#thumb{width:70px;border-radius:50%}#editor h3{position:sticky;top:-16px;background:white;padding:10px;z-index:1}#error{color:#963518}body{padding-top:10px}nav{margin:10px 0}#stage{height:clamp(315px,41svh,455px)}#themes{margin-bottom:10px}
+#editor input,#editor textarea{user-select:text;-webkit-user-select:text;min-height:48px}#editor textarea{min-height:110px}#modal input{min-height:48px}</style>
+<p id="details" style="text-align:center;overflow-wrap:anywhere;font-size:14px" hidden></p><div id="tools"><button id="edit">編輯名片</button><button id="light" aria-pressed="false">傾斜光影</button><button id="contact">加入通訊錄</button></div>
+<dialog id="editor"><form id="fields"><h3>編輯名片</h3><p>只儲存在此瀏覽器，同網站頁面也可能讀取。請勿填入機密資料。</p>
+<img hidden id="thumb" alt="照片預覽"><label>個人照片 · 自動置中裁切<input type="file" id="upload" accept="image/*"></label><button type="button" class="soft" id="clearPic">移除照片</button><p id="error"></p><div id="inputs"></div>
+<button id="save">儲存這張名片</button><button class="soft" type="button" onclick="editor.close()">取消</button><button class="soft" type="button" id="erase">清除此身分的修改</button></form></dialog>
+<dialog id="send"><h3>分享前確認</h3><p id="summary"></p><p>連結包括以上文字與聯絡資料，不含照片。取得連結的人都能讀取及轉傳。日後修改不會更新舊連結。</p><button id="linkBtn">分享文字名片連結</button><button id="fileBtn">傳送聯絡人檔（含已選照片）</button><button class="soft" onclick="send.close()">取消</button></dialog>
 <footer><button id="qr">▦　QR Code</button><button id="share">↗　分享名片</button></footer><div id="note" role="status"></div>
 <dialog id="modal"><h3 id="label"></h3><canvas width="246" height="246"></canvas><input readonly aria-label="名片網址"><button onclick="modal.close()">完成</button></dialog>
 <script>
@@ -39,26 +55,86 @@ let r=0,t=7,choices=people.map(p=>p[6])
 const base='https://shinwei0623.github.io/ylsh-arcade/cardverse/#'
 roles.innerHTML=people.map((p,i)=>'<button onclick="selectRole('+i+')">'+p[0]+'</button>').join('')
 themes.innerHTML=styles.map(([name,b,f,a,c],i)=>'<button onclick="choose('+i+')"><div style="background:radial-gradient(circle at 68% 39%,'+a+' 0 16%,transparent 17%),linear-gradient(151deg,'+b+' 50%,'+c+' 51% 70%,#172f38 71%)"></div>'+name+'</button>').join('')
-function selectRole(i){r=(i+4)%4;choose(choices[r])}
+function selectRole(i){if(guest)return;r=(i+4)%4;choose(choices[r])}
 function mark(el,k){Array.from(el.children).forEach((b,i)=>{b.classList.toggle('on',i===k);b.setAttribute('aria-pressed',i===k)})}
 function choose(i){
 choices[r]=t=i;let [n,role,org,en,bio,tags]=people[r], [name,b,f]=styles[t]
 mark(roles,r);mark(themes,t);spin.style.transition='none';spin.className='';spin.style.setProperty('--bg',b);spin.style.setProperty('--fg',f)
 spin.innerHTML='<span class="face">'+art(t)+'<em>0'+(r+1)+'　/　'+en+'</em><b>T231</b><span>'+role+'</span><span class="base">'+org+'</span></span><span class="face back"><em>T231　/　'+en+'</em><strong>'+role+'</strong><p>'+bio+'</p><span>'+tags+'</span><em>YILAN　·　TAIWAN</em></span>'
 spin.offsetWidth;spin.style.transition='';updateHint();count.textContent=name+'　0'+(t+1)+' / 08';note.textContent=''
-if(location.protocol.startsWith('http'))history.replaceState(null,'','#'+r+t)
+personalize();if(!guest&&location.protocol.startsWith('http'))history.replaceState(null,'','#'+r+t)
 }
-function updateHint(){hint.textContent=(r+1)+' / 4　左右滑換身分 · 點一下'+(spin.className?'回正面':'翻面')}
+function updateHint(){if(guest){hint.textContent='收到的名片 · 點一下翻面';return}hint.textContent=(r+1)+' / 4　左右滑換身分 · 點一下'+(spin.className?'回正面':'翻面')}
 prev.onclick=()=>selectRole(r-1);next.onclick=()=>selectRole(r+1)
 let start,block=0
 stage.onpointerdown=e=>{start=[e.clientX,e.clientY];stage.setPointerCapture(e.pointerId)}
 stage.onpointercancel=()=>start=null
 stage.onpointerup=e=>{if(!start)return;let x=e.clientX-start[0],y=e.clientY-start[1];start=null;if(Math.abs(x)>35&&Math.abs(x)>Math.abs(y)){block=Date.now()+320;selectRole(r+(x<0?1:-1))}}
 stage.onclick=e=>{if(e.detail&&Date.now()<block)return;spin.classList.toggle('flip');updateHint()}
-function init(){if(/^#[0-3][0-7]$/.test(location.hash)){r=+location.hash[1];t=+location.hash[2]}choose(t)}
-init();onhashchange=init
+function init(){let h=location.hash;guest=null;if(/^#[0-3][0-7](~|$)/.test(h)){r=+h[1];t=+h[2];if(h[3]==='~'){try{let x=JSON.parse(decodeURIComponent(h.slice(4)));if(!valid(x))throw Error();guest=x}catch{document.body.textContent='名片連結不完整，請向對方索取完整連結。';return}}}choose(t)}
+onhashchange=init
 const codes=["/iA9P8Ew9BBuoKdLt1IMRdurfVLsFbFxB/qqqv4BJT0Avl5SPmxvTpt4wemizRinqfi5rz3DwoiZDj0mMawAXl/kqrFA2OQIW7vTqEqWwaLWk8okoj3c4c/pJvy4sH1RkWrvuohJ+QBcK0V/kFHq0FzO8euoWK/N15n2XuqGCNkE6iic/pFI1QA=", "/qA9P8FdQtBum8rrt1sMRdumS4rsEpzFB/qqqv4Bk+YAtyPkpahvTptl5zLPdzkRcpXzrz3G7JP0uRzQ6sBCfl/kP3otbkicgNZwqEqWzjF/JRf4WVBswQ/pJKuVBqaiSgdZuohJ+QBRncY/urxqEFSO8eulLn+l1eRAhuqmCNkEXPPx/vz+DgA=", "/iA9P8Ew9BBuoKdLt1cMRduq/VLsFfFxB/qqqv4BBT0Avl5SPixvTpto2emixRSnqfnxLz3AaoiZDnkmMaxhTl/kqrFA2OAIW7viqVqW0CLWk86mgj3e6J/pJr7YsH1xkWrvu4hJ+QBeK0V/mdHq0FTO8euuOK/N1hn2XuqGCNkEyiic/pFI1QA=", "/iA9P8Ew9BBuoKdLt14MRduqfVLsFbFxB/qqqv4BBT0Avk5SPmhvTptYyemixBinqfS7Lz3A4kiZDj1mMawjbl/ki6FA2KAqW7vBqVqWySoSk87soj3eyF/pJjqYsH0wkWrvu4hJ+QB+K0V/iFHq0FyO8euu+K/N1wn2XuqmCNkEyiic/pFI1QA=", "/iA9P8Ew9BBusKdLt1IMRduq/VLsFTFxB/qqqv4BFT0Avl5SPixPTptY2emi1BynqfQ5rz3ATgiZDr8mMaxgXl/ki6FA2KAIW7vBqMKW2KpWk8Io4j3cwc/pJvrYsH0TsWrvmohJ+QB+K0V/kNHq0FCO8euuWK/N18n2XuqGCNkE+iic/pFI1QA=", "/iA9P8Ew9BBusKdLt1sMRduqfVLsFXFxB/qqqv4BFT0Avk5SPmhPTptoyemi1RCnqflzrz3AxsiZDvtmMawifl/kqrFA2OAqW7viqMKWwaKSk8Jiwj3c4Q/pJn6YsH1SsWrvmohJ+QBeK0V/gVHq0FjO8euumK/N1tn2XuqmCNkE+iic/pFI1QA=", "/qA9P8FdQtBui8rrt1cMRdumy4rsEhzFB/qqqv4Bg+YAtzPkpexPTptl9zLPZz0RcpVxLz3GQNP0uZ6Q6sABTl/kP3otbki+gNZwqdKW37E7JRs8GVBuyJ/pJGvVBqaBagdZm4hJ+QBRncY/ojxqEFiO8euljn+l1SRAhuqGCNkEbPPx/vz+DgA=", "/kOzP8EshdBujNaLt02CddunjJLsFUC1B/qqqv4ARPoAlr+VUErBdnjkoC6+oS1gtYu1F95PDw+Ffs6hLd3JVrxq23ZcqRTtR8odkTEY4aWO4gcn/kwYwLxnH/vkwbqxrRsoo2vH+YBAWsZ/lKAr0FNA0QukiW/V1ygxQukoMDsEq++A/uCPyQA=", "/mA9P8EQ9BBusKdLt14MRduqfVLsFXFxB/qqqv4BBT0Avk5SPihvTptL0emizZCjqf29Lz3CwwiZDrkmMawBTl/kiqFA2KAoW7vyqEqWwSYWk88qQj3fTN/pJj7YsH1ysWrvmphJ+QB8K0V/mFHq0FzO8eusmK/N1ln2XuqmCNkE6iic/pFI1QA=", "/mA9P8EQ9BBusKdLt1cMRduq/VLsFTFxB/qqqv4BBT0Avl5SPmxvTpt7wemizJyjqfD3Lz3CS8iZDv1mMaxDbl/kq7FA2OAKW7vRqEqW2C7Sk89gYj3fbB/pJrqYsH0zsWrvmphJ+QBcK0V/idHq0FSO8eusWK/N10n2XuqGCNkE6iic/pFI1QA=", "/mA9P8EQ9BBusKdLt1sMRdur/VLsFTFxB/qqqv4BJT0Avk5SPmhvTptbyemixZyjqfz1rz3BawiZDv0mMaxgXl/kiqFA2KQoW7vDqVqW0KYWk8uoYj3dRY/pJny4sH1SsWrvm5hJ+QB+K0V/kdHq0FTO8euq+K/N19n2XuqmCNkEyiic/pFI1QA=", "/mA9P8EQ9BBusKdLt1IMRdurfVLsFXFxB/qqqv4BJT0Avl5SPixvTptr2emixJCjqfG/rz3B48iZDrlmMawifl/kq7FA2OQKW7vgqVqWya7Sk8viQj3dZU/pJvj4sH0TsWrvm5hJ+QBeK0V/gFHq0FyO8euqOK/N1sn2XuqGCNkEyiic/pFI1QA=", "/mA9P8EQ9BBuoKdLt14MRdur/VLsFfFxB/qqqv4BNT0Avk5SPmhPTptryemi1JSjqfE9Lz3BT4iZDjsmMaxhTl/kq7FA2OQoW7vgqMKW2C6Wk8cmAj3fbN/pJji4sH0wkWrvuphJ+QBeK0V/mNHq0FCO8euqmK/N1gn2XuqmCNkE+iic/pFI1QA=", "/mA9P8EQ9BBuoKdLt1cMRdurfVLsFbFxB/qqqv4BNT0Avl5SPixPTptb2emi1Zijqfx3Lz3Bx0iZDn9mMawjbl/kiqFA2KQKW7vDqMKWwSZSk8dsIj3fTB/pJrz4sH1xkWrvuphJ+QB+K0V/iVHq0FjO8euqWK/N1xn2XuqGCNkE+iic/pFI1QA=", "/mA9P8EQ9BBuoKdLt1sMRduqfVLsFbFxB/qqqv4BFT0Avk5SPihPTpt70emi3JijqfB1rz3C54iZDn8mMawAXl/kq7FA2OAoW7vRqdKWya6Wk8OkIj3dZY/pJnrYsH0QkWrvu5hJ+QBcK0V/kVHq0FiO8eus+K/N14n2XuqmCNkE2iic/pFI1QA=", "/mA9P8EQ9BBuoKdLt1IMRduq/VLsFfFxB/qqqv4BFT0Avl5SPmxPTptLwemi3ZSjqf0/rz3Cb0iZDjtmMaxCfl/kiqFA2KAKW7vyqdKW0KZSk8PuAj3dRU/pJv6YsH1RkWrvu5hJ+QB8K0V/gNHq0FDO8eusOK/N1pn2XuqGCNkE2iic/pFI1QA=", "/kOzP8E8hdBunNaLt0CCddulDJLsFUC1B/qqqv4AZPoAlq+VUErhdnj3uD6+uK1gtY5xF95Mg8+Ffs6BLd2KZrxq2mZcqRDPR8oPgakY+aEK4gYnXkwZ5OxnHz/kwbrRvRsoo2vH+YBgWsZ/jCAr0FNA0QugCW/V1igxQulIMDsEu++A/uCPyQA=", "/iA9P8Eg9BBuoKdLt1oMRdup/VLsFXFxB/qqqv4BFT0Avk5SPmxvTptb2fmixZCnqfC1Lz3AasiZDvsGMaxCfl/kirFA2KAqW7viuUqW0S7Sk8eqYj3f7M/pJny4sH1ToWrvm4hJ+QBcK0V/gdHq0FiO8eusuK/N10n2XurmCNkEyiic/pFI1QA=", "/kOzP8E8hdBunNaLt0WCddukjJLsFQC1B/qqqv4ARPoAlq+VUArhdnjnoD6+sKFgtY85l95PK8+FfoqBLd3rdrxq2mZcqRTPR8o+gLkY6CEK4gKlfkwb7bxnH32EwbrxvRsoomvH+YBiWsZ/haAr0FtA0QumaW/V16gxQulIMDsEm++A/uCPyQA=", "/qA9P8FNQtBum8rrt18MRduly4rsElzFB/qqqv4Bg+YAtyPkpaxvTptm9yLPdrERcpH9rz3GZBP0udqw6sAjbl/kPmotbkicgNZTuFqW1jW/JR6+mVBt5Z/pJO21BqbBegdZmohJ+QBzncY/szxqEFCO8eunbn+l1aRAhurmCNkEXPPx/vz+DgA=", "/iA9P8Eg9BBusKdLt1MMRduo/VLsFbFxB/qqqv4BJT0Avl5SPmhPTptL0fmi3ZinqfF/Lz3DboiZDj1GMaxgXl/kirFA2KQIW7vTucKW0S6Wk8/sAj3f7A/pJv6YsH1QgWrvu4hJ+QBeK0V/kNHq0FyO8euqeK/N1gn2XurGCNkE2iic/pFI1QA=", "/iA9P8Eg9BBusKdLt1oMRduofVLsFfFxB/qqqv4BJT0Avk5SPixPTpt7wfmi3JSnqfw1Lz3D5kiZDnkGMawifl/kq6FA2OQqW7vwucKWyCZSk8+mIj3fzM/pJnrYsH0RgWrvu4hJ+QB+K0V/gVHq0FTO8euquK/N1xn2XurmCNkE2iic/pFI1QA=", "/iA9P8Eg9BBusKdLt1YMRdupfVLsFfFxB/qqqv4BBT0Avl5SPihPTptbyfmi1ZSnqfA3rz3AxoiZDnlGMawBTl/kirFA2KAIW7viuNKWwK6Wk8tuIj3d5V/pJrz4sH1wgWrvuohJ+QBcK0V/mVHq0FSO8eusGK/N14n2XurGCNkE+iic/pFI1QA=", "/iA9P8Eg9BBusKdLt18MRdup/VLsFbFxB/qqqv4BBT0Avk5SPmxPTptr2fmi1Jinqf19rz3ATkiZDj0GMaxDbl/kq6FA2OAqW7vBuNKW2aZSk8skAj3dxZ/pJji4sH0xgWrvuohJ+QB8K0V/iNHq0FzO8eus2K/N1pn2XurmCNkE+iic/pFI1QA=", "/mA9P8EA9BBusKdLt18MRduofVLsFfFxB/qqqv4BNT0Avk5SPmxvTptY2fmixBSjqfj7rz3B44iZDjtGMawBTl/ki7FA2KQoW7vguUqWyKLWk8Luoj3cYR/pJjqYsH0xgWrvu5hJ+QBcK0V/mFHq0FDO8euouK/N15n2XurmCNkEyiic/pFI1QA=", "/mA9P8EA9BBusKdLt1YMRduo/VLsFbFxB/qqqv4BNT0Avl5SPihvTptoyfmixRijqfWxrz3Ba0iZDn8GMaxDbl/kqqFA2OQKW7vDuUqW0aoSk8Kkgj3cQd/pJr7YsH1wgWrvu5hJ+QB8K0V/idHq0FiO8euoeK/N1on2XurGCNkEyiic/pFI1QA=", "/mA9P8EA9BBusKdLt1oMRdup/VLsFbFxB/qqqv4BFT0Avk5SPixvTptIwfmizBijqfmzLz3CS4iZDn9GMaxgXl/ki7FA2KAoW7vRuFqW2SLWk8Zsgj3eaE/pJnj4sH0RgWrvuphJ+QBeK0V/kdHq0FjO8euu2K/N1hn2XurmCNkE6iic/pFI1QA=", "/mA9P8EA9BBusKdLt1MMRdupfVLsFfFxB/qqqv4BFT0Avl5SPmhvTpt40fmizRSjqfT5Lz3Cw0iZDjsGMawifl/kqqFA2OAKW7vyuFqWwCoSk8Ymoj3eSI/pJvy4sH1QgWrvuphJ+QB+K0V/gFHq0FCO8euuGK/N1wn2XurGCNkE6iic/pFI1QA=", "/mA9P8EA9BBuoKdLt18MRdup/VLsFXFxB/qqqv4BBT0Avk5SPixPTpt4wfmi3RCjqfR7rz3CbwiZDrlGMaxhTl/kqqFA2OAoW7vyucKW0apWk8ri4j3cQR/pJjz4sH1zoWrvm5hJ+QB+K0V/mNHq0FyO8euuuK/N18n2XurmCNkE2iic/pFI1QA=", "/uA9P8FtQtBum8rrt1YMRduky4rsElzFB/qqqv4Bs+YAtzPkpehPTptl5yLPZzEVcpkxrz3HQRP0uZiw6sAjbl/kP2otbky8gNZRucKW3jn/JRc+GVBsYd/pJGvVBqaAegdZm5hJ+QBzncY/sjxqEFTO8eujzn+l1bRAhurGCNkEbPPx/vz+DgA=", "/uA9P8FtQtBum8rrt1oMRduly4rsElzFB/qqqv4Bk+YAtyPkpexPTptF7yLPbjEVcpUzLz3EYdP0uZjw6sAAXl/kHnotbgiegNZDuNKW1rE7JRP2GVBuSE/pJK31BqbhegdZmphJ+QBRncY/qjxqEFSO8eulbn+l1SRAhurmCNkETPPx/vz+DgA=", "/qchP8EjehBujp+rt1QQNdusjJLsF0mRB/qqqv4BVPoAi5lOfJCswKO7x8FBRZe/2D9lXvrawfB6gInlv5VaD5j4+nZcqRzp1YMDtup1SKWO4gk2k/rF5rcKqMo7PkQK0K3z619V+IB/pUW/rukrUEvSkSusaW/V0WEV0uglhuEEi++A/tZUpIA="]
 qr.onclick=()=>{let ctx=document.querySelector('canvas').getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,246,246);ctx.fillStyle='#102827';let bytes=atob(codes[r*8+t]);for(let i=0;i<1089;i++)if(bytes.charCodeAt(i>>3)&128>>(i%8))ctx.fillRect(24+i%33*6,24+Math.floor(i/33)*6,6,6)
-label.textContent='T231 · '+people[r][1];document.querySelector('input').value=base+r+t;modal.showModal()}
+label.textContent='T231 · '+people[r][1];modal.querySelector('input').value=base+r+t;modal.showModal()}
 share.onclick=async()=>{let url=base+r+t;try{if(navigator.share)return await navigator.share({title:'T231 · '+people[r][1],url});await navigator.clipboard.writeText(url);note.textContent='名片連結已複製'}catch(e){if(e.name!=='AbortError')qr.click()}}
+const names=['姓名／暱稱','職稱','單位','自我介紹','專長／興趣','電話','Email','網站'],limits=[10,18,22,65,22,24,80,120]
+inputs.innerHTML=names.map((name,k)=>'<label>'+name+(k===3?'<textarea rows="2"':'<input type="'+(['text','email','url'][k-5]||'text')+'"')+(k===5?' inputmode="tel"':'')+' placeholder="請輸入" maxlength="'+limits[k]+'" '+(k===0?'required':'')+'>'+(k===3?'</textarea>':'')+'</label>').join('')
+const controls=[...inputs.querySelectorAll('input,textarea')],key=()=> 'cardverse.v2.'+r
+let data,pic='',draft='',custom=false,guest=null,seq=0
+function valid(a){return Array.isArray(a)&&a.length===8&&a.every((v,k)=>typeof v==='string'&&v.length<=limits[k]&&!/[\r\n]/.test(v))}
+function profile(){
+let p=people[r];data=['T231',p[1],p[2],p[4],p[5],'','',''];pic='';custom=false
+if(guest){data=guest;custom=true;return}
+try{let o=JSON.parse(localStorage.getItem(key()));if(o&&valid(o.data)){data=o.data;pic=/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(o.pic)?o.pic:'';custom=true}}catch{}
+}
+function personalize(){
+profile()
+let front=spin.firstChild,back=spin.lastChild,b=front.querySelector('b')
+b.textContent=data[0];if(data[0]!=='T231')b.style.cssText='font:700 '+(data[0].length>5?'23':'31')+'px/1.12 system-ui;letter-spacing:0;margin:24px 0 10px'
+front.querySelector('span').textContent=data[1];front.querySelector('.base').textContent=data[2]
+back.querySelector('strong').textContent=data[1];back.querySelector('p').textContent=data[3];back.querySelector('span').textContent=data[4];back.lastChild.textContent=data[0]
+if(pic){let img=new Image;img.className='avatar';img.src=pic;img.alt='';front.append(img)}
+details.textContent=data.slice(5).filter(Boolean).join(" · ");details.hidden=!details.textContent;qr.hidden=custom;edit.hidden=!!guest;roles.hidden=!!guest;roles.style.display=guest?'none':'';prev.disabled=next.disabled=!!guest
+if(guest)hint.textContent='收到的名片 · 點一下翻面'
+}
+function preview(){thumb.hidden=!draft;thumb.src=draft||'';clearPic.hidden=!draft}
+edit.onclick=()=>{draft=pic;preview();upload.value='';error.textContent='';controls.forEach((c,k)=>c.value=data[k]);editor.querySelector('h3').textContent='編輯 · '+people[r][0];editor.showModal();editor.scrollTop=0}
+clearPic.onclick=()=>{draft='';upload.value='';preview()}
+editor.onclose=()=>{seq++;save.disabled=clearPic.disabled=false}
+upload.onchange=async()=>{
+let f=upload.files[0];if(!f)return
+let id=++seq,u=URL.createObjectURL(f);save.disabled=clearPic.disabled=true;error.textContent='處理中…'
+try{let im=new Image;im.src=u;await im.decode();if(id!==seq)return
+let c=document.createElement('canvas');c.width=c.height=384;let size=Math.min(im.width,im.height)
+c.getContext('2d').drawImage(im,(im.width-size)/2,(im.height-size)/2,size,size,0,0,384,384);draft=c.toDataURL('image/jpeg',.84);preview();error.textContent=''}
+catch{error.textContent='無法讀取照片，請改選 JPG 或 PNG。'}finally{URL.revokeObjectURL(u);if(id===seq)save.disabled=clearPic.disabled=false}}
+fields.onsubmit=e=>{e.preventDefault();let a=controls.map(c=>c.value.trim().replace(/[\r\n]+/g,' '));if(!a[0])return controls[0].focus()
+try{localStorage.setItem(key(),JSON.stringify({data:a,pic:draft}))}catch{return alert('無法儲存，請檢查瀏覽器儲存空間。')}
+editor.close();choose(t);note.textContent='已存於此瀏覽器 · 分享時可選連結或聯絡人檔'}
+erase.onclick=()=>{if(confirm('移除這張名片的照片與修改，回復示範內容？')){localStorage.removeItem(key());editor.close();choose(t)}}
+function makeFile(){
+let clean=s=>s.replace(/[\\,;]/g,m=>'\\'+m)
+let [n,title,org,bio,tags,tel,email,url]=data.map(clean)
+let lines=['BEGIN:VCARD','VERSION:3.0','FN:'+n,'N:'+n+';;;;',title&&'TITLE:'+title,org&&'ORG:'+org,tel&&'TEL;TYPE=VOICE:'+tel,email&&'EMAIL;TYPE=INTERNET:'+email,url&&/^https?:\/\//i.test(url)&&'URL:'+data[7],!custom&&'URL:'+base+r+t,'NOTE:'+bio+' '+tags,pic&&'PHOTO;ENCODING=b;TYPE=JPEG:'+pic.split(',')[1],'END:VCARD']
+let encoder=new TextEncoder
+let text=lines.filter(Boolean).map(line=>{let s='',len=0;for(let ch of line){let w=ch.charCodeAt(0)<128?1:encoder.encode(ch).length;if(len+w>75){s+='\r\n ';len=1}s+=ch;len+=w}return s}).join('\r\n')+'\r\n'
+return new File([text],'CardVerse.vcf',{type:'text/vcard'})}
+function download(){let a=document.createElement('a');a.href=URL.createObjectURL(makeFile());a.download='CardVerse.vcf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);note.textContent='開啟 .vcf 檔，依手機提示確認新增聯絡人。'}
+contact.onclick=download
+fileBtn.onclick=async()=>{let files=[makeFile()];send.close();try{if(navigator.canShare?.({files}))return await navigator.share({files})}catch(e){if(e.name==='AbortError')return}download()}
+const demoShare=share.onclick
+share.onclick=()=>{if(!custom)return demoShare();summary.textContent=data.filter(Boolean).join(' · ');send.showModal()}
+linkBtn.onclick=async()=>{let url=base+r+t+'~'+encodeURIComponent(JSON.stringify(data));send.close();try{if(navigator.share)return await navigator.share({url,title:'CardVerse'});await navigator.clipboard.writeText(url);note.textContent='已複製名片連結'}catch(e){if(e.name==='AbortError')return;label.textContent='長按複製連結';modal.querySelector('canvas').hidden=true;modal.querySelector('input').value=url;modal.showModal()}}
+modal.onclose=()=>modal.querySelector('canvas').hidden=false
+let active=false,origin=null
+function tilt(x,y){x=Math.max(-1,Math.min(x,1));y=Math.max(-1,Math.min(y,1))
+for(let [k,v] of Object.entries({rx:-6*y+'deg',ry:8*x+'deg',dx:-5*x+'px',dy:-5*y+'px',tx:4*x+'px',ty:4*y+'px',gx:50+x*44+'%',gy:50+y*44+'%'}))stage.style.setProperty('--'+k,v)}
+function sensor(e){if(!active||e.beta==null||e.gamma==null)return;origin??=[e.gamma,e.beta];tilt((e.gamma-origin[0])/24,(e.beta-origin[1])/24)}
+stage.onpointermove=e=>{if(active&&!origin){let b=stage.getBoundingClientRect();tilt(2*(e.clientX-b.left)/b.width-1,2*(e.clientY-b.top)/b.height-1)}}
+stage.onpointerleave=()=>{if(!origin)tilt(0,0)}
+light.onclick=async()=>{active=!active;origin=null;light.setAttribute('aria-pressed',active);light.textContent=active?'關閉光影':'傾斜光影';removeEventListener('deviceorientation',sensor);tilt(0,0);note.textContent=''
+if(!active)return
+note.textContent='輕輕傾斜手機，或在名片上移動指尖。'
+try{let D=window.DeviceOrientationEvent;if(!D||D.requestPermission&&await D.requestPermission()!=='granted')throw Error();if(active)addEventListener('deviceorientation',sensor)}catch{note.textContent='感測器未啟用，可用手指或滑鼠移動光影。'}}
+init()
 </script></html>
