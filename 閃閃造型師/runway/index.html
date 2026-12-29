@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141a19"><title>閃閃造型師｜光影秀場</title>
+<link rel="stylesheet" href="./studio.css?v=01">
+</head>
+<body>
+<header class="mast"><a class="back" href="../">← 原版遊戲</a><div class="brand">閃閃造型師 <span>ATELIER</span></div><a class="back right" href="../../">遊戲研發部 ↗</a></header>
+<main>
+<section class="show" aria-label="走秀舞台">
+<div class="stage" id="stage"><div id="loading" role="status"><span>ATELIER</span><small>準備秀場中</small></div><div class="stage-top"><span class="live-dot"></span><span id="sceneName">01 / 暮光秀場</span></div><div id="stageHint" class="stage-hint">左右拖曳觀景</div><div id="flash"></div></div>
+<div class="stagebar"><div class="titleblock"><span id="lookNo">LOOK 01</span><strong id="lookName">暮色絲綢</strong></div><div class="stage-actions"><button id="light" title="切換光線" aria-label="切換光線">◐</button><button id="photo" class="camera" aria-label="拍照"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg></button></div></div>
+</section>
+<aside class="wardrobe">
+<div class="eyebrow"><span>THE FIRST COLLECTION</span><span>01 — 03</span></div>
+<h1>今晚，<br class="desktop">你是造型師。</h1>
+<nav class="tabs" aria-label="造型選擇"><button data-tab="wardrobe" aria-pressed="true">衣櫥</button><button data-tab="accessory" aria-pressed="false">飾品</button><button data-tab="album" aria-pressed="false">作品集 <span id="count">0</span></button></nav>
+<section id="wardrobe" class="tabview">
+<div class="category"><span>01 上衣</span><span id="topName">月光白</span></div><div class="palette" id="tops"></div>
+<div class="category"><span>02 裙裝</span><span id="skirtName">深海綠</span></div><div class="palette" id="skirts"></div>
+<div class="category"><span>03 秀場</span><span id="lightName">暮光</span></div><div id="scenes" class="scene-pills"><button data-scene="0" aria-pressed="true"><i class="swatch evening"></i>暮光</button><button data-scene="1" aria-pressed="false"><i class="swatch daylight"></i>晨光</button><button data-scene="2" aria-pressed="false"><i class="swatch noir"></i>午夜</button></div>
+</section>
+<section id="accessory" class="tabview" hidden><div class="category"><span>首飾</span><span id="jewelName">無額外飾品</span></div><div id="jewels" class="jewels"><button data-jewel="0" aria-pressed="true">○ <span>無</span></button><button data-jewel="1" aria-pressed="false">✦ <span>珍珠髮飾</span></button><button data-jewel="2" aria-pressed="false">◇ <span>金色胸針</span></button></div></section>
+<section id="album" class="tabview" hidden><div class="category"><span>走秀作品</span><button id="clearAlbum" class="textbtn">清空</button></div><div id="photos" class="photos"><p>完成走秀或拍下一張造型照，即可留下作品。</p></div></section>
+<div class="show-controls"><div class="timing"><span id="challenge">造型挑戰：優雅晚宴</span><span id="beats">0 / 3</span></div><div class="progress"><i id="progress"></i></div><button id="run" class="run">開始走秀 <span>→</span></button><button id="pose" class="pose" hidden>定格！</button><div id="result" class="result" hidden></div></div>
+<p class="notice">本頁為獨立精品試作，原版的通告與遊戲存檔完全保留。</p>
+</aside>
+</main>
+<footer><span>閃閃造型師 / 光影秀場 v0.1</span><span>BY YLSH T231 衛生組 · PixiJS</span></footer>
+<dialog id="photoDialog"><button id="closeDialog" aria-label="關閉">×</button><img id="previewPhoto" alt="本次造型照片"><a id="downloadPhoto" download="ATELIER.jpg">下載照片 ↘</a></dialog>
+<script src="vendor/pixi.min.js"></script><script src="studio.js?v=01"></script>
+</body></html>
