@@ -18,9 +18,39 @@ body:has(#benchUI:not([hidden])) :is(header,footer,#msg){display:none}
 #turn9 button{padding:10px 11px;margin:2px}#angle9{white-space:pre;font:bold 14px monospace}#launch9{background:#ffb732;color:#172333}#launch9:disabled{opacity:.45}#ids8{max-height:9vh}#bottom8{bottom:1%}#top8{top:1%}@media(max-height:550px){#turn9 button{padding:6px}#ids8{max-height:22vh}#bottom8 button{padding:6px}#bottom8{width:24%}}@media(orientation:portrait){#tools button{padding:8px 5px;font-size:12px}}
 html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-touch-callout:none}canvas,#press10{touch-action:none!important}#progress10{height:8px;accent-color:#76f6df;width:140px}#angle9{font:700 13px system-ui}#axis9 button{padding:9px 13px}#ids8{overscroll-behavior:contain}#bottom8{pointer-events:none}#bottom8 button,#ids8{pointer-events:auto}#press10:active{background:#69eace}
 @media(max-height:550px){#bottom8{width:26%;bottom:2%}#axis9 button,#bottom8 button{font-size:12px;padding:6px}#ids8{max-height:16vh}#progress10{width:90%}}
+#studio{position:fixed;inset:0;z-index:20;background:#091925;overflow-y:auto;overscroll-behavior:contain;color:#effaff;padding:16px 12px 70px}
+#studio,#studio *{touch-action:pan-y}#studio canvas,#studio input[type=range]{touch-action:none}#studio canvas{position:static;display:block;width:100%;border-radius:12px;background:#112e41}
+.sheet{max-width:650px;margin:auto}.sheet h2{margin:4px 0 15px}.sheet p,.sheet label,#notice{font-size:13px;line-height:1.6;color:#b9d4dc;font-weight:500;margin:9px 0}
+.sheet .row,.pair{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.sheet button,.sheet .btn,.sheet select,.sheet input[type=text],#partName{border-radius:9px;background:#214053;color:white;border:1px solid #526a79;padding:10px;font:bold 14px system-ui;max-width:100%}.sheet .hot,.sheet .btn{color:#122024;background:#ffc455}.sheet input{user-select:auto;vertical-align:middle}#partName{width:55%}.pair span{flex:1;text-align:center;color:#77efd9;font-size:13px}#compare{height:clamp(188px,32vh,315px)}.sheet table{width:100%;font-size:13px;line-height:2;text-align:left}.sheet summary{padding:14px 0;color:#ffeeab}#studio button:disabled{opacity:.35}#photos{overflow-wrap:anywhere}#labOpen{background:#175653}
+@media(max-width:520px){#tools button{font-size:12px;padding:9px 4px;margin:0 1px}}
+#studio select,#studio #partName{height:44px;line-height:20px;padding:6px}#studio{padding-top:max(16px,env(safe-area-inset-top))}
 </style><body><script src="engine.js">
 </script><header><div><small id=tag>MF–01 / V1.0</small><h1 id=title1>機甲紀元</h1></div><div><button id=sound>音效 開</button> <button id=reset>↺ 復位</button></div></header>
-<div id=msg></div><div id=spot hidden>＋</div><div id=grip hidden></div><section id=fight hidden><div id=hud>我方 <progress id=mine max=100></progress>　<progress id=foe max=120></progress> 敵方<div id=status></div></div><div id=pad><button id=back>機庫</button><button id=again>重戰</button><br><button id=left>◀</button><button id=right>▶</button>　<button id=leap></button><button id=strike class=hot></button></div></section><section id=benchUI hidden><div id=top8><select id=chap8></select> <button id=close8>回機庫</button><div id=desc8></div></div><div id=bottom8><div id=axis9><div id=angle9></div><progress id=progress10 max=1></progress><div id=turn9></div><button id=zero10>回正</button> <button id=press10 class=hot>按住壓入</button></div><div id=ids8></div><button id=solo8>全部拆開</button> <button id=launch9>出擊</button></div></section><footer><div id=tools><button id=fine>逐件拆裝</button><button id=duel>鐵甲擂台</button><button id=manual>手動組裝</button><button id=dress>自由換裝</button></div><div id=rack hidden></div><button id=exit hidden>離開組裝</button><div id=info></div><nav id=bar></nav> <button id=go class=hot></button></footer>
+<div id=msg></div><div id=spot hidden>＋</div><div id=grip hidden></div><section id=fight hidden><div id=hud>我方 <progress id=mine max=100></progress>　<progress id=foe max=120></progress> 敵方<div id=status></div></div><div id=pad><button id=back>機庫</button><button id=again>重戰</button><br><button id=left>◀</button><button id=right>▶</button>　<button id=leap></button><button id=strike class=hot></button></div></section><section id=benchUI hidden><div id=top8><select id=chap8></select> <button id=close8>回機庫</button><div id=desc8></div></div><div id=bottom8><div id=axis9><div id=angle9></div><progress id=progress10 max=1></progress><div id=turn9></div><button id=zero10>回正</button> <button id=press10 class=hot>按住壓入</button></div><div id=ids8></div><button id=solo8>全部拆開</button> <button id=launch9>出擊</button></div></section><section id="studio" hidden>
+<div class="sheet"><small>MECHA STUDIO　/　0.1</small><button id="returnGame" style="float:right">回機庫</button>
+<h2>機甲工坊</h2>
+<div class="row"><label class="btn">＋ 選取圖紙<input hidden type=file multiple accept="image/*" id="upload"></label><button id="sample">八圖驗證</button><button id="vault">零件庫</button></div>
+<div id="photos"></div>
+<div id="source" hidden><p>拖框只留一個零件，避開文字和板框。請使用淺底深色圖。</p><canvas id="crop"></canvas><label>明暗門檻 <input id="cut" type=range min="-90" max="90" value="0"></label><button id="clearBox">整張</button></div>
+<div id="notice"></div>
+<div class="pair"><span>獨立輪廓試件</span><span id="refName">v1.0 · B1</span></div>
+<canvas id="compare"></canvas>
+<p id="metric"></p>
+<div class="row"><button id="front">正面</button><button id="side">側面</button><select id="ref"></select></div>
+<p>左右拖曳同步旋轉。疊合率只比較正面輪廓，各自等比縮放置中，不能推算厚度、背面或卡榫。</p>
+<div class="row"><input id="partName" maxlength="36" placeholder="模型／零件名"><select id="slot"><option>胸甲 · 減傷</option><option>拳甲 · 增傷</option><option>背翼 · 加速</option></select></div>
+<label>推估厚度 <input id="thick" type=range min=3 max=45 value=10></label>
+<div class="row"><button id="savePart" class="hot">確認並收藏</button><button id="tryPart">試裝出擊</button></div>
+<p>試裝為外掛配件，能力由插槽決定。僅存此瀏覽器，照片留在本機。請自行確認輪廓與裝備位置。</p>
+<div id="collection"></div>
+<details id="report"><summary>八張圖紙逆向驗證 · SD-EX 011</summary>
+<p>第一輪｜原圖以 Tesseract 英文稀疏文字模式讀取，第 6 張旋正。用獨立的 A、B、C 加數字比對零件編號，沒有補入 v1.0 清單。讀到 SDEX-011、PC-303-C，但圈號破碎。可直接匹配的板件編號 0／26，未能自動建立 39 件接合關係。</p>
+<p>下表以 192 × 256 灰階、平均亮度 77% 為門檻。計入至少 50 像素的四向連通區域，板框、陰影與文字也可能被計入。用途欄為人工標記。</p>
+<table><thead><tr><th>照片</th><th>用途</th><th>區域</th><th>最大區域 px</th></tr></thead><tbody id="stats"></tbody></table>
+<p>第二輪｜手動框選 9420 的 B1，左上 (441,718)，122 × 67 px。程式獨立取最大暗區並加厚，再與 v1.0 比對。可見板框殘枝，需修剪。顏色、深度、接點及武器相容性仍待人工確認。未自動生成完整機體。</p>
+<p>手機匯入使用本機輪廓分析。上列 OCR 是八圖離線實驗。</p></details>
+</div></section>
+<footer><div id=tools><button id=labOpen>機甲工坊</button><button id=fine>逐件拆裝</button><button id=duel>鐵甲擂台</button><button id=manual>手動組裝</button><button id=dress>自由換裝</button></div><div id=rack hidden></div><button id=exit hidden>離開組裝</button><div id=info></div><nav id=bar></nav> <button id=go class=hot></button></footer>
 <script>
 const T=THREE,$=id=>document.getElementById(id),r=new T.WebGLRenderer({alpha:true,antialias:true}),c=r.domElement,S=new T.Scene,C=new T.OrthographicCamera(-5,5,5,-5,.1,120)
 document.body.prepend(c);r.setPixelRatio(Math.min(devicePixelRatio,1.7))
@@ -161,7 +191,7 @@ if(!play){let m=ray.intersectObjects(parts,true)[0]?.object;if(m)$('info').textC
 if(win)return;ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-.2),pt);dest={x:Math.max(-6.28,Math.min(6.28,pt.x)),z:Math.max(-4,Math.min(4,pt.z))}}
 let last=0
 function tick(t){requestAnimationFrame(tick);let dt=Math.min(.05,(t-last)/1000);last=t
-if(bench.visible){draw8(dt);return}if(battle){fightFrame(dt);rig();r.render(S,C);return}if(manual){stage();r.render(S,C);return}if(!play){if(auto&&t>=auto){n++;beep(n===10?"lock":"snap");fx=1;auto=n===10?0:t+560;ui()}
+if(bench.visible){draw8(dt);return}if(!$("studio").hidden)return;if(battle){fightFrame(dt);rig();r.render(S,C);return}if(manual){stage();r.render(S,C);return}if(!play){if(auto&&t>=auto){n++;beep(n===10?"lock":"snap");fx=1;auto=n===10?0:t+560;ui()}
 if(auto){
 let u=Math.max(0,Math.min(1,(n-film+1-(auto-t)/560)/(11-film)))
 yaw=-1.53+1.99*(.5-.5*Math.cos(Math.PI*u));pitch=.12+.42*Math.sin(Math.PI*u);zoom=1.08-.13*Math.sin(Math.PI*u);camera()
@@ -308,7 +338,7 @@ function arena(){
  $('tag').textContent='02 / IRON DECK';$('title1').textContent='鐵甲擂台';$('reset').textContent='↺ 重戰';controls.hidden=false
  $('strike').textContent=weapon===1?'雙焰斬':weapon===2?'炎輪擊':gear[1]?'磁力爪':'重拳';$('leap').textContent=gear[2]?'噴射跳':'跳躍'
 }
-function leave(){restore10();battle=false;heldWeapon.visible=false;for(let m of pack.children)m.visible=true;rig();pit.visible=false;controls.hidden=true;resetPose()}
+function leave(){removeAddon();restore10();battle=false;heldWeapon.visible=false;for(let m of pack.children)m.visible=true;rig();pit.visible=false;controls.hidden=true;resetPose()}
 $('duel').onclick=()=>{weapon=0;carry=false;arena()};$('back').onclick=()=>mode(false);$('again').onclick=arena
 $('reset').onclick=()=>battle?arena():mode(play)
 for(let id of ['left','right','leap','strike']){
@@ -321,7 +351,7 @@ onkeyup=e=>keys.delete(mapped[e.code]);onblur=()=>keys.clear()
 function fightFrame(dt){
  if(ended)return
  elapsed+=dt;hitTime-=dt;next-=dt;stun=Math.max(0,stun-dt);land=Math.max(0,land-dt);impact=Math.max(0,impact-dt)
- let mag=!weapon&&gear[1],jet=gear[2],sense=gear[0],speed=jet?5.9:4.4,span=weapon===1?.48:weapon===2?1.04:mag?.82:.59,reach=weapon===1?3.8:weapon===2?3.35:mag?4.1:2.6
+ let mag=!weapon&&gear[1],jet=gear[2],sense=gear[0],speed=(jet?5.9:4.4)*(bonus===2?1.2:1),span=weapon===1?.48:weapon===2?1.04:mag?.82:.59,reach=weapon===1?3.8:weapon===2?3.35:mag?4.1:2.6
  if(!stun&&keys.has('leap')&&!jump&&!land){jump=1.01;beep('motor')}
  let air=0
  if(jump){jump=Math.max(0,jump-dt/(jet?1.05:.81));air=jump>.85?-.26*Math.sin((1.01-jump)*19.63):4*jump*(.85-jump)*(jet?3.65:2.85);if(!jump){land=.18;beep('hit')}}
@@ -335,13 +365,13 @@ function fightFrame(dt){
  charging=next<(sense?1.46:.8)
  if(next<=0){shot=true;shotV=-dir*(eh<=60?7.4:5.9);wave.position.x=ex;next=eh<=60?2.02:2.72;beep('scan')}
  if(shot){wave.position.x+=shotV*dt;wave.rotation.z+=dt*9
- if(Math.abs(wave.position.x-x)<.69&&air<.94&&!stun){hp=Math.max(0,hp-20);shot=false;stun=.37;v=-dir*6;beep('hit');hitTime=.45;hitLabel='受擊 −20'}
+ if(Math.abs(wave.position.x-x)<.69&&air<.94&&!stun){hp=Math.max(0,hp-(bonus===0?15:20));shot=false;stun=.37;v=-dir*6;beep('hit');hitTime=.45;hitLabel=bonus===0?'受擊 −15':'受擊 −20'}
  if(Math.abs(wave.position.x)>6.4)shot=false}
  wave.visible=shot
  atk=Math.max(0,atk-dt);let f=1-atk/span,punch=atk?T.MathUtils.smoothstep(f,.19,.43)*(1-T.MathUtils.smoothstep(f,.46,.91)):0,wind=atk?Math.sin(Math.min(1,f/.27)*Math.PI):0
  if(atk&&f>=.39&&!struck){struck=true
  if(gap<=reach&&air<1.45&&!stun){
- let damage=(weapon===1?16:weapon===2?39:mag?14:22)+(sense&&charging?10:0)+(air>.3?7:0)
+ let damage=(bonus===1?4:0)+(weapon===1?16:weapon===2?39:mag?14:22)+(sense&&charging?10:0)+(air>.3?7:0)
  eh=Math.max(0,eh-damage);impact=.19;hitLabel=(sense&&charging?'弱點！ ':'命中 ')+ '−'+damage;hitTime=.37;beep('lock')
  ex=T.MathUtils.clamp(ex+dir*(mag?-.46:.57),-4.7,4.7);burst.position.set(ex-dir,-.07,1)
  }}
@@ -837,5 +867,117 @@ function mount10(){
  }
  if(!weapon)for(let m of pack.children)if(m.name==='C9'||m.name==='C10')toggle(m,!catalog.find(o=>o.id===m.name).apart)
 }
-mode(false);requestAnimationFrame(tick)
+function scanStudio(data,w,h,shift=0){
+const gray=new Uint8Array(w*h);let mean=0
+for(let i=0;i<w*h;i++){gray[i]=(data[4*i]*3+data[4*i+1]*6+data[4*i+2])/10;mean+=gray[i]}
+let cut=mean/gray.length*.77+shift,mask=gray.map(x=>x<cut?1:0),q=new Int32Array(w*h),best=[],count=0
+for(let i=0;i<mask.length;i++){
+ if(mask[i]!==1)continue
+ let n=1;q[0]=i;mask[i]=2
+ for(let j=0;j<n;j++){
+ let t=q[j];for(let f of [t-w,t+w,t%w?t-1:-1,(t+1)%w?t+1:-1])if(mask[f]===1){q[n++]=f;mask[f]=2}
+ }
+ if(n>=Math.max(16,w*h*.001))count++
+ if(n>best.length)best=q.slice(0,n)
+}
+let grid=new Uint8Array(w*h),runs=[],x0=w,y0=h,x1=0,y1=0
+for(let i of best){grid[i]=1;x0=Math.min(x0,i%w);x1=Math.max(x1,i%w);y0=Math.min(y0,i/w|0);y1=Math.max(y1,i/w|0)}
+for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(grid[y*w+x]){
+ let a=x;while(x<x1&&grid[y*w+x+1])x++
+ runs.push([a-x0,x-x0+1,y1-y])
+}
+return {count,area:best.length,w:x1-x0+1,h:y1-y0+1,runs}
+}
+let addon=null,bonus=-1
+function removeAddon(){if(addon){addon.removeFromParent();addon.geometry.dispose();addon.material.dispose();addon=null}bonus=-1}
+function workshop(){
+ const panel=$('studio'),cv=$('compare'),crop=$('crop'),ctx=crop.getContext('2d'),src=$('source'),msg=$('notice')
+ const specimen={"count":2,"area":1771,"w":114,"h":67,"runs":[[10,11,66],[100,104,66],[10,12,65],[100,104,65],[10,12,64],[100,104,64],[10,13,63],[100,104,63],[10,13,62],[39,43,62],[71,73,62],[100,104,62],[10,14,61],[39,43,61],[70,75,61],[100,104,61],[10,14,60],[39,43,60],[70,74,60],[100,104,60],[10,14,59],[39,43,59],[70,75,59],[100,104,59],[10,14,58],[39,43,58],[70,75,58],[100,104,58],[9,14,57],[39,44,57],[70,75,57],[100,104,57],[10,14,56],[39,44,56],[70,74,56],[100,104,56],[10,14,55],[39,44,55],[70,74,55],[100,104,55],[10,14,54],[39,44,54],[69,74,54],[100,104,54],[10,14,53],[40,44,53],[69,74,53],[100,104,53],[10,14,52],[40,44,52],[69,74,52],[100,104,52],[10,14,51],[40,44,51],[69,74,51],[100,104,51],[10,14,50],[40,44,50],[69,74,50],[100,104,50],[0,3,49],[10,14,49],[40,44,49],[69,73,49],[100,104,49],[0,4,48],[10,14,48],[40,45,48],[69,73,48],[99,104,48],[112,113,48],[0,7,47],[10,14,47],[40,45,47],[69,73,47],[100,104,47],[110,114,47],[1,8,46],[10,14,46],[40,45,46],[68,73,46],[100,104,46],[108,114,46],[2,13,45],[40,45,45],[68,73,45],[99,104,45],[106,113,45],[3,12,44],[41,45,44],[68,73,44],[100,112,44],[4,14,43],[40,45,43],[68,73,43],[101,111,43],[6,15,42],[40,45,42],[68,73,42],[101,104,42],[105,109,42],[7,17,41],[41,45,41],[68,72,41],[98,108,41],[8,19,40],[41,45,40],[68,72,40],[96,107,40],[9,20,39],[41,46,39],[68,73,39],[94,106,39],[10,23,38],[41,46,38],[67,72,38],[92,104,38],[12,24,37],[41,46,37],[67,72,37],[91,103,37],[13,26,36],[41,46,36],[68,72,36],[89,102,36],[14,28,35],[41,46,35],[67,72,35],[87,101,35],[15,30,34],[41,46,34],[67,72,34],[85,99,34],[16,31,33],[41,46,33],[67,72,33],[83,98,33],[18,33,32],[42,46,32],[67,72,32],[81,97,32],[19,33,31],[42,47,31],[67,72,31],[80,96,31],[20,34,30],[42,46,30],[67,71,30],[80,94,30],[21,35,29],[42,46,29],[67,71,29],[79,93,29],[22,36,28],[42,47,28],[66,71,28],[78,92,28],[24,38,27],[42,47,27],[66,71,27],[76,91,27],[25,39,26],[42,47,26],[66,71,26],[74,89,26],[26,47,25],[66,71,25],[73,88,25],[27,47,24],[66,87,24],[28,47,23],[66,85,23],[30,47,22],[66,84,22],[31,48,21],[65,83,21],[32,50,20],[63,82,20],[33,52,19],[61,70,19],[71,80,19],[35,54,18],[60,79,18],[36,55,17],[58,78,17],[37,76,16],[38,75,15],[39,74,14],[41,76,13],[42,76,12],[43,70,11],[71,77,11],[44,69,10],[71,77,10],[45,68,9],[71,77,9],[47,66,8],[71,77,8],[49,64,7],[71,77,7],[50,62,6],[71,77,6],[52,61,5],[71,77,5],[54,59,4],[71,77,4],[71,77,3],[71,77,2],[71,77,1],[71,77,0]]},scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.01,60)
+ cam.position.z=12;scene.add(new T.HemisphereLight(0xffffff,0x668899,2.2));let sun=new T.DirectionalLight(0xfff4dc,2);sun.position.set(3,6,5);scene.add(sun)
+ let renderer,raw,region,dragStart,shape,trial,refModel,rot=0,elev=0,photos=[],stock=[],stamp=0
+ try{stock=JSON.parse(localStorage.mfStudio||'[]')}catch{}
+ for(let [i,n] of ['封面','姿勢','配件','板件','步驟 1–3','步驟 4–8','步驟 9–10','武器'].entries()){
+ $('stats').insertRow().innerHTML='<td>'+(9417+i)+'</td><td>'+n+'</td><td>'+[6,16,20,16,20,28,19,27][i]+'</td><td>'+[13089,10072,4653,1341,2096,1210,1352,3249][i]+'</td>'}
+ catalog.forEach((o,i)=>$('ref').add(new Option(o.id+' '+o.name,i)))
+ function extrude(a,depth){
+ let arr=[],unit=2/Math.max(a.w,a.h),d=depth/100
+ let cube=new T.BoxGeometry().toNonIndexed().attributes.position
+ for(let [x,end,y] of a.runs)for(let j=0;j<cube.count;j++)arr.push(((x+end-a.w)/2+cube.getX(j)*(end-x))*unit,(y+.5-a.h/2+cube.getY(j))*unit,cube.getZ(j)*d*2)
+ let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(arr,3));geo.computeVertexNormals()
+ return new T.Mesh(geo,new T.MeshStandardMaterial({color:0xffb42a,roughness:.4,metalness:.25}))
+ }
+ function draw(){
+ if(!renderer||panel.hidden||!trial)return
+ let w=cv.width,h=cv.height,u=Math.max(1.18,1.18*h/(w/2))
+ cam.top=u;cam.bottom=-u;cam.right=u*w/2/h;cam.left=-cam.right;cam.updateProjectionMatrix()
+ for(let [i,g] of [trial,refModel].entries()){
+ trial.visible=i===0;refModel.visible=i===1;g.rotation.set(elev,rot,0)
+ renderer.setViewport(i*w/2,0,w/2,h);renderer.setScissor(i*w/2,0,w/2,h);renderer.setScissorTest(true);renderer.render(scene,cam)
+ }}
+ function resize(){
+ if(panel.hidden)return
+ renderer.setSize(2*Math.round(cv.clientWidth),2*cv.clientHeight,false);draw()
+ }
+ addEventListener('resize',resize)
+ function build(){
+ if(trial){scene.remove(trial,refModel);trial.geometry.dispose();trial.material.dispose();trial=null}
+ let valid=shape&&shape.area>12&&shape.area<.96*shape.w*shape.h&&shape.runs.length<3200
+ $('tryPart').disabled=$('savePart').disabled=!valid
+ if(!valid){renderer.setScissorTest(false);renderer.clear();$('metric').textContent='區域不適合建模，請縮小選框或調整門檻。';return}
+ let o=catalog[+$('ref').value];$('refName').textContent='v1.0 · '+o.id
+ trial=extrude(shape,+$('thick').value);refModel=cloneCentered(o);refModel.children[0].visible=true
+ let size=new T.Box3().setFromObject(refModel).getSize(new V());refModel.scale.setScalar(2/Math.max(size.x,size.y))
+ scene.add(trial,refModel);rot=elev=0;draw()
+ let gl=renderer.getContext(),w=cv.width,h=cv.height,buf=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,buf)
+ let both=0,either=0;for(let j=3;j<buf.length;j+=4)if((j>>2)%w<w/2){let a=buf[j]>80,b=buf[j+w*2]>80;both+=a&&b;either+=a||b}
+ $('metric').textContent='正面輪廓交集／聯集 '+(100*both/Math.max(1,either)).toFixed(1)+'%　·　'+shape.w+' × '+shape.h+' px　·　厚度 '+$('thick').value+'%'
+ }
+ function sample(){
+ src.hidden=true;shape=specimen;$('ref').value=catalog.findIndex(o=>o.id==='B1');$('partName').value='SD-EX 011 · B1';$('thick').value=8;msg.textContent='八圖實驗｜9420 手動框選 B1，左側為程式擷取後加厚的試件。';build()
+ }
+ $('labOpen').onclick=()=>{panel.hidden=false;if(!renderer)renderer=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:true});resize();sample();library()}
+ $('returnGame').onclick=()=>panel.hidden=true
+ $('sample').onclick=()=>{sample();$('report').open=true;panel.scrollTop=0}
+ $('front').onclick=()=>{rot=elev=0;draw()};$('side').onclick=()=>{rot=Math.PI/2;elev=0;draw()}
+ $('ref').onchange=$('thick').oninput=build
+ let pointer
+ cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pointer=e}
+ cv.onpointermove=e=>{if(pointer){rot+=(e.clientX-pointer.clientX)*.018;elev+=(e.clientY-pointer.clientY)*.018;pointer=e;draw()}}
+ cv.onpointerup=cv.onpointercancel=()=>pointer=null
+ function paint(){
+ ctx.drawImage(raw,0,0,crop.width,crop.height)
+ if(region){ctx.strokeStyle='#00ffd7';ctx.lineWidth=4;ctx.strokeRect(...region)}
+ }
+ function analyze(){
+ let [x,y,w,h]=region||[0,0,crop.width,crop.height],temp=document.createElement('canvas'),ratio=Math.min(1,240/Math.max(w,h))
+ temp.width=Math.max(1,Math.round(w*ratio));temp.height=Math.max(1,Math.round(h*ratio))
+ let g=temp.getContext('2d');g.drawImage(raw,x*raw.width/crop.width,y*raw.height/crop.height,w*raw.width/crop.width,h*raw.height/crop.height,0,0,temp.width,temp.height)
+ shape=scanStudio(g.getImageData(0,0,temp.width,temp.height).data,temp.width,temp.height,+$('cut').value);msg.textContent='找到 '+shape.count+' 個候選區域，取最大暗區。請核對零件與右側參照。';build()
+ }
+ const xy=e=>[e.offsetX*crop.width/crop.clientWidth,e.offsetY*crop.height/crop.clientHeight]
+ crop.onpointerdown=e=>{crop.setPointerCapture(e.pointerId);dragStart=xy(e)}
+ crop.onpointermove=e=>{if(!dragStart)return;let [x,y]=xy(e),[a,b]=dragStart;region=[Math.min(x,a),Math.min(y,b),Math.abs(x-a),Math.abs(y-b)];paint()}
+ crop.onpointerup=()=>{dragStart=null;if(!region||Math.min(...region.slice(2))<5)region=null;paint();analyze()}
+ crop.onpointercancel=()=>dragStart=null
+ $('cut').oninput=analyze;$('clearBox').onclick=()=>{region=null;paint();analyze()}
+ async function loadPhoto(f){
+ let token=++stamp
+ try{let img=await createImageBitmap(f);if(token!==stamp){img.close();return}
+ raw?.close();raw=img;region=null;src.hidden=false;let scale=Math.min(1,800/Math.max(raw.width,raw.height));crop.width=Math.round(raw.width*scale);crop.height=Math.round(raw.height*scale)
+ $('partName').value=f.name.split('.')[0];$('cut').value=0;paint();analyze()
+ }catch{msg.textContent='讀取失敗，請改用 JPEG 或 PNG。'}}
+ $('upload').onchange=e=>{photos=Array.from(e.target.files);$('photos').replaceChildren();photos.forEach((f,i)=>{let b=document.createElement('button');b.textContent='圖 '+(i+1);b.onclick=()=>loadPhoto(f);$('photos').append(b)});if(photos.length)loadPhoto(photos[0]);e.target.value=''}
+ function library(){
+ $('collection').replaceChildren()
+ $('vault').textContent='零件庫 '+stock.length
+ for(let item of stock){let b=document.createElement('button');b.textContent=item.name+' · '+['胸','拳','翼'][item.slot];b.onclick=()=>{src.hidden=true;shape=item.shape;$('partName').value=item.name;$('slot').selectedIndex=item.slot;$('thick').value=item.depth;$('ref').value=item.ref;msg.textContent='本機收藏 · '+item.name;build();panel.scrollTop=0};$('collection').append(b)}
+ }
+ $('vault').onclick=()=>{if(!stock.length)msg.textContent='尚未收藏。先框選圖紙，再按確認並收藏。';else $('collection').scrollIntoView()}
+ $('savePart').onclick=()=>{stock.push({shape,depth:+$('thick').value,name:$('partName').value.trim()||'試件',ref:$('ref').value,slot:$('slot').selectedIndex})
+ try{localStorage.mfStudio=JSON.stringify(stock);library();$('savePart').textContent='已收藏 ✓';setTimeout(()=>$('savePart').textContent='確認並收藏',1400)}catch{stock.pop();msg.textContent='本機無法儲存，請檢查空間或瀏覽器權限。'}}
+ $('tryPart').onclick=()=>{panel.hidden=true;weapon=0;carry=false;arena();bonus=$('slot').selectedIndex;addon=extrude(shape,+$('thick').value);[core,hand,pack][bonus].add(addon);addon.scale.setScalar([.64,.66,2.3][bonus]);addon.position.set(0,bonus===2?.36:0,[1.16,.86,-.86][bonus]);$('tag').textContent=['胸甲 · 減傷 5','拳甲 · 傷害 +4','背翼 · 跑速 +20%'][bonus]}
+}
+workshop()
+
+mode(false);requestAnimationFrame(tick);if(location.hash==='#studio')$('labOpen').click()
 </script></body></html>
