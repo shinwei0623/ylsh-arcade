@@ -15,18 +15,18 @@ function showCover(state,t=null){pause();animation?.cancel();mode=state;teacher=
  $('air').style.backgroundImage='url(now13.jpg)';$('selectTeacher').hidden=state==='teacher';$('coverPhoto').hidden=true;$('classic').hidden=true;
  if(state==='teacher'){
   set('openingKicker','光陰長廊　／　師長篇');$('openingTitle').innerHTML='又見那一年<span class="teacher-title">'+esc(t.name)+' 老師</span>';
-  $('openingLead').innerHTML='翻開屬於您的畢冊。<br>讓我們陪您再走一段路。';set('idx','師長專屬・私人試閱');
+  $('openingLead').innerHTML='翻開屬於您的畢冊。<br>讓我們陪您再走一段路。';set('idx','師長專屬・校慶試閱');
   const a=D.assets[t.cover];if(a){$('coverPhoto').hidden=false;$('coverImage').src=a.file;$('coverImage').alt=a.title;set('coverCaption',a.title)}$('classic').hidden=t.id!=='T-YLSH-0001';
  }else if(state==='home'){set('openingKicker','宜中八十五　／　2027');set('openingTitle','光陰長廊');$('openingLead').innerHTML='從校門到教室，要走多久？<br>今天，讓我們陪您再走一次。';set('idx','一份校慶的禮物')}
- else if(state==='campus'){set('openingKicker','宜中八十五　／　共用校園篇');set('openingTitle','那年的校園');$('openingLead').innerHTML='循著老照片，一起走回校門、廊柱與樹下。';set('idx','校園今昔・宜蘭高中')}
- else{renderDirectory();set('idx','十位師長・私人試閱')}
+ else if(state==='campus'){set('openingKicker','宜中八十五　／　共用校園篇');set('openingTitle','那年的校園');$('openingLead').innerHTML='循著老照片，一起走回校門、廊柱與樹下。';set('idx','校園今昔・共用素材')}
+ else{renderDirectory();set('idx','十位師長・校慶試閱')}
 }
 function navigate(state,t=null,push=true){if(push)history.pushState({},'',url(state==='directory'?'teachers':state,t?.id));showCover(state,t)}
-function fromLocation(){showCover('home')}
+function fromLocation(){let p=new URLSearchParams(location.search),v=p.get('view'),t=D.byTeacher[p.get('id')];if(v==='teachers')showCover('directory');else if(v==='teacher'&&t?.real)showCover('teacher',t);else if(v==='campus'||v==='walk')showCover('campus');else showCover('home')}
 function renderDirectory(){const q=$('teacherSearch').value.trim();const ts=W.teachers.filter(t=>!q||t.name.includes(q)||(/^[0-9]{4}$/.test(q)&&([t.arrivalYear,...W.personal(t).map(s=>s.year)].includes(Number(q)))));
  $('teacherNames').innerHTML=ts.length?ts.map(t=>'<a href="'+url('teacher',t.id)+'" data-teacher="'+t.id+'"><span>'+esc(t.name)+'<small> 老師</small></span><small>'+t.arrivalYear+'</small></a>').join(''):'<p>尚無符合的師長故事。</p>';
 }
-function openDirectory(){manualPause();modal('<h2>老師，您好。</h2><p>以前在走廊上碰見您，喊聲老師好，腳步也沒停，就跑下樓了。</p><p>如今再走一趟，倒想在那兒多站一會兒，問問您最近好不好。</p><p>校慶那天，想請您和我們再拍一張照。這回，換我們來排椅子。</p><small>宜中八十五週年・寫給老師的信</small><p><button id=again>回到校門口</button></p>');$('again').onclick=()=>{sheet.close();start(sound)}}
+function openDirectory(){if(sound)stopAudio();navigate('directory')}
 $('teacherNames').onclick=e=>{const a=e.target.closest('a[data-teacher]');if(a){e.preventDefault();navigate('teacher',D.byTeacher[a.dataset.teacher])}};
 $('teacherSearch').oninput=renderDirectory;
 $('choose').onclick=openDirectory;$('selectTeacher').onclick=openDirectory;$('common').onclick=()=>navigate('campus');$('sound').onclick=()=>sound?stopAudio():startAudio();
@@ -38,9 +38,9 @@ function chapterDuration(){return current()?.kind==='pair'?10000:current()?.kind
 function side(id,scene){const e=$(id);const a=D.assets[scene?.asset];e.style.backgroundImage=a?'url("'+a.file+'")':'none';e.style.opacity=a?'':'0'}
 function present(n,auto=false,direction=1){pause();animation?.cancel();animation=null;index=Math.max(0,Math.min(scenes.length-1,n));const s=current();if(!s)return;all.classList.remove('cover');all.dataset.mode=mode;all.scrollTop=0;$('opening').hidden=$('directory').hidden=$('coverPhoto').hidden=true;for(const id of ['shot','caption','controls'])$(id).hidden=false;
  $('air').style.backgroundImage='url(now13.jpg)';$('photo').hidden=s.kind!=='photo';$('duet').hidden=s.kind!=='pair';$('textShot').hidden=!['record','finish'].includes(s.kind);
- set('source',s.kind==='pair'?'校園今昔　／　'+s.year+'・2026':s.year+'　／　'+(s.kind==='finish'?'宜中八十五':s.kind==='record'?'館藏紀錄':mode==='teacher'?'師長記憶':'校園篇'));
+ set('source',s.kind==='pair'?'校園今昔　／　'+s.year+'・2026':s.year+'　／　'+(s.kind==='finish'?'宜中八十五':s.kind==='record'?'館藏紀錄':mode==='teacher'?'師長記憶':'校園共用篇'));
  set('title',s.title);set('desc',s.desc);set('idx',String(index+1).padStart(2,'0')+' / '+String(scenes.length).padStart(2,'0'));
- $('prev').disabled=index===0;set('next',index===scenes.length-1?(teacher?'拆開信':'讀信'):'下一幕');$('controls').style.setProperty('--progress',100*(index+1)/scenes.length+'%');
+ $('prev').disabled=index===0;set('next',index===scenes.length-1?(teacher?'拆開信':'選擇老師'):'下一幕');$('controls').style.setProperty('--progress',100*(index+1)/scenes.length+'%');
  if(s.kind==='photo'){const a=D.assets[s.asset];$('image').src=a.file;$('image').alt=a.title;$('openPhoto').setAttribute('aria-label','放大照片：'+a.title);
   if(!red)$('image').animate?.([{opacity:.16,transform:'translateX('+direction*24+'px) scale(.92)'},{opacity:1,transform:'translateX(0) scale(1)'}],{duration:850,easing:'cubic-bezier(.18,.8,.25,1)'});
  }else if(s.kind==='pair'){const p=D.pairs.find(x=>x.id===s.pair),a=D.assets[p.old],b=D.assets[p.now];$('before').src=a.file;$('before').alt=a.title;$('now').src=b.file;$('now').alt=b.title;set('then',p.oldTerm+' 學年度');$('window').classList.toggle('tall',p.id==='gate');cut(50)}
@@ -68,9 +68,9 @@ modal('<h2>'+esc(t.name)+'老師，這封信寫給您。</h2><p>翻到 '+years[0
 $('letterBack').onclick=()=>{sheet.close();openDirectory()}}
 function sourceLink(s){return s.detailUrl?'<a href="'+esc(s.detailUrl)+'" '+(s.detailUrl.startsWith('https:')?'target="_blank" rel="noopener"':'')+'>查閱完整來源</a>':''}
 $('detail').onclick=()=>{const s=current();if(!s)return;if(s.kind==='pair'){const p=D.pairs.find(q=>q.id===s.pair);modal('<h2>'+esc(p.name)+'</h2><p>'+esc(D.assets[p.old].source)+'</p><p>'+esc(D.assets[p.now].source)+'</p><p>照片拍攝角度可能不同，未重新生成建築。</p>');return}
- const a=s.asset&&D.assets[s.asset];modal('<h2>'+esc(s.title)+'</h2><p>'+esc(s.source)+'</p><p>'+esc(s.desc)+'</p>'+(a?'<p>'+esc(a.source)+'</p>':'')+(s.additional?.length?'<p>另有同屆班級原頁可供核對。</p>':'')+sourceLink(s)+'<p></p>')};
+ const a=s.asset&&D.assets[s.asset];modal('<h2>'+esc(s.title)+'</h2><p>'+esc(s.source)+'</p><p>'+esc(s.desc)+'</p>'+(a?'<p>'+esc(a.source)+'</p>':'')+(s.additional?.length?'<p>另有同屆班級原頁可供核對。</p>':'')+sourceLink(s)+'<p>班級照片以畢冊資料確認班級，不依外貌推定個人身分。</p>')};
 $('swap').onclick=()=>{const p=D.pairs.find(x=>x.id===current().pair);modal('<h2>'+esc(p.name)+'・不同視角</h2><p>'+esc(D.assets[p.old].source)+'</p><img class="source-photo" src="'+D.assets[p.old].file+'" alt="當年"><p>'+esc(D.assets[p.now].source)+'</p><img class="source-photo" src="'+D.assets[p.now].file+'" alt="近年">')};
-$('credits').onclick=()=>modal('<h2>光陰長廊</h2><p>校景取自宜中圖書館歷屆畢冊及 114 學年度畢冊。兩張照片的拍攝角度略有不同。</p><p>環境音為合成音效。信件為校慶創作。</p><small>宜中八十五・校園篇 v0.12</small>');
+$('credits').onclick=()=>modal('<h2>這條長廊的來處</h2><p>宜中圖書館歷屆畢冊、114學年度畢冊校景。共用校園與個人史料分開存放，原始照片保留來源。環境音為合成重建，非宜中現場錄音；未使用他校或生成的人物照片。</p><p>本次展出十位師長的故事。請勿轉載個人照片。結語為校慶創作，不是校友實際投稿。</p><p><a href="museum.html?view=home">數位典藏館</a>　<a href="journey.html">康立曄老師・原始 v0.4 十八幕</a>　<a href="summer-return.html">回到那年夏天・120 秒</a>　<a href="summer.html">青春特輯・90 秒</a></p><p>v0.12・電影長廊</p>');
 let down=null;const shot=$('shot');shot.addEventListener('pointerdown',e=>{if(e.target.closest('#slider,#swap'))return;down={x:e.clientX,y:e.clientY,id:e.pointerId};});shot.addEventListener('pointerup',e=>{if(!down||down.id!==e.pointerId)return;let x=e.clientX-down.x,y=e.clientY-down.y;down=null;if(Math.max(Math.abs(x),Math.abs(y))>48){e.preventDefault();suppressTap=performance.now()+650;advance((Math.abs(x)>Math.abs(y)?x:y)<0?1:-1)}});shot.addEventListener('pointercancel',()=>down=null);
 let wheelAt=0;shot.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)<16&&Math.abs(e.deltaX)<16)return;e.preventDefault();if(performance.now()-wheelAt<750)return;wheelAt=performance.now();advance((Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)>0?1:-1)},{passive:false});
 document.addEventListener('keydown',e=>{if(sheet.open||light.open||index<0||e.target.matches('input'))return;if(['ArrowDown','ArrowRight','ArrowUp','ArrowLeft'].includes(e.key)){e.preventDefault();advance(['ArrowDown','ArrowRight'].includes(e.key)?1:-1)}});
