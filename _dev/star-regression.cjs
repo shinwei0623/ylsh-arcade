@@ -15,7 +15,7 @@ els['#play'].onclick();assert.equal(dest,'https://sky-frontier-formosa.vercel.ap
 els['#recent'].onclick();assert.equal(card('飛行紀元 福爾摩沙').attrs['aria-pressed'],'true');
 els['#fav'].onclick();assert.equal(carts().length,3);assert.ok(card('飛行紀元 福爾摩沙'));assert.ok(card('校園回收十關'));
 els['#all'].onclick();for(const [name,url] of [['三國弈：千軍','./qianjun/?v=0.6.0'],['服事大作戰','./servant-defense/'],['折翼之後','./after-the-fall/play-426.html'],['音符守護者','./音符守護者/'],['墨彩對決','./墨彩對決/'],['校園回收十關','./校園回收十關/']]){card(name).onclick();els['#play'].onclick();assert.equal(dest,url)}
-card('閃閃造型師').onclick();assert.equal(els.strong.textContent,'2 份通告 · 1 張封面');assert.equal(els['#star'].textContent,'★');els['#play'].onclick();assert.equal(dest,'./閃閃造型師/anime.html?v=040');assert.equal(JSON.parse(data.get('deck-star')).count,6);assert.equal(JSON.parse(data.get('starstylist-shoujo-v03')).coins,190);
+card('閃閃造型師').onclick();assert.equal(els.strong.textContent,'2 份通告 · 1 張封面');assert.equal(els['#star'].textContent,'★');els['#play'].onclick();assert.equal(dest,'./閃閃造型師/anime.html?v=041');assert.equal(JSON.parse(data.get('deck-star')).count,6);assert.equal(JSON.parse(data.get('starstylist-shoujo-v03')).coins,190);
 assert.equal(JSON.parse(data.get('deck-eco')).count,4);
 assert.equal(JSON.parse(data.get('deck-land')).count,2);
 console.log('PASS: 11 cards, disabled land, Fly link/count/favorite/recent, six previous routes, new stylist route and summary, existing local saves preserved');

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant-TW"><head><meta charset="utf-8"><title>閃閃造型師｜少女精品篇 v0.4.0 星光預算挑戰</title>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><title>閃閃造型師｜少女精品篇 v0.4.1 星光預算挑戰</title>
 <meta name="claude:search" content="給小朋友玩的明星換裝遊戲。接通告、搭配衣服、染色設計花紋，再上場拍照、演戲或走秀，最後登上雜誌封面。沒有廣告、體力限制或付費。dress-up game, fashion stylist, Hollywood star career game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;800&display=swap">
@@ -376,20 +376,45 @@ async function loadPortraitArt(){
  try{let [a,m,meta]=await Promise.all([artImg('anime-assets/portrait-atlas-v031.webp'),artImg('anime-assets/portrait-mask-v031.webp'),fetch('anime-assets/portrait-meta-v031.json').then(r=>{if(!r.ok)throw Error('人像索引');return r.json()})]);if(a.width!==PRW*5||a.height!==PRH*3||m.width!==a.width||m.height!==a.height)throw Error('人像尺寸');portraitAssets=[a,m];portraitMeta=meta;refreshPortraitAsset()}catch(e){console.warn('人像素材未載入，保留原遊戲。',e)}
  try{let [a,m]=await Promise.all([artImg('anime-assets/body-atlas-v031.webp'),artImg('anime-assets/body-mask-v031.webp')]);if(a.width!==BASEW*4||a.height!==BASEH||m.width!==a.width||m.height!==a.height)throw Error('服裝底模尺寸');bodyAssets=[a,m];refreshPortraitAsset()}catch(e){console.warn('精品底模未載入，仍可自由搭配。',e)}
 }
-function mixExpression(data,expression,expr){
- // Authored expression patches, soft mask around eyes/lips. The selected hair silhouette never changes.
+// v0.4.1: align the original painted mouth to each hairstyle's actual landmarks.
+const MOUTH_BASE=[[211,253],[210,255],[210,254],[210,254],[210,263],[210,261],[210,255],[211,258],[210,254],[210,256]];
+const MOUTH_EXPR=[[210,260],[211,264],[210,265],[210,268],[210,264]];
+function patchWeight(n,core,feather){
+ const t=Math.max(0,Math.min(1,(Math.abs(n)-core)/feather));return 1-t*t*(3-2*t);
+}
+function mixExpression(data,mask,expression,expressionMask,expr,id){
  if(expr==='smile')return;
- const regions=[[174,200,32,18],[246,200,32,18],[210,244,38,20]];
- for(let [cx,cy,rx,ry] of regions){for(let y=Math.max(0,Math.floor(cy-ry-2));y<Math.min(PRH,cy+ry+2);y++)for(let x=Math.max(0,Math.floor(cx-rx-2));x<Math.min(PRW,cx+rx+2);x++){
-  let z=((x-cx)/rx)**2+((y-cy)/ry)**2,w=Math.max(0,Math.min(1,(1.05-z)/.50)),i=(y*PRW+x)*4;if(!w||data[i+3]<20||expression[i+3]<20)continue;
-  for(let c=0;c<3;c++)data[i+c]=data[i+c]*(1-w)+expression[i+c]*w;
- }}
+ const [tx,ty]=MOUTH_BASE[id],[sx,sy]=MOUTH_EXPR[FACE_EX.indexOf(expr)];
+ // A fully opaque inner patch replaces both lips, including lower teeth and corners;
+ // only the surrounding skin is feathered. Do not blend the old smiling pixels.
+ const patches=[
+  [174,200,174,200,25,12,6,5],
+  [246,200,246,200,25,12,6,5],
+  [tx,ty,sx,sy,34,15,7,5]
+ ];
+ for(const [cx,cy,dx,dy,rx,ry,fx,fy] of patches){
+  for(let y=Math.max(0,cy-ry-fy);y<=Math.min(PRH-1,cy+ry+fy);y++)for(let x=Math.max(0,cx-rx-fx);x<=Math.min(PRW-1,cx+rx+fx);x++){
+   const ox=x-cx+dx,oy=y-cy+dy;if(ox<0||ox>=PRW||oy<0||oy>=PRH)continue;
+   const i=(y*PRW+x)*4,j=(oy*PRW+ox)*4;
+   // Round the mouth patch so its corners cannot cross the cheek/jaw outline.
+   const z=Math.hypot((x-cx)/rx,(y-cy)/ry);
+   let w=rx===34?patchWeight(z,1,.22):patchWeight(x-cx,rx,fx)*patchWeight(y-cy,ry,fy);
+   if(rx===34&&z>.90){
+    const a=.2126*data[i]+.7152*data[i+1]+.0722*data[i+2],b=.2126*expression[j]+.7152*expression[j+1]+.0722*expression[j+2];
+    // Keep dark strands or outline pixels out of the feathered skin ring.
+    const guard=Math.max(0,Math.min(1,(Math.min(a,b)-72)/46));
+    w*=guard;
+   }
+   if(!w||data[i+3]<20||expression[j+3]<20)continue;
+   for(let c=0;c<3;c++){data[i+c]=data[i+c]*(1-w)+expression[j+c]*w;mask[i+c]=mask[i+c]*(1-w)+expressionMask[j+c]*w;}
+  }
+ }
 }
 function portraitURL(input,expression){
  if(!portraitReady())return null;let ch=modelDefaults(input);if(FACE_EX.includes(expression))ch.expr=expression;
  let key=[ch.hair,ch.hairC,ch.skin,ch.eye,ch.expr].join('|');if(portraitCache.has(key))return portraitCache.get(key);
  let id=FACE_KEYS.indexOf(ch.hair),im=pxCell(portraitAssets[0],id,PRW,PRH,PRCOL),mask=pxCell(portraitAssets[1],id,PRW,PRH,PRCOL).data,d=im.data;
- if(ch.expr!=='smile'){let ex=pxCell(portraitAssets[0],10+FACE_EX.indexOf(ch.expr),PRW,PRH,PRCOL);mixExpression(d,ex.data,ch.expr)}
+ if(ch.expr!=='smile'){const eid=10+FACE_EX.indexOf(ch.expr),ex=pxCell(portraitAssets[0],eid,PRW,PRH,PRCOL),em=pxCell(portraitAssets[1],eid,PRW,PRH,PRCOL);mixExpression(d,mask,ex.data,em.data,ch.expr,id)}
  const hair=ch.hairC===1?null:rgbScale(HAIRC[ch.hairC]),skin=ch.skin===1?null:rgbScale(SKIN[ch.skin]),iris=ch.eye===0?null:rgbScale(EYEC[ch.eye]),norm=rgbScale(SKIN[1]);
  if(hair||skin||iris)for(let i=0;i<d.length;i+=4){if(d[i+3]<3)continue;let l=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2],hw=hair?mask[i]/255:0,sw=skin?mask[i+1]/255:0,iw=iris?mask[i+2]/255:0;
  if(ch.expr==='wink'&&i/4%PRW>210)iw=0;
