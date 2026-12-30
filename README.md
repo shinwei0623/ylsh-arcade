@@ -17,3 +17,7 @@ GitHub Pages 從 main 根目錄發布。首頁為 index.html。另有 play.html 
 ## 4.2.9 · 飛行紀元 福爾摩沙
 
 新增第 11 張卡帶，連到現行民航飛行模擬站 https://sky-frontier-formosa.vercel.app/ 。需連線；飛行進度仍由該站儲存，合集僅保存收藏及開啟次數。噶瑪蘭尼亞維持建置中。首頁與 play.html 使用 runtime/deck-429-fly.js，舊版執行檔保留。執行 `node _dev/fly-regression.cjs` 驗證新增入口和原有卡帶路由。
+
+## 4.3.0 · 閃閃造型師 星光預算挑戰
+
+正式卡帶保持原 ID `star`，入口改為 `閃閃造型師/anime.html?v=040`。v0.4.0 含六款隨機通告前挑戰與 85 件光影衣飾。舊 `閃閃造型師/index.html` 原樣保留，舊版存檔可由新版首次啟動讀入；新版存檔與收藏鍵不變。存檔搬家支援新舊兩種造型記錄。首頁、play.html 使用 `runtime/deck-430-star.js`，目前正式執行檔為此檔，舊版 runtime 保留。離線快取換版並納入新版素材；離線預載有個別網路失敗時仍以線上為準。執行 `node _dev/star-regression.cjs` 驗證卡帶入口及既有路由。

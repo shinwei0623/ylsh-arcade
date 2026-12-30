@@ -20,7 +20,7 @@ const groups=[
  ['ink','墨彩對決','mocai-fz','mocai-team3','mocai-seen','mocai-mute'],
  ['note','音符守護者','guardian-1','isles-v1','qinjian-1'],
  ['land','噶瑪蘭尼亞','kavalania-3','kav-auto'],
- ['thread','線的另一端'],['river','抓住雅博渡口'],['star','閃閃造型師','starstylist-v1'],
+ ['thread','線的另一端'],['river','抓住雅博渡口'],['star','閃閃造型師','starstylist-v1','starstylist-shoujo-v03'],
  ['fly','飛行紀元 福爾摩沙（合集收藏／開啟紀錄）']
 ].map(([id,title,...rest])=>({title,keys:['deck-'+id,...rest]}))
 const keys=groups.flatMap(g=>g.keys),backup='ylsh-arcade-undo-v1',msg=t=>$('msg').textContent=t
@@ -34,6 +34,7 @@ function valid(k,v){
  if(d.ver!==1||!list(d.gear,5,4)||!list(d.fr,50,4)||!Array.isArray(d.bag)||d.trio&&!list(d.trio,3,49))throw Error()
  }else if(k==='guardian-1'){if(typeof d.map!=='string'||!Number.isFinite(d.lv)||!obj(d.flags)||!obj(d.frag)||!Array.isArray(d.party))throw Error()}
  else if(k==='kavalania-3'){if(!obj(d.s))throw Error()}
+ else if(k==='starstylist-shoujo-v03'){if(d.v!==1||!Array.isArray(d.own)||!Array.isArray(d.album)||!obj(d.look)||!obj(d.done)||!Number.isFinite(d.coins))throw Error()}
  else if(k==='mocai-seen'){if(!Array.isArray(d))throw Error()}
  else if(!['mocai-mute','mocai-fz','kav-auto'].includes(k)&&!obj(d))throw Error()
  return d
@@ -49,7 +50,8 @@ function describe(g,data){
  if(k==='kavalania-3')rows.push('第 '+(v.s.act+1)+' 幕')
  if(k==='recycle10-v1')rows.push(Object.keys(v.stars||{}).length+' 關')
  if(k==='eco-fair-2')rows.push('園遊會 '+v.day+' 天')
- if(k==='starstylist-v1')rows.push((v.album||[]).length+' 張封面')
+ if(k==='starstylist-v1')rows.push('舊版 '+(v.album||[]).length+' 張封面')
+ if(k==='starstylist-shoujo-v03')rows.push('新版 '+(v.album||[]).length+' 張封面、'+(v.coins||0)+' 金幣')
  if(k.startsWith('deck-'))rows.push((v.fav?'★ ':'')+(v.count||0)+' 次遊玩')
  }
  return rows.concat(present.length+' 筆').join(' · ')
