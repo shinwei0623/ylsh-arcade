@@ -24,10 +24,12 @@ html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;touch-
 .sheet .row,.pair{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.sheet button,.sheet .btn,.sheet select,.sheet input[type=text],#partName{border-radius:9px;background:#214053;color:white;border:1px solid #526a79;padding:10px;font:bold 14px system-ui;max-width:100%}.sheet .hot,.sheet .btn{color:#122024;background:#ffc455}.sheet input{user-select:auto;vertical-align:middle}#partName{width:55%}.pair span{flex:1;text-align:center;color:#77efd9;font-size:13px}#compare{height:clamp(188px,32vh,315px)}.sheet table{width:100%;font-size:13px;line-height:2;text-align:left}.sheet summary{padding:14px 0;color:#ffeeab}#studio button:disabled{opacity:.35}#photos{overflow-wrap:anywhere}#labOpen{background:#175653}
 @media(max-width:520px){#tools button{font-size:12px;padding:9px 4px;margin:0 1px}}
 #studio select,#studio #partName{height:44px;line-height:20px;padding:6px}#studio{padding-top:max(16px,env(safe-area-inset-top))}
+#studioTop{position:sticky;top:0;z-index:6;background:#091925;padding:8px 0;display:flex;gap:8px;margin-bottom:10px}#studioTop button{flex:1;font-size:15px;min-height:46px}#studioTop #returnGame{background:#ffc455;color:#102030}#studio{scroll-padding-top:72px}
+@media(max-width:374px){#tools button{font-size:11px;padding:9px 2px;margin:0 1px}}
 </style><body><script src="engine.js">
 </script><header><div><small id=tag>MF–01 / V1.0</small><h1 id=title1>機甲紀元</h1></div><div><button id=sound>音效 開</button> <button id=reset>↺ 復位</button></div></header>
 <div id=msg></div><div id=spot hidden>＋</div><div id=grip hidden></div><section id=fight hidden><div id=hud>我方 <progress id=mine max=100></progress>　<progress id=foe max=120></progress> 敵方<div id=status></div></div><div id=pad><button id=back>機庫</button><button id=again>重戰</button><br><button id=left>◀</button><button id=right>▶</button>　<button id=leap></button><button id=strike class=hot></button></div></section><section id=benchUI hidden><div id=top8><select id=chap8></select> <button id=close8>回機庫</button><div id=desc8></div></div><div id=bottom8><div id=axis9><div id=angle9></div><progress id=progress10 max=1></progress><div id=turn9></div><button id=zero10>回正</button> <button id=press10 class=hot>按住壓入</button></div><div id=ids8></div><button id=solo8>全部拆開</button> <button id=launch9>出擊</button></div></section><section id="studio" hidden>
-<div class="sheet"><small>MECHA STUDIO　/　0.4</small><button id="returnGame" style="float:right">回機庫</button>
+<div class="sheet"><div id="studioTop"><button id="returnGame">← 回機甲紀元</button><button id="showFilm">▶ 合體動畫</button></div><small>MECHA STUDIO　/　0.4</small>
 <h2>機甲工坊</h2>
 <div class="row"><label class="btn">＋ 選取圖紙<input hidden type=file multiple accept="image/*" id="upload"></label><button id="sample">八圖驗證</button><button id="vault">零件庫</button></div>
 <button class=hot id=batch>整批找板件頁</button><p id=progressLab>依圓標密度挑選圖紙。若無圈號，直接選圖分割。</p><div id="photos"></div>
@@ -1014,8 +1016,8 @@ $("angles").hidden=true;$('editor').hidden=true;$('editMask').disabled=!shape;su
  $('metric').textContent='正面輪廓交集／聯集 '+(100*both/Math.max(1,either)).toFixed(1)+'%　·　'+shape.w+' × '+shape.h+' px　·　厚度 '+$('thick').value+'%'
  }
  function sample(){inspect(0)}
- $('labOpen').onclick=()=>{panel.hidden=false;if(!renderer)renderer=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:true});resize();sample();library()}
- $('returnGame').onclick=()=>panel.hidden=true
+ $('labOpen').onclick=()=>{panel.hidden=false;panel.scrollTop=0;if(!renderer)renderer=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:true});resize();sample();library()}
+
  $('sample').onclick=()=>{sample();$('report').open=true;$('report').scrollIntoView()}
  $('front').onclick=()=>{rot=elev=0;draw()};$('side').onclick=()=>{rot=Math.PI/2;elev=0;draw()}
  $('ref').onchange=$('thick').oninput=build
@@ -1172,9 +1174,18 @@ $('applyEdit').onclick=()=>{
  if(area<13||runs.length>=3200){$('brushNote').textContent='輪廓太小或過於複雜，請重畫。';return}
  shape={w:r-l,h:t-b+1,area,runs:runs.map(([x,z,y])=>[x-l,z-l,t-y])};msg.textContent='已手動修邊，收藏即可保留。';build()
 }
- $('tryPart').onclick=()=>{panel.hidden=true;weapon=0;carry=false;arena();bonus=$('slot').selectedIndex;addon=extrude(shape,+$('thick').value);[core,hand,pack][bonus].add(addon);addon.scale.setScalar([.64,.66,2.3][bonus]);addon.position.set(0,bonus===2?.36:0,[1.16,.86,-.86][bonus]);$('tag').textContent=['胸甲 · 減傷 5','拳甲 · 傷害 +4','背翼 · 跑速 +20%'][bonus]}
+ $('tryPart').onclick=()=>{closeStudio();weapon=0;carry=false;arena();bonus=$('slot').selectedIndex;addon=extrude(shape,+$('thick').value);[core,hand,pack][bonus].add(addon);addon.scale.setScalar([.64,.66,2.3][bonus]);addon.position.set(0,bonus===2?.36:0,[1.16,.86,-.86][bonus]);$('tag').textContent=['胸甲 · 減傷 5','拳甲 · 傷害 +4','背翼 · 跑速 +20%'][bonus]}
 }
-workshop()
-
-mode(false);requestAnimationFrame(tick);if(location.hash==='#studio')$('labOpen').click()
+function closeStudio(){
+ $('studio').hidden=true
+ if(location.hash==='#studio'||location.hash==='#workshop')history.replaceState(null,'',location.pathname+location.search)
+}
+$('returnGame').onclick=closeStudio
+$('showFilm').onclick=()=>{closeStudio();mode(false);act(3)}
+$('labOpen').onclick=()=>{
+ try{workshop();$('labOpen').onclick()}catch(e){closeStudio();$('msg').textContent='工坊載入失敗，請重新整理';console.error(e)}
+}
+mode(false);requestAnimationFrame(tick)
+if(location.hash==='#workshop')$('labOpen').click()
+else if(location.hash==='#studio')closeStudio()
 </script></body></html>
