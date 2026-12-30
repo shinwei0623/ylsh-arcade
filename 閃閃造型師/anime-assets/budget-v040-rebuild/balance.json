@@ -1,0 +1,242 @@
+{
+ "match-0": {
+  "win": "180/180",
+  "averageMoves": 4.5,
+  "rewards": [
+   65,
+   70
+  ]
+ },
+ "spin-0": {
+  "win": "180/180",
+  "averageMoves": 3.9,
+  "rewards": [
+   61,
+   70
+  ]
+ },
+ "blocks-0": {
+  "win": "180/180",
+  "averageMoves": 5.9,
+  "rewards": [
+   61,
+   70
+  ]
+ },
+ "merge-0": {
+  "win": "177/180",
+  "averageMoves": 12.8,
+  "rewards": [
+   59,
+   70
+  ]
+ },
+ "memory-0": {
+  "win": "180/180",
+  "averageMoves": 6,
+  "rewards": [
+   70,
+   70
+  ]
+ },
+ "chain-0": {
+  "win": "180/180",
+  "averageMoves": 3.6,
+  "rewards": [
+   69,
+   70
+  ]
+ },
+ "match-1": {
+  "win": "180/180",
+  "averageMoves": 5.5,
+  "rewards": [
+   74,
+   79
+  ]
+ },
+ "spin-1": {
+  "win": "180/180",
+  "averageMoves": 5,
+  "rewards": [
+   70,
+   79
+  ]
+ },
+ "blocks-1": {
+  "win": "180/180",
+  "averageMoves": 5.9,
+  "rewards": [
+   72,
+   79
+  ]
+ },
+ "merge-1": {
+  "win": "179/180",
+  "averageMoves": 13,
+  "rewards": [
+   66,
+   79
+  ]
+ },
+ "memory-1": {
+  "win": "180/180",
+  "averageMoves": 6,
+  "rewards": [
+   79,
+   79
+  ]
+ },
+ "chain-1": {
+  "win": "180/180",
+  "averageMoves": 4.3,
+  "rewards": [
+   78,
+   79
+  ]
+ },
+ "match-2": {
+  "win": "180/180",
+  "averageMoves": 6.5,
+  "rewards": [
+   81,
+   88
+  ]
+ },
+ "spin-2": {
+  "win": "180/180",
+  "averageMoves": 6,
+  "rewards": [
+   77,
+   88
+  ]
+ },
+ "blocks-2": {
+  "win": "180/180",
+  "averageMoves": 8.7,
+  "rewards": [
+   77,
+   88
+  ]
+ },
+ "merge-2": {
+  "win": "142/180",
+  "averageMoves": 23,
+  "rewards": [
+   73,
+   88
+  ]
+ },
+ "memory-2": {
+  "win": "180/180",
+  "averageMoves": 7,
+  "rewards": [
+   88,
+   88
+  ]
+ },
+ "chain-2": {
+  "win": "180/180",
+  "averageMoves": 5.1,
+  "rewards": [
+   87,
+   88
+  ]
+ },
+ "match-3": {
+  "win": "180/180",
+  "averageMoves": 7.6,
+  "rewards": [
+   88,
+   97
+  ]
+ },
+ "spin-3": {
+  "win": "180/180",
+  "averageMoves": 7.1,
+  "rewards": [
+   84,
+   97
+  ]
+ },
+ "blocks-3": {
+  "win": "180/180",
+  "averageMoves": 8.7,
+  "rewards": [
+   88,
+   97
+  ]
+ },
+ "merge-3": {
+  "win": "151/180",
+  "averageMoves": 23.8,
+  "rewards": [
+   82,
+   97
+  ]
+ },
+ "memory-3": {
+  "win": "180/180",
+  "averageMoves": 7,
+  "rewards": [
+   97,
+   97
+  ]
+ },
+ "chain-3": {
+  "win": "180/180",
+  "averageMoves": 5.9,
+  "rewards": [
+   96,
+   97
+  ]
+ },
+ "match-4": {
+  "win": "180/180",
+  "averageMoves": 8.7,
+  "rewards": [
+   97,
+   106
+  ]
+ },
+ "spin-4": {
+  "win": "180/180",
+  "averageMoves": 8.2,
+  "rewards": [
+   91,
+   106
+  ]
+ },
+ "blocks-4": {
+  "win": "180/180",
+  "averageMoves": 11.2,
+  "rewards": [
+   93,
+   106
+  ]
+ },
+ "merge-4": {
+  "win": "158/180",
+  "averageMoves": 24.5,
+  "rewards": [
+   91,
+   106
+  ]
+ },
+ "memory-4": {
+  "win": "180/180",
+  "averageMoves": 8,
+  "rewards": [
+   106,
+   106
+  ]
+ },
+ "chain-4": {
+  "win": "180/180",
+  "averageMoves": 6.7,
+  "rewards": [
+   105,
+   106
+  ]
+ }
+}
