@@ -1,0 +1,139 @@
+[
+  {
+    "file": "sheet-1.png",
+    "cols": 4,
+    "rows": 3,
+    "items": [
+      "d_ball",
+      "d_tutu",
+      "d_night",
+      "d_qipao",
+      "d_yukata",
+      "d_overall",
+      "d_cake",
+      "d_mermaid",
+      "d_space",
+      "d_dino"
+    ]
+  },
+  {
+    "file": "sheet-2.png",
+    "cols": 4,
+    "rows": 4,
+    "items": [
+      "t_star",
+      "t_stripe",
+      "t_blouse",
+      "t_puff",
+      "t_knit",
+      "t_hood",
+      "t_sequin",
+      "t_sailor",
+      "t_sport",
+      "b_pleat",
+      "b_jean",
+      "b_circle",
+      "b_tulle",
+      "b_wide",
+      "b_short",
+      "b_cargo"
+    ]
+  },
+  {
+    "file": "sheet-3.png",
+    "cols": 4,
+    "rows": 1,
+    "items": [
+      "b_glit"
+    ]
+  },
+  {
+    "file": "sheet-4.png",
+    "cols": 4,
+    "rows": 4,
+    "items": [
+      "o_denim",
+      "o_trench",
+      "o_fur",
+      "o_lab",
+      "o_rider",
+      "o_rain",
+      "o_blazer",
+      "o_cape",
+      "s_ankle",
+      "s_knee",
+      "s_tight",
+      "f_mary",
+      "f_sneak",
+      "f_rain",
+      "f_snow",
+      "f_ballet"
+    ]
+  },
+  {
+    "file": "sheet-5.png",
+    "cols": 4,
+    "rows": 1,
+    "items": [
+      "f_skate",
+      "f_boot",
+      "f_glass",
+      "f_atelier_boot"
+    ]
+  },
+  {
+    "file": "sheet-6.png",
+    "cols": 4,
+    "rows": 4,
+    "items": [
+      "h_bow",
+      "h_beret",
+      "h_tiara",
+      "h_straw",
+      "h_beanie",
+      "h_flower",
+      "h_cat",
+      "h_detect",
+      "h_chef",
+      "h_space",
+      "h_cap",
+      "g_round",
+      "g_heart",
+      "g_star",
+      "g_goggle",
+      "g_paint"
+    ]
+  },
+  {
+    "file": "sheet-7.png",
+    "cols": 4,
+    "rows": 4,
+    "items": [
+      "n_pearl",
+      "n_scarf",
+      "n_medal",
+      "n_tie",
+      "a_bag",
+      "a_wand",
+      "a_mic",
+      "a_flower",
+      "a_lens",
+      "a_ball",
+      "a_umb",
+      "a_cam",
+      "a_book",
+      "a_whisk",
+      "w_angel",
+      "w_fly"
+    ]
+  },
+  {
+    "file": "sheet-8.png",
+    "cols": 4,
+    "rows": 1,
+    "items": [
+      "w_pack",
+      "w_guitar"
+    ]
+  }
+]

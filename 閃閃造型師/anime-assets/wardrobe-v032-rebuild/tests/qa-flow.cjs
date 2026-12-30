@@ -1,0 +1,27 @@
+const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');
+const catalog=JSON.parse(fs.readFileSync('catalog.json'));
+(async()=>{let b=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM||chromium.executablePath(),args:['--no-sandbox']});let p=await b.newPage({viewport:{width:390,height:844},acceptDownloads:true});let errors=[];p.on('pageerror',e=>errors.push(e.message));
+const url='http://127.0.0.1:8732/'+encodeURIComponent('閃閃造型師')+'/anime.html';
+await p.goto(url);await p.waitForFunction(()=>document.querySelector('#app')?.dataset.wardrobe==='ready');
+await p.locator('#nm').fill('測試造型師');await p.locator('[data-a=made]').click();
+console.log('home buttons', await p.locator('#pn button').evaluateAll(xs=>xs.map(x=>[x.dataset.a,x.dataset.v,x.innerText.slice(0,50)])));
+let seed=await p.evaluate(()=>{let q=window.__shoujoQA,s=q.getState();s.coins=175;s.fans=2900;s.done={'j1':3};return JSON.stringify(s)});let before=JSON.parse(seed);await p.evaluate(v=>localStorage.setItem('starstylist-shoujo-v03',v),seed);await p.reload();await p.waitForFunction(()=>document.querySelector('#app')?.dataset.wardrobe==='ready');
+assert.equal(await p.evaluate(()=>window.__shoujoQA.getState().coins),175);
+console.log('home restored');
+await p.locator('[data-a=closet]').first().click();await p.locator('[data-a=tab][data-v=dress]').click();
+await p.locator('[data-a=wear][data-v=d_party]').click();await p.waitForFunction(()=>document.querySelector('#dl [data-wardrobe-id=d_party]'));
+await p.locator('[data-a=tab][data-v=head]').click();await p.locator('[data-a=wear][data-v=h_bow]').click();await p.waitForFunction(()=>document.querySelector('#dl [data-wardrobe-id=h_bow]'));
+await p.locator('[data-a=tab][data-v=face]').click();
+await p.locator('[data-a=wear][data-v=g_round]').click();await p.waitForFunction(()=>document.querySelector('#dl [data-wardrobe-id=g_round]'));
+await p.locator('[data-a=dye]').click();await p.locator('[data-a=dc][data-v="8"]').click();await p.locator('[data-a=dp][data-v="dot"]').click();
+await p.locator('[data-a=tab][data-v=body]').click();
+await p.locator('[data-a=hair][data-v=buns]').click();await p.screenshot({path:'mobile-mix-dye.png'});
+console.log(await p.evaluate(()=>({s:window.__shoujoQA.getState(),stage:document.querySelector('#dl svg').dataset.avatar})).then(o=>({hair:o.s.ch.hair,dye:o.s.dye,look:o.s.look,stage:o.stage})));
+await p.locator('[data-a=studio]').first().click();await p.locator('[data-a=pose][data-v=wave]').click();await p.screenshot({path:'mobile-wave.png'});await p.locator('[data-a=snap]').click();await p.reload();await p.waitForFunction(()=>document.querySelector('#app')?.dataset.wardrobe==='ready');
+assert.equal(await p.evaluate(()=>window.__shoujoQA.getState().album.length),1);assert.equal(await p.evaluate(()=>window.__shoujoQA.getState().coins),175);
+await p.locator('[data-a=album]').first().click();await p.locator('[data-a=view]').first().click();
+let dlP=p.waitForEvent('download',{timeout:20000});await p.locator('[data-a=save]').click();let dl=await dlP;await dl.saveAs('cover-v032.png');console.log('download',dl.suggestedFilename(),fs.statSync('cover-v032.png').size);
+await p.setViewportSize({width:320,height:720});await p.screenshot({path:'mobile320.png'});
+let res=await p.evaluate(items=>{let q=window.__shoujoQA,c={skin:3,hair:'short',hairC:3,eye:1,expr:'grin'},n=0,fail=[];
+for(const a of items){const l={dress:'d_atelier_silk',shoes:'f_atelier_boot',head:'h_bow',hand:'a_bag'};if(['top','bottom'].includes(a.slot)){delete l.dress;l.top='t_star';l.bottom='b_jean'}l[a.slot]=a.id;let d={[a.id]:{c:'#a479d6',a:'#ffc83d',p:'flower'}};try{let t=q.thumb(a.id,d),s=q.doll(c,l,d,{pose:'cheer'});if(!t.includes('data-wardrobe-id="'+a.id+'"')||!s.includes('data-wardrobe-id="'+a.id+'"'))throw Error('not painted');n++}catch(e){fail.push([a.id,e.message])}}return {n,fail}},catalog);console.log('dye QA',res,'pageerrors',errors);assert.equal(res.fail.length,0);assert.equal(errors.length,0);
+await b.close();})().catch(e=>{console.error(e);process.exit(1)})
