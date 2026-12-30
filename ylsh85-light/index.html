@@ -1,24 +1,4 @@
-<!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b1d1b"><title>宜中八十五・光陰長廊</title>
-<link rel="preload" as="image" href="now13.jpg"><link rel="stylesheet" href="v04-cinema.css"><link rel="stylesheet" href="walkway.css">
-<script>/* Preserve all existing v0.10 collection deep links. */(()=>{const p=new URLSearchParams(location.search),v=p.get('view');if(v&&!['home','teachers','teacher','walk','campus'].includes(v))location.replace('museum.html'+location.search+location.hash)})()</script></head>
-<body><main id="hall" class="cover" data-mode="home">
-<div id="air"></div><div id="distance"><i></i><i></i><i></i></div><div id="sun"></div><div id="dust"></div>
-<header><a class="brand" href="index.html"><em>85</em><span>宜蘭高中</span></a><div class="row head-actions"><button id="sound" aria-pressed="false">環境音・關</button><a href="museum.html?view=years">典藏</a><button id="choose">師長名錄</button></div></header>
-<figure id="coverPhoto" hidden><img id="coverImage" alt=""><figcaption id="coverCaption"></figcaption></figure><section id="opening"><small id="openingKicker">宜中八十五　／　2027</small><h1 id="openingTitle">光陰長廊</h1><p id="openingLead" hidden></p><div class="row cover-actions"><button class="gold" id="enter">▶ 有聲入場</button><button id="quiet">靜音欣賞</button><button id="selectTeacher" class="select-link">選擇一位老師</button><a id="classic" href="journey.html" hidden>原版十八幕</a></div></section>
-<section id="directory" hidden aria-labelledby="directoryTitle"><div class="directory-copy"><small>宜中八十五　／　師長篇</small><h1 id="directoryTitle">老師，<br>換我們點名了。</h1></div><div class="directory-list"><label class="search-label" for="teacherSearch">尋找老師</label><input type="search" id="teacherSearch" placeholder="輸入姓名或館藏年份" autocomplete="off"><div id="teacherNames" aria-label="師長名錄"></div></div></section>
-<section id="shot" hidden aria-label="當前篇章，向上或向左滑動前進">
-<small id="gestureHint" aria-hidden="true">向上或向左滑動・點照片放大</small><div id="sideLeft" class="side-frame" aria-hidden="true"></div><div id="sideRight" class="side-frame" aria-hidden="true"></div>
-<div id="photo"><button id="openPhoto" aria-label="放大這張照片"><img id="image" alt=""></button></div>
-<div id="textShot" hidden><span id="textYear"></span><div class="record-line"></div><p id="textRecord"></p></div>
-<div id="duet" hidden><div id="window"><img id="now" alt=""><img id="before" alt=""><span id="grip">↔</span><input type="range" min="0" max="100" id="slider" aria-label="拖曳比較今昔照片"></div><div class="row pair-caption"><span id="then"></span><button id="swap">分開看照片</button><span>114 學年度</span></div></div>
-</section>
-<section id="caption" hidden aria-live="polite"><small id="source"></small><h2 id="title"></h2><p id="desc" hidden></p><button id="detail" class="detail">查看原始史料</button></section>
-<nav hidden id="controls" aria-label="長廊播放控制"><button id="prev">上一幕</button><div class="time-control"><button id="toggle">▶ 播放</button><button id="chapterPicker">年代</button></div><button id="next">下一幕</button></nav>
-<footer><span id="idx">一份校慶的禮物</span><div class="foot-actions"><button id="common">校園今昔</button><a href="archive.html">逐年畢冊</a><button id="selectionInfo" hidden>名錄依據</button><button id="credits">設計與出處</button></div></footer>
-<span role="status" id="notice"></span></main>
-<dialog id="sheet"><div class="row"><small>宜中八十五　／　原始記憶</small><button id="close" aria-label="關閉">×</button></div><div id="page"></div></dialog>
-<dialog id="lightbox" aria-label="原始照片放大"><div class="light-tools"><button id="lightClose" aria-label="關閉照片">關閉</button><label>放大 <input id="zoom" type="range" min="1" max="4" step=".1" value="1" aria-label="照片放大倍率"></label><button id="zoomReset">還原</button></div><div id="zoomViewport"><img id="zoomImage" alt=""></div><p id="zoomCaption"></p></dialog>
-<audio id="bed" loop preload="none" src="garden.m4a"></audio>
-<noscript><p>請啟用 JavaScript，或閱讀 <a href="archive.html">原畢冊閱讀室</a>。</p></noscript>
-<script src="museum-data.js"></script><script src="first-ten-data.js"></script><script src="walkway-data.js"></script><script src="walkway.js?v=012full"></script></body></html>
+<!doctype html><html lang="zh-Hant"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#102e29"><title>宜中八十五・光陰長廊｜製作小組</title>
+<style>*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#39574a,transparent 57%),#0a211e;color:#fff9e9;display:grid;place-items:center;min-height:100vh;min-height:100svh;font:16px/1.65 system-ui}main{width:min(86vw,365px);padding:34px 0}small{color:#edd29a;font-size:14px;letter-spacing:.2em}h1{font:normal clamp(38px,11vw,52px) serif;letter-spacing:.12em;margin:14px 0 38px}label{display:block;margin-bottom:8px}input,button{width:100%;font:inherit;border-radius:10px;padding:14px}input{color:white;background:#ffffff09;border:1px solid #ffffff66;font-size:18px}input:focus{outline:2px solid #efcf98}button{margin-top:16px;border:0;background:#f0d5a2;color:#102e29;font-weight:bold;cursor:pointer}button:disabled{opacity:.6}p{min-height:3em;font-size:14px;color:#f2d8aa}</style>
+<main><small>宜蘭高中　／　85 週年</small><h1>光陰長廊</h1><form><label for="pass">請輸入閱覽密碼</label><input type="password" id="pass" required autocomplete="current-password" autocapitalize="none" spellcheck="false"><button>進入長廊　→</button><p role="status" aria-live="polite">本分頁解鎖 30 分鐘</p></form></main>
+<script src="unlock-85.js"></script></html>
