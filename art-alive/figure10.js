@@ -4621,7 +4621,7 @@ void main(){
  float satin=exp(-19.*pow(abs(along+drift),2.));
  float fibre=(st.x*119.+.86*sin(7.*st.y+st.x*11.))*6.283;
  float fineHair=(sin(fibre)+.54*sin(fibre*.43))*(1.-smoothstep(.45,3.,fwidth(fibre)));
- float value=.60+.21*soft+.067*satin+.026*fineHair+.045*sin(st.x*51.+st.y*3.)-.08*f;
+ float value=.675+.21*soft+.067*satin+.026*fineHair+.045*sin(st.x*51.+st.y*3.)-.08*f;
  col=mix(col,vec3(1.,.976,.95)*value,ink?.79:.62);
  }else if(face>.5){
  float wrap=smoothstep(-.84,.93,key);
@@ -4632,7 +4632,7 @@ void main(){
  vec2 knit=st*vec2(152.,85.);
  float yarn=6.283*(knit.y+.32*abs(fract(knit.x)-.5));
  float stitch=cos(yarn)*(1.-smoothstep(.5,3.,fwidth(yarn)));
- col=col*(.96+.053*stitch)+vec3(.086,.081,.085)*pow(1.-abs(n.z),1.8)*(.3+.7*soft);
+ col=vec3(ink?.086:.022)+col*(.96+.053*stitch)+vec3(.086,.081,.085)*pow(1.-abs(n.z),1.8)*(.3+.7*soft);
  }
  if(ink){
  float gray=dot(col,vec3(.299,.587,.114));
