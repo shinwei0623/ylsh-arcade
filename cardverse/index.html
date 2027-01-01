@@ -36,7 +36,7 @@
 #spin[data-theme="7"] #workLinks a:last-child{transform:rotate(1deg);border-left-color:#327560}
 #spin[data-theme="7"] #workLinks a:after{content:'➤';transform:rotate(-32deg)}
 </style>
-<header><div><i></i>CardVerse</div><small>v1.0</small><button id="cloudBtn">登入同步</button><button id="shelf">收藏夾</button></header><style>#account4{font-size:15px}#account4 input,#account4 textarea{font:16px Arial;min-height:48px}#account4 button:disabled{opacity:.45}#cloudBtn{height:42px;font-size:14px;font-weight:bold;color:#184f48}#cloudState{font-size:12px;text-align:center}#msg4{font-weight:bold;color:#90531b}</style>
+<header><div><i></i>CardVerse</div><small>v1.1</small><button id="cloudBtn">登入同步</button><button id="shelf">收藏夾</button></header><style>#account4{font-size:15px}#account4 input,#account4 textarea{font:16px Arial;min-height:48px}#account4 button:disabled{opacity:.45}#cloudBtn{height:42px;font-size:14px;font-weight:bold;color:#184f48}#cloudState{font-size:12px;text-align:center}#msg4{font-weight:bold;color:#90531b}</style>
 <div id="cloudState">本機模式 · 未同步</div>
 <dialog id="account4"><h3>私人雲端同步</h3><p id="msg4"></p><p id="provider4"></p>
 <div id="unsigned"><button id="login4">使用 Google 登入</button>
@@ -232,6 +232,94 @@ let start,block=0
 const motionOK=()=>!matchMedia('(prefers-reduced-motion:reduce)').matches
 let live=null
 const clamp9=n=>Math.max(0,Math.min(1,n))
+const restoreRear=history.state?.cardReturn===location.hash
+
+let portal=null
+function clearPortal(){
+ if(!portal)return
+ cancelAnimationFrame(portal.frame);clearTimeout(portal.timer);portal.layer.remove();portal=null
+}
+addEventListener('pagehide',clearPortal)
+addEventListener('pageshow',()=>{
+ clearPortal()
+ if(restoreRear||history.state?.cardReturn===location.hash){spin.classList.add('flip');updateHint()}
+})
+addEventListener('keydown',e=>{if(portal){e.preventDefault();if(e.key==='Escape')clearPortal()}},true)
+function depart(link,e){
+ if(portal)return
+ const url=link.href,k=t,B=link.getBoundingClientRect(),x=e.detail?e.clientX:B.left+B.width/2,y=e.detail?e.clientY:B.top+B.height/2
+ const go=()=>{
+  try{history.replaceState({cardReturn:location.hash},'')}catch{}
+  location.assign(url)
+  if(portal)portal.timer=setTimeout(clearPortal,1800)
+ }
+ if(!motionOK())return go()
+ const layer=document.createElement('canvas'),w=innerWidth,h=innerHeight,R=Math.hypot(w,h),s=Math.min(2,devicePixelRatio,1500/Math.max(w,h))
+ layer.width=w*s;layer.height=h*s;layer.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:99999;touch-action:none'
+ const c=layer.getContext('2d')
+ if(!c)return go()
+ document.body.append(layer);c.scale(s,s)
+ const job=portal={layer},startTime=performance.now(),{sin,cos,PI}=Math,T=2*PI
+ const dot=(a,b,r,color)=>{c.beginPath();c.arc(a,b,r,0,T);c.fillStyle=color;c.fill()}
+ const poly=(pts,color)=>{c.beginPath();pts.forEach(([a,b])=>c.lineTo(a,b));c.closePath();c.fillStyle=color;c.fill()}
+ const seeds=Array.from({length:120},()=>Math.random())
+ function draw(now){
+ if(portal!==job)return
+ const p=Math.min(1,(now-startTime)/850),q=p*p*(3-2*p),r=R*q,fade=Math.min(1,p*6)
+ c.clearRect(0,0,w,h);c.save();c.globalAlpha=fade
+ if(k===7){
+ const path=u=>[x+(w*1.28-x)*u-85*sin(u*T),y-(y+120)*u+60*sin(u*T)]
+ c.fillStyle='rgba(243,232,196,'+q+')';c.fillRect(0,0,w,h)
+ c.beginPath();for(let i=0;i<=80;i++)c.lineTo(...path(q*i/80))
+ c.setLineDash([6,6]);c.strokeStyle='#246452';c.lineWidth=2;c.stroke()
+ let [a,b]=path(q),[d,f]=path(q+.01)
+ c.translate(a,b);c.rotate(Math.atan2(f-b,d-a));let z=.38+q*1.9;c.scale(z,z)
+ c.shadowColor='#173f3855';c.shadowBlur=10;c.shadowOffsetY=7
+ poly([[46,0],[-32,-26],[-18,0],[-32,23]],'#fffef3')
+ c.shadowColor='transparent';poly([[46,0],[-21,-4],[-12,13]],'#729893');poly([[46,0],[-12,13],[-15,3]],'#284b48');poly([[46,0],[-15,3],[-32,23]],'#efb340')
+ }else if(k===2){
+ c.translate(x,y);c.rotate((x>w/2?-1:1)*.26)
+ for(let j=0;j<6;j++){
+ let a=-q*R*1.4+j*19
+ c.beginPath()
+ for(let i=-R;i<R;i+=4)c.lineTo(i,a+32*sin(i/62+8*p+j*.15)+10*cos(i/25-p*7))
+ c.lineTo(R,R*2);c.lineTo(-R,R*2);c.fillStyle=['#fff5d9','#71c4cc','#215c84','#fff2c9','#448ca7','#14395b'][j];c.fill()
+ }
+ for(let i=0;i<85;i++){let u=(i-42)*13;dot(u+25*sin(i+p*6),-1.4*r+32*sin(u/62+8*p)-seeds[i]*86*sin(p*PI),2+seeds[i]*5,'#fff9de')}
+ }else if(k===6){
+ const n=Math.max(24,Math.ceil(R/40))
+ for(let a=0;a<w;a+=n)for(let b=0;b<h;b+=n){
+ let v=q*1.4-Math.hypot(a-x,b-y)/R-.17*seeds[(a*7+b)%120]
+ if(v>0){c.fillStyle=v>.16?'#302055':v>.08?'#ac62af':'#ffce76';c.fillRect(a,b,n+1,n+1)}
+ }
+ }else{
+ c.translate(x,y)
+ if(k===0){
+ c.rotate(q*2);let g=c.createLinearGradient(-r,-r,r,r)
+ ;['#18275d','#7050bc','#49e4d3','#253d8a','#ad91ff'].forEach((v,i)=>g.addColorStop(i/4,v))
+ c.fillStyle=g;c.beginPath();for(let i=0;i<=160;i++){let a=T*i/160,d=r*(1.15+.13*sin(a*5+p*9));c.lineTo(d*cos(a),d*sin(a))}c.fill()
+ for(let i=0;i<24;i++)dot(r*.86*cos(i),r*.86*sin(i),seeds[i]*8,'#ffffffaa')
+ }else if(k===1){
+ dot(0,0,r,'#181819');c.rotate(q*PI)
+ for(let i=0;i<36;i++){c.rotate(T/36);poly([[r*.68,0],[r,-4],[r*1.2,0],[r,4]],'#edca80')}
+ for(let m of [.64,.66,.95]){c.beginPath();c.arc(0,0,r*m,0,T);c.strokeStyle='#f7d390';c.stroke()}
+ }else if(k===3){
+ dot(0,0,r,'#182825')
+ for(let i=0;i<120;i++){let a=i*2.4,d=r*(.86+.48*seeds[i]);dot(d*cos(a),d*sin(a),r*(i%4?.14:.028),'#1828259e')}
+ }else if(k===4){
+ c.rotate(PI/4);c.fillStyle='#081f32';c.fillRect(-r,-r,2*r,2*r)
+ for(let i=0;i<4;i++){c.rotate(PI/2);for(let j=-12;j<=12;j++){let a=r*(1+seeds[j+12]*.25);c.fillStyle='#41f7cc';c.fillRect(j*26,0,1,a);dot(j*26,a,3,'#41f7cc')}}
+ }else{
+ dot(0,0,r,'#204843')
+ for(let i=0;i<32;i++){c.save();c.rotate(i*2.4+q);c.translate(r*(.6+seeds[i]*.6),0);c.rotate(q*4+i);c.beginPath();c.moveTo(-r*.22,0);c.quadraticCurveTo(0,-r*.23,r*.22,0);c.quadraticCurveTo(0,r*.23,-r*.22,0);c.fillStyle=['#649c8b','#ef9959','#f6e9d7','#397466'][i%4];c.fill();c.restore()}
+ }
+ }
+ c.restore()
+ if(p<1)job.frame=requestAnimationFrame(draw);else go()
+ }
+ job.frame=requestAnimationFrame(draw)
+}
+
 let blockedLink=false
 stage.onkeydown=e=>{if(e.target===stage&&['Enter',' '].includes(e.key)){e.preventDefault();stage.click()}}
 stage.onpointerdown=e=>{
@@ -537,7 +625,12 @@ function turn8(k,back,touch){
  draw(first)
 }
 stage.onclick=e=>{
- if(e.target.closest('a')){if((e.detail&&blockedLink)||!spin.classList.contains('flip')||spin.hasAttribute('data-fx'))e.preventDefault();return}
+ const link=e.target.closest('a')
+ if(link){
+  if((e.detail&&blockedLink)||!spin.classList.contains('flip')||spin.hasAttribute('data-fx')||portal){e.preventDefault();return}
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+  e.preventDefault();depart(link,e);return
+ }
  if(e.detail&&Date.now()<block)return
  flip8({x:.5,y:.5,dx:0,dy:0,speed:0})
 }
@@ -580,7 +673,7 @@ function projectLinks(){
  const dest=new URL(url)
  if(dest.protocol!=='https:'||dest.username||dest.password)continue
  const link=document.createElement('a')
- link.href=dest.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=label||dest.hostname;link.style.overflowWrap='anywhere'
+ link.href=dest.href;link.rel='noopener noreferrer';link.textContent=label||dest.hostname;link.style.overflowWrap='anywhere'
  area.append(link)
  }catch{}
  }
