@@ -36,7 +36,37 @@
 #spin[data-theme="7"] #workLinks a:last-child{transform:rotate(1deg);border-left-color:#327560}
 #spin[data-theme="7"] #workLinks a:after{content:'➤';transform:rotate(-32deg)}
 </style>
-<header><div><i></i>CardVerse</div><small>v1.1</small><button id="cloudBtn">登入同步</button><button id="shelf">收藏夾</button></header><style>#account4{font-size:15px}#account4 input,#account4 textarea{font:16px Arial;min-height:48px}#account4 button:disabled{opacity:.45}#cloudBtn{height:42px;font-size:14px;font-weight:bold;color:#184f48}#cloudState{font-size:12px;text-align:center}#msg4{font-weight:bold;color:#90531b}</style>
+<style>
+body.view header,body.view #cloudState,body.view #roles,body.view #themes,body.view #statusBar,body.view #edit,body.view #publish,body.view #withdraw,body.view #prev,body.view #next,body.view #homeBtn,body.view #modeBar,body.view #themeRow{display:none!important}
+body.view{max-width:540px;padding: max(12px,env(safe-area-inset-top)) 14px 14px}
+body.view.focus12 #showNav,body.view.focus12 footer,body.view.focus12 #details,body.view.focus12 .row,body.view.focus12 #note{display:none!important}
+body.view.focus12{padding:4px;max-width:650px}
+body.view.focus12 #stage{height:calc(100dvh - 8px)}
+#exitFocus{display:none}body.view.focus12 #exitFocus{display:block;position:fixed;right:14px;top:8px;z-index:9;border-radius:20px;background:#102c2de0;color:white;padding:9px}
+#showNav button{padding:6px;font-size:13px}
+body:not(.view) footer{display:none}body.view #stage{height:clamp(380px,calc(100dvh - 214px),830px)}
+body.view .row{justify-content:center;min-height:32px}
+body.view #rack,body.view #tools{display:none}
+body.view #showNav{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#showNav,#backEdit{display:none}
+#modeBar,#showNav{gap:6px}#modeBar{display:flex;margin:6px 0 12px}
+#showNav button,#modeBar button,#wallet .tag{font:bold 14px system-ui;border-radius:12px;min-height:44px;padding:7px 12px;color:#174741;background:#e0e9e2}
+#modeBar button{flex:1}#modeBar button:first-child,#showNav button:first-child{background:#144742;color:white}
+#modal{width:min(96vw,610px);max-width:96vw;padding:14px}#modal canvas{width:min(100%,62dvh)!important;height:auto!important;max-width:none;image-rendering:pixelated}
+#portfolio12{border:0;padding:0}#portfolio12 div{border-top:1px solid #ccc;padding:10px 0}
+#portfolio12 button{background:#eee;color:#244}
+#workLinks img{width:25px;height:25px;border-radius:6px;object-fit:cover}
+#spin .trio #workLinks{max-height:51%;overflow:auto;touch-action:pan-y;padding:3px}
+#spin #workLinks a:only-child,#spin #workLinks a:nth-child(odd):last-child{grid-column:1/-1}
+#spin #workLinks a:nth-child(even):last-child{grid-column:auto}
+#spin .trio #workLinks a{font-size:13px}
+#stage:has(.trio){min-height:408px}
+#wallet input{color:#132;background:white}#wallet select{width:100%;font-size:16px;padding:10px;border-radius:10px}
+body.view #details{font-size:12px!important;margin:6px}
+#showNav button[hidden]{display:none}
+</style>
+<button id="exitFocus" onclick="document.body.classList.remove('focus12')">縮小</button><div id="showNav"><button onclick="document.body.classList.add('focus12')">全螢幕</button><button onclick="keep.click()">＋ 收藏</button><button onclick="shelf.click()">收藏夾</button><button onclick="contact.click()">通訊錄</button><button id="backEdit">回製作</button><button id="myEntry">做名片</button></div>
+<header><div><i></i>CardVerse</div><small>v1.2</small><button id="cloudBtn">登入同步</button><button id="shelf">收藏夾</button></header><style>#account4{font-size:15px}#account4 input,#account4 textarea{font:16px Arial;min-height:48px}#account4 button:disabled{opacity:.45}#cloudBtn{height:42px;font-size:14px;font-weight:bold;color:#184f48}#cloudState{font-size:12px;text-align:center}#msg4{font-weight:bold;color:#90531b}</style>
 <div id="cloudState">本機模式 · 未同步</div>
 <dialog id="account4"><h3>私人雲端同步</h3><p id="msg4"></p><p id="provider4"></p>
 <div id="unsigned"><button id="login4">使用 Google 登入</button>
@@ -49,9 +79,9 @@
 <button class="soft" id="backup4">下載加密備份</button><button class="soft" id="reload4">重載雲端版本</button><button class="soft" id="exit4">離開私人空間</button></div>
 <button class="soft" onclick="account4.close()">關閉</button></dialog>
 
-<nav id="roles"></nav><div tabindex="0" id="stage" aria-label="翻面查看個人介紹"><span id="spin"></span></div>
+<div id="modeBar"><button onclick="mode12(true)">展示名片</button><button onclick="qr.click()">放大 QR</button><button onclick="share.click()">分享名片</button></div><nav id="roles"></nav><div tabindex="0" id="stage" aria-label="翻面查看個人介紹"><span id="spin"></span></div>
 <div class="row"><button id="prev" aria-label="上一張">←</button><span id="hint"></span><button id="next" aria-label="下一張">→</button></div>
-<div class="row"><strong>名片主題</strong><small id="count"></small></div><div id="themes"></div>
+<div class="row" id="themeRow"><strong>名片主題</strong><small id="count"></small></div><div id="themes"></div>
 <style>
 #stage{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s;transform-style:preserve-3d}
 .face:before{content:'';position:absolute;inset:0;z-index:3;background:radial-gradient(circle at var(--gx,25%) var(--gy,15%),#fff4,transparent 48%);pointer-events:none}
@@ -63,10 +93,10 @@
 #tools button[aria-pressed=true]{background:#164842;color:white}
 dialog{max-height:88dvh;overscroll-behavior:contain}dialog button{margin-top:6px;min-height:44px}dialog .soft{background:#e6ede8;color:#143f3c}label{display:block;font-size:14px;text-align:left;font-weight:bold}input,textarea{font:16px Arial,sans-serif;border:1px solid #bdcbc5;border-radius:10px;padding:10px;width:100%;margin:4px 0 10px}dialog p{font-size:14px;line-height:1.6;overflow-wrap:anywhere}#thumb{width:70px;border-radius:50%}#editor h3{position:sticky;top:-16px;background:white;padding:10px;z-index:1}#error{color:#963518}body{padding-top:10px}nav{margin:10px 0}#stage{height:clamp(315px,41svh,455px)}#themes{margin-bottom:10px}
 #editor input,#editor textarea{user-select:text;-webkit-user-select:text;min-height:48px}#editor textarea{min-height:110px}#modal input{min-height:48px}</style>
-<p id="details" style="text-align:center;overflow-wrap:anywhere;font-size:14px" hidden></p><div id="tools"><button id="edit">編輯名片</button><button id="light" aria-pressed="false">傾斜光影</button><button id="contact">加入通訊錄</button></div>
+<p id="details" style="text-align:center;overflow-wrap:anywhere;font-size:14px" hidden></p><div id="tools"><button id="edit">編輯名片與作品</button><button id="light" aria-pressed="false">傾斜光影</button><button id="contact">加入通訊錄</button></div>
 <dialog id="editor"><form id="fields"><h3>編輯名片</h3><p>未開啟同步時僅保存在本機。請勿填入機密資料。</p>
 <img hidden id="thumb" alt="照片預覽"><label>個人照片 · 自動置中裁切<input type="file" id="upload" accept="image/*"></label><button type="button" class="soft" id="clearPic">移除照片</button><p id="error"></p><div id="inputs"></div>
-<button id="save">儲存這張名片</button><button class="soft" type="button" onclick="editor.close()">取消</button><button class="soft" type="button" id="erase">清除此身分的修改</button></form></dialog>
+<fieldset id="portfolio12"><legend>背面作品 · 最多四項</legend><p>填入作品名稱和 HTTPS 網址，可選擇縮圖。沒有作品時會使用網站欄位。</p><section id="rows12"></section><button type="button" id="add12">＋ 新增作品</button></fieldset><button id="save">儲存這張名片</button><button class="soft" type="button" onclick="editor.close()">取消</button><button class="soft" type="button" id="erase">清除此身分的修改</button></form></dialog>
 <style>
 #shelf{font-size:14px;background:#173e3b;color:white;border-radius:14px;padding:11px 15px}
 #rack{display:flex;gap:7px;margin:8px 0}#rack button{flex:1;border:1px solid #ccd6cf;font-size:14px;border-radius:12px;min-height:42px;font-weight:bold}
@@ -153,17 +183,17 @@ dialog{max-height:88dvh;overscroll-behavior:contain}dialog button{margin-top:6px
 </style>
 <div id="statusBar"></div>
 <div id="rack"><button id="keep">＋ 收藏</button><button id="publish">發布名片</button><button id="withdraw">停止分享</button><button id="homeBtn">我的名片</button></div>
-<dialog id="wallet"><h3>我的收藏</h3><p id="help"></p><div id="pile"></div><div class="row"><button id="viewCard">開啟</button><button id="forget">移除</button><button onclick="wallet.close()">關閉</button></div></dialog>
+<dialog id="wallet"><h3>我的收藏</h3><input id="search12" type="search" placeholder="姓名、學校、職稱、活動或作品"><select id="group12"><option value="">全部分類</option></select><button class="tag" id="tag12">設定分類與相遇場合</button><button class="tag" id="fresh12">更新這張收藏</button><p id="help"></p><div id="pile"></div><div class="row"><button id="viewCard">開啟</button><button id="forget">移除</button><button onclick="wallet.close()">關閉</button></div></dialog>
 <dialog id="review"><h3>發布確認</h3><p id="reviewText"></p><p>名片加密儲存於雲端，任何取得連結或 QR Code 的人均可查看及轉傳。請只發布願意分享的內容。請先完成同步並保存復原碼，避免清除網站資料後失去管理權。</p><button id="approve">確認發布</button><button class="soft" onclick="review.close()">取消</button></dialog>
 <div id="busy" hidden><p id="busyText"></p><button onclick="location.reload()">重新整理</button><button onclick="location.href=location.pathname">回到首頁</button></div>
-<footer><button id="qr">▦　QR Code</button><button id="share">↗　分享名片</button></footer><div id="note" role="status"></div>
+<footer><button id="qr">▦ 放大 QR</button><button id="share">↗　分享名片</button></footer><div id="note" role="status"></div>
 <dialog id="modal"><h3 id="label"></h3><canvas width="246" height="246"></canvas><input readonly aria-label="名片網址"><button onclick="modal.close()">完成</button></dialog>
 <script>
 const people=[
 ['校務','衛生組長','國立宜蘭高級中學 · 學務處','CAMPUS LIFE','從每天的校園巡查，到學生志工服務，我和同學一起照顧宜中的日常。','校園微氣候　／　樹木碳匯',7],
 ['AI 教育','AI 教育創新者','跨域專題 · 自主學習','AI EDUCATION','我用 AI 把課堂問題做成互動教材。把台灣拖到高緯度，觀察投影如何放大面積，再從史料裡找線索。','台灣地圖實驗室　／　宜中史料行動課',4],
 ['遊戲','遊戲研發部','YLSH T231 · 衛生組製作','GAME STUDIO','從蘭陽平原起飛，到月球表面探索。我把想帶學生去的地方，做成可以玩的世界。','飛行紀元 福爾摩沙　／　月球紀元',6],
-['生活','生活玩家','宜蘭 · Taiwan','PERSONAL','喜歡跟家人一起探索宜蘭，也喜歡把孩子的小問題，變成週末一起動手做的遊戲。','親子共學　／　在地探索',5]]
+['典藏','數位典藏','宜蘭高中 · 校史與地方記憶','DIGITAL ARCHIVE','從一張老照片出發，比對校園建築、年代與人物，找回宜中的空間記憶。','校史研究　／　史料探究',3]]
 const styles=[
 ['極光玻璃','#141e48','#efffff','#62ffde','#806dfb'],['黑金典藏','#181819','#f4d899','#efc781','#74502b'],['青春浮世繪','#ffedc7','#263f51','#e95839','#216582'],['水墨山河','#edece2','#253832','#b94027','#617b75'],['科技未來','#081f32','#bcfff5','#41f7cc','#2462df'],['北歐森林','#f6e9d7','#204843','#ef9959','#649c8b'],['像素人生','#302055','#fff6cf','#ffce76','#ac62af'],['宜中校園','#f4e9cc','#173f38','#e7a444','#468474']]
 const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
@@ -217,14 +247,14 @@ start=null;resetFX();spin.dataset.theme=i;choices[r]=t=i;let [n,role,org,en,bio,
 mark(roles,r);mark(themes,t);spin.style.transition='none';spin.className='';spin.style.setProperty('--accent',styles[t][3]);spin.style.setProperty('--bg',b);spin.style.setProperty('--fg',f)
 spin.innerHTML='<span class="face">'+art(t)+'<em>0'+(r+1)+'　/　'+en+'</em><b>T231</b><span>'+role+'</span><span class="base">'+org+'</span></span><span class="face back"><em>T231　/　'+en+'</em><strong>'+role+'</strong><p>'+bio+'</p><span>'+tags+'</span><em>YILAN　·　TAIWAN</em></span>'
 spin.offsetWidth;spin.style.transition='';updateHint();count.textContent=name+'　0'+(t+1)+' / 08';note.textContent=''
-personalize();updateHint()
+personalize();updateHint();mode12(!!guest)
 const rear=spin.lastChild
 const stamp=['✦','☾','波','山','◇','森','✜','蘭'][i]
 rear.insertAdjacentHTML('afterbegin','<div class="panorama" aria-hidden="true">'+art(i).replaceAll('orb','orbR').replaceAll('shade','shadeR').replaceAll('sky41','sky41R')+'</div><i class="seal" aria-hidden="true">'+stamp+'</i>')
 rear.firstElementChild.nextElementSibling.style.color=styles[i][2]
 rear.querySelector('em').textContent='0'+(i+1)+'   /   '+name+'   ·   '+en
 rear.classList.toggle('dense',data[3].length>46||data[1].length>10||data[4].length>17)
-if(!guest)try{store4.setItem("cv.theme."+r,t)}catch{}decorate();if(!guest&&location.protocol.startsWith('http'))history.replaceState(null,'','#'+r+t)
+if(!guest)try{store4.setItem("cv.theme."+r,t)}catch{}decorate();if(!guest&&location.protocol.startsWith('http'))history.replaceState(null,'',location.pathname+'?make=1#'+r+t)
 }
 function updateHint(){if(spin.querySelector('.portfolio')){hint.textContent=spin.classList.contains('flip')?'點作品開啟網站 · 橫拖回正面':'點或橫拖翻面看作品';return}if(guest){hint.textContent='收到的名片 · 點或橫拖翻面';return}hint.textContent=(r+1)+' / 4　箭頭換身分 · 點或橫拖'+(spin.className?'回正面':'翻面')}
 prev.onclick=()=>selectRole(r-1);next.onclick=()=>selectRole(r+1)
@@ -232,7 +262,7 @@ let start,block=0
 const motionOK=()=>!matchMedia('(prefers-reduced-motion:reduce)').matches
 let live=null
 const clamp9=n=>Math.max(0,Math.min(1,n))
-const restoreRear=history.state?.cardReturn===location.hash
+const restoreRear=history.state?.cardReturn===location.hash?location.hash:null
 
 let portal=null
 function clearPortal(){
@@ -242,7 +272,7 @@ function clearPortal(){
 addEventListener('pagehide',clearPortal)
 addEventListener('pageshow',()=>{
  clearPortal()
- if(restoreRear||history.state?.cardReturn===location.hash){spin.classList.add('flip');updateHint()}
+ if(restoreRear===location.hash||history.state?.cardReturn===location.hash){spin.classList.add('flip');updateHint()}
 })
 addEventListener('keydown',e=>{if(portal){e.preventDefault();if(e.key==='Escape')clearPortal()}},true)
 function depart(link,e){
@@ -647,17 +677,40 @@ function flip8(touch){
  pool.last=bag.pop();turn8(pool.last,back,touch)
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){start=null;resetFX()}})
-function init(){choices=choices.map((v,j)=>loadJSON('cv.theme.'+j,v));t=choices[r];let h=location.hash;guest=null;if(/^#[0-3][0-7](~|$)/.test(h)){r=+h[1];t=+h[2];if(h[3]==='~'){try{let x=JSON.parse(decodeURIComponent(h.slice(4)));if(!valid(x))throw Error();guest=x}catch{document.body.textContent='名片連結不完整，請向對方索取完整連結。';return}}}choose(t)}
+function init(){choices=choices.map((v,j)=>loadJSON('cv.theme.'+j,v));t=choices[r];let h=location.hash;guest=null;if(/^#[0-3][0-7](~|$)/.test(h)){r=+h[1];t=+h[2];if(h[3]==='~'){try{let x=JSON.parse(decodeURIComponent(h.slice(4)));if(!valid(x))throw Error();guest=x}catch{document.body.textContent='名片連結不完整，請向對方索取完整連結。';return}}else if(!new URLSearchParams(location.search).has('make')){demo12=true;guest=true}}choose(t)}
 onhashchange=init
 const names=['姓名／暱稱','職稱','單位','自我介紹','專長／興趣','電話','Email','網站'],limits=[10,18,22,65,22,24,80,120]
 inputs.innerHTML=names.map((name,k)=>'<label>'+name+(k===3?'<textarea rows="2"':'<input type="'+(['text','email','url'][k-5]||'text')+'"')+(k===5?' inputmode="tel"':'')+' placeholder="請輸入" maxlength="'+limits[k]+'" '+(k===0?'required':'')+'>'+(k===3?'</textarea>':'')+'</label>').join('')
 const controls=[...inputs.querySelectorAll('input,textarea')],key=()=> 'cardverse.v2.'+r
+let works=[],remoteWorks=[],demo12=false
+function mode12(on){
+ document.body.classList.toggle('view',on)
+ backEdit.style.display=guest?'none':'block';myEntry.hidden=!guest
+ if(!on)document.body.classList.remove("focus12");if(!on)window.scrollTo(0,0)
+}
+backEdit.onclick=()=>mode12(false)
+myEntry.onclick=()=>location.assign(location.pathname+'?make=1')
+function safe12(u){try{let a=new URL(u);return a.protocol==='https:'&&!a.username&&!a.password}catch{return false}}
+function valid12(arr){return Array.isArray(arr)&&arr.length<=4&&arr.every(v=>Array.isArray(v)&&typeof v[0]==='string'&&v[0].length<=32&&typeof v[1]==='string'&&v[1].length<=600&&safe12(v[1])&&(!v[2]||typeof v[2]==='string'&&v[2].length<20000&&/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(v[2])))}
+function row12([title='',url='',image='']=[]){
+ if(rows12.children.length>=4)return
+ const el=document.createElement('div')
+ el.innerHTML='<label>作品名稱<input maxlength="32" required></label><label>作品網址<input type="url" maxlength="600" required placeholder="https://"></label><label>縮圖<input type="file" accept="image/*"></label><img width="44" height="44" hidden><button type="button">移除作品</button>'
+ const [a,b,f]=el.querySelectorAll('input'),im=el.querySelector('img')
+ a.value=title;b.value=url;if(image){im.src=image;im.hidden=false}
+ el.querySelector('button').onclick=()=>{el.remove();add12.disabled=false}
+ f.onchange=async()=>{if(!f.files[0])return
+ let tmp=URL.createObjectURL(f.files[0]);el.dataset.busy=1
+ try{let i=new Image();i.src=tmp;await i.decode();let c=document.createElement('canvas');c.width=c.height=72;let d=Math.min(i.width,i.height);c.getContext('2d').drawImage(i,(i.width-d)/2,(i.height-d)/2,d,d,0,0,72,72);im.src=c.toDataURL('image/jpeg',.73);im.hidden=false}catch{alert('請選其他圖片')}finally{URL.revokeObjectURL(tmp);delete el.dataset.busy}}
+ rows12.append(el);add12.disabled=rows12.children.length>=4
+}
+add12.onclick=()=>row12()
 let data,pic='',draft='',custom=false,guest=null,seq=0
 function valid(a){return Array.isArray(a)&&a.length===8&&a.every((v,k)=>typeof v==='string'&&v.length<=limits[k]&&!/[\r\n]/.test(v))}
 function profile(){
 let p=people[r];data=['T231',p[1],p[2],p[4],p[5],'','',''];pic='';custom=false
-if(guest){data=guest;pic=remotePic;custom=true;return}
-try{let o=JSON.parse(store4.getItem(key()));if(o&&valid(o.data)){data=o.data;pic=/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(o.pic)?o.pic:'';custom=true}}catch{}
+works=[];if(demo12)return;if(guest){data=guest;pic=remotePic;works=remoteWorks;custom=true;return}
+try{let o=JSON.parse(store4.getItem(key()));if(o&&valid(o.data)){data=o.data;works=valid12(o.works)?o.works:[];pic=/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(o.pic)?o.pic:'';custom=true}}catch{}
 }
 function projectLinks(){
  const rear=spin.lastChild,area=rear.querySelector('#workLinks')||document.createElement('div')
@@ -667,19 +720,20 @@ function projectLinks(){
  const targets=[
  [['校園服務平台 · 展示版','https://shinwei0623.github.io/ylsh-campus-service-demo/']],
  [['台灣地圖實驗室','https://ylsh-truescale-taiwan.vercel.app/'],['宜中史料行動課','https://ylsh-history-lessons.vercel.app/'],['完整作品集 · Padlet《歷史／環境／AI》','https://padlet.com/t231_27/ai-s025zuggapfd4p9bjefk']],
- [['遊戲研發部 · 看作品','https://shinwei0623.github.io/ylsh-arcade/']],[]]
- for(const [label,url] of (custom?[[null,data[7]]]:targets[r])){
+ [['遊戲研發部 · 看作品','https://shinwei0623.github.io/ylsh-arcade/']],[['宜中史料行動課','https://ylsh-history-lessons.vercel.app/']]]
+ if(!custom)works=targets[r]
+ for(const [label,url,img] of (works.length?works:[[null,data[7]]])){
  try{
  const dest=new URL(url)
  if(dest.protocol!=='https:'||dest.username||dest.password)continue
  const link=document.createElement('a')
  link.href=dest.href;link.rel='noopener noreferrer';link.textContent=label||dest.hostname;link.style.overflowWrap='anywhere'
- area.append(link)
+ if(img){let icon=new Image;icon.src=img;icon.alt='';link.prepend(icon)}area.append(link)
  }catch{}
  }
  area.hidden=!area.childElementCount
  rear.classList.toggle('portfolio',!area.hidden)
- rear.classList.toggle('trio',area.childElementCount===3)
+ rear.classList.toggle('trio',area.childElementCount>=3)
 }
 function personalize(){
 profile()
@@ -693,7 +747,7 @@ details.textContent=data.slice(5).filter(Boolean).join(" · ");details.hidden=!d
 if(guest)hint.textContent='收到的名片 · 點或橫拖翻面'
 }
 function preview(){thumb.hidden=!draft;thumb.src=draft||'';clearPic.hidden=!draft}
-edit.onclick=()=>{draft=pic;preview();upload.value='';error.textContent='';controls.forEach((c,k)=>c.value=data[k]);editor.querySelector('h3').textContent='編輯 · '+people[r][0];editor.showModal();editor.scrollTop=0}
+edit.onclick=()=>{rows12.replaceChildren();add12.disabled=false;works.forEach(row12);draft=pic;preview();upload.value='';error.textContent='';controls.forEach((c,k)=>c.value=data[k]);editor.querySelector('h3').textContent='編輯 · '+people[r][0];editor.showModal();editor.scrollTop=0}
 clearPic.onclick=()=>{draft='';upload.value='';preview()}
 editor.onclose=()=>{seq++;save.disabled=clearPic.disabled=false}
 upload.onchange=async()=>{
@@ -704,8 +758,11 @@ let c=document.createElement('canvas');c.width=c.height=384;let size=Math.min(im
 c.getContext('2d').drawImage(im,(im.width-size)/2,(im.height-size)/2,size,size,0,0,384,384);draft=c.toDataURL('image/jpeg',.84);preview();error.textContent=''}
 catch{error.textContent='無法讀取照片，請改選 JPG 或 PNG。'}finally{URL.revokeObjectURL(u);if(id===seq)save.disabled=clearPic.disabled=false}}
 fields.onsubmit=e=>{e.preventDefault();let a=controls.map(c=>c.value.trim().replace(/[\r\n]+/g,' '));if(!a[0])return controls[0].focus()
-try{store4.setItem(key(),JSON.stringify({data:a,pic:draft}))}catch{return alert('無法儲存，請檢查瀏覽器儲存空間。')}
-editor.close();choose(t);note.textContent='已儲存草稿，發布或更新才會同步。'}
+if(rows12.querySelector('[data-busy]'))return alert('縮圖處理中')
+let items=[...rows12.children].map(el=>[el.children[0].firstElementChild.value.trim(),el.children[1].firstElementChild.value.trim(),el.querySelector('img').getAttribute('src')||''])
+if(!valid12(items)||items.some(x=>!x[0]))return alert('請填寫名稱與有效的 HTTPS 作品網址')
+try{store4.setItem(key(),JSON.stringify({data:a,pic:draft,works:items}))}catch{return alert('無法儲存，請檢查瀏覽器儲存空間。')}
+editor.close();choose(t);note.textContent='已儲存草稿。按發布或更新後，收件人才會看到。'}
 erase.onclick=()=>{if(confirm('移除這張名片的照片與修改，回復示範內容？')){store4.removeItem(key());editor.close();choose(t)}}
 function makeFile(){
 let clean=s=>s.replace(/[\\,;]/g,m=>'\\'+m)
@@ -2226,17 +2283,17 @@ async function rpc(fn,args){
 let ctrl=new AbortController,timeout=setTimeout(()=>ctrl.abort(),15000)
 try{let res=await fetch(api+fn,{method:'POST',headers:{apikey:pub,'Content-Type':'application/json'},body:JSON.stringify(args),signal:ctrl.signal,referrerPolicy:'no-referrer'})
 if(!res.ok)throw Error('連線失敗，請稍後重試。');return await res.json()}finally{clearTimeout(timeout)}}
-const snapshot=()=>({data,pic,r,t})
+const snapshot=()=>({data,pic,r,t,works})
 const addr=o=>'c/'+o.id+'/'+o.k
 function decorate(){
 themes.hidden=!!guest;themes.style.display=guest?'none':'';count.parentNode.style.display=guest?'none':'';keep.hidden=location.hash==='#saved'&&!!guest
 let o=owner(),live=remote||(!guest&&o?.live&&addr(o)),dirty=live&&!guest&&o.copy!==JSON.stringify(snapshot())
 publish.hidden=!!guest||!custom&&!o;withdraw.hidden=!!guest||!o;homeBtn.hidden=!guest
-publish.textContent=o?.live?'更新名片':'發布名片';qr.hidden=!!guest&&!remote
+publish.textContent=o?.live?'更新名片':'發布名片';qr.hidden=!!guest&&!remote&&!demo12
 statusBar.textContent=remote?'已讀取分享版 · 重新開啟會取得最新內容':guest?'舊版文字名片':dirty?'有未發布的修改 · 按更新後沿用原 QR Code':live?'已發布 · 同一個 QR Code 可讀取最新版':custom?'本機草稿 · 發布後可分享照片與專屬 QR Code':'示範名片 · 編輯後可發布個人版本'
 shelf.textContent='收藏夾 '+list().length
 }
-function reviewCard(){reviewText.textContent=(pic?'含個人照片 · ':'無照片 · ')+data.filter(Boolean).join(' · ')+' · '+styles[t][0];review.showModal()}
+function reviewCard(){reviewText.textContent=(pic?'含個人照片 · ':'無照片 · ')+data.filter(Boolean).join(' · ')+' · '+styles[t][0]+' · '+works.map(x=>x[0]+' '+x[1]).join(' · ');review.showModal()}
 publish.onclick=reviewCard
 function waitFor(msg){busyText.textContent=msg;busy.hidden=false}
 approve.onclick=async()=>{
@@ -2258,7 +2315,7 @@ for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(q.isDark(y,x))ctx.fillRect((x+4
 label.textContent=data[0]+' · '+data[1];modal.querySelector('input').value=url;modal.showModal()}
 function current(){
 if(remote)return remote
-if(guest)return location.hash.slice(1)
+if(demo12)return ''+r+t;if(guest)return location.hash.slice(1)
 let o=owner()
 if(o?.live&&o.copy===JSON.stringify(snapshot()))return addr(o)
 if(custom||o){reviewCard();return}
@@ -2270,28 +2327,36 @@ function saveList(a){try{store4.setItem('cv.wallet',JSON.stringify(a));shelf.tex
 function removeItem(id){saveList(list().filter(x=>x.id!==id))}
 function refreshItem(id,p){let a=list(),item=a.find(x=>x.id===id);if(item){item.p=p;saveList(a)}}
 keep.onclick=()=>{let o=owner(),id=remote||(guest?location.hash.slice(1):o?.live&&o.copy===JSON.stringify(snapshot())?addr(o):'local'+r+t)
-if(saveList([{id,p:snapshot()},...list().filter(x=>x.id!==id)]))shelf.click()}
+if(demo12)id=''+r+t;if(location.hash==='#saved')return shelf.click();if(saveList([{...list().find(x=>x.id===id),id,p:snapshot()},...list().filter(x=>x.id!==id)]))shelf.click()}
+function subset(){let q=search12.value.trim().toLowerCase();return list().filter(x=>(!group12.value||x.tag===group12.value)&&[...x.p.data,...(x.p.works||[]).map(y=>y[0]),x.tag].join(' ').toLowerCase().includes(q))}
+function groups(){group12.replaceChildren(new Option('全部分類',''));for(let v of new Set(list().map(x=>x.tag).filter(Boolean)))group12.add(new Option(v,v))}
+search12.oninput=group12.onchange=()=>{idx=0;stack()}
+tag12.onclick=()=>{let item=subset()[idx],tag=prompt('分類或相遇場合，例如「宜蘭研習」',item.tag||'');if(tag===null)return
+saveList(list().map(x=>x.id===item.id?{...x,tag:tag.trim().slice(0,36)}:x));groups();idx=0;stack()}
+fresh12.onclick=async()=>{let id=subset()[idx].id,[,cid,k]=id.split('/');fresh12.disabled=true
+try{let body=await rpc('read',{cid});if(!body){help.textContent='此名片已撤回或不存在';return}
+let p=await crypt(k,body,true);if(!valid(p.data)||!styles[p.t])throw Error();refreshItem(id,p);idx=0;stack();help.textContent='已取得最新版本'}catch{help.textContent='更新失敗，已保留原收藏'}finally{fresh12.disabled=false}}
 function stack(){
-let a=list();pile.replaceChildren();viewCard.hidden=forget.hidden=!a.length;help.textContent=a.length?'左右滑動或點選卡片 · 開啟雲端名片時更新本機預覽':'還沒有收藏。選擇一張名片，按「＋ 收藏」即可加入。'
-a.forEach(({p},j)=>{let b=document.createElement('button');b.className=j===idx?'focused':'';b.style.background=styles[p.t][1];b.style.color=styles[p.t][2];b.innerHTML=art(p.t).replaceAll('orb','orb'+j).replaceAll('shade','shade'+j).replaceAll('sky41','sky41'+j)
+let a=subset();tag12.hidden=!a.length;fresh12.hidden=!a[idx]?.id.startsWith('c/');pile.replaceChildren();viewCard.hidden=forget.hidden=!a.length;help.textContent=a.length?'左右滑動或點選卡片 · 開啟雲端名片時更新本機預覽':'還沒有收藏。選擇一張名片，按「＋ 收藏」即可加入。'
+if(a[idx]?.tag)help.textContent=a[idx].tag+' · '+help.textContent;if(!a.length&&list().length)help.textContent='沒有符合的名片';a.forEach(({p},j)=>{let b=document.createElement('button');b.className=j===idx?'focused':'';b.style.background=styles[p.t][1];b.style.color=styles[p.t][2];b.innerHTML=art(p.t).replaceAll('orb','orb'+j).replaceAll('shade','shade'+j).replaceAll('sky41','sky41'+j)
 let n=document.createElement('span'),sub=document.createElement('small');n.textContent=p.data[0];sub.textContent=p.data[1];n.append(sub);b.append(n)
 if(p.pic){let im=new Image;im.src=p.pic;b.append(im)}
 b.onclick=()=>{if(Date.now()<suppress)return;if(idx===j)viewCard.click();else{idx=j;stack()}};pile.append(b)})
 pile.children[idx]?.scrollIntoView({block:'nearest'})}
-shelf.onclick=()=>{idx=0;wallet.showModal();stack()}
+shelf.onclick=()=>{search12.value='';groups();idx=0;wallet.showModal();stack()}
 let sx,sy,suppress=0
 pile.ontouchstart=e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY}
-pile.ontouchend=e=>{let dx=e.changedTouches[0].clientX-sx,n=list().length;if(n&&Math.abs(dx)>Math.max(35,Math.abs(e.changedTouches[0].clientY-sy))){idx=(idx+(dx<0?1:-1)+n)%n;suppress=Date.now()+350;stack()}}
-forget.onclick=()=>{removeItem(list()[idx].id);idx=0;stack()}
-viewCard.onclick=()=>{let {id,p}=list()[idx];wallet.close()
+pile.ontouchend=e=>{let dx=e.changedTouches[0].clientX-sx,n=subset().length;if(n&&Math.abs(dx)>Math.max(35,Math.abs(e.changedTouches[0].clientY-sy))){idx=(idx+(dx<0?1:-1)+n)%n;suppress=Date.now()+350;stack()}}
+forget.onclick=()=>{removeItem(subset()[idx].id);idx=0;stack()}
+viewCard.onclick=()=>{let {id,p}=subset()[idx];wallet.close()
 if(id.startsWith('local')){history.replaceState(null,'',location.pathname+'#saved');showGuest(p,'');share.hidden=qr.hidden=true;statusBar.textContent='本機收藏副本';return}
-if(location.hash==='#'+id)route();else location.hash=id}
+history.pushState(null,'',location.pathname+'#'+id);route()}
 function showGuest(p,id){
 if(!valid(p.data)||!Number.isInteger(p.r)||!people[p.r]||!Number.isInteger(p.t)||!styles[p.t]||typeof p.pic!=='string'||p.pic&&!/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(p.pic))throw Error()
-remote=id;guest=p.data;remotePic=p.pic;r=p.r;choose(p.t);if(id)refreshItem(id,p)}
+demo12=false;remoteWorks=valid12(p.works)?p.works:[];remote=id;guest=p.data;remotePic=p.pic;r=p.r;choose(p.t);if(id)refreshItem(id,p);if(restoreRear===location.hash||history.state?.cardReturn===location.hash){spin.className='flip';updateHint()}}
 async function route(){
 let ticket=++epoch,h=location.hash.slice(1)
-remote='';remotePic='';guest=null;busy.hidden=true;share.hidden=false
+demo12=false;remoteWorks=[];remote='';remotePic='';guest=null;busy.hidden=true;share.hidden=false
 if(!h.startsWith('c/'))return init()
 waitFor('讀取最新名片…')
 try{if(!/^c\/[0-9a-f-]{36}\/[0-9a-f]{64}$/.test(h))throw Error()
