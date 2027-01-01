@@ -12,7 +12,7 @@
 #stage{translate:var(--slide,0px) 0}
 @media(prefers-reduced-motion:reduce){#stage{transform:none}}
 </style>
-<header><div><i></i>CardVerse</div><small>v0.8</small><button id="cloudBtn">登入同步</button><button id="shelf">收藏夾</button></header><style>#account4{font-size:15px}#account4 input,#account4 textarea{font:16px Arial;min-height:48px}#account4 button:disabled{opacity:.45}#cloudBtn{height:42px;font-size:14px;font-weight:bold;color:#184f48}#cloudState{font-size:12px;text-align:center}#msg4{font-weight:bold;color:#90531b}</style>
+<header><div><i></i>CardVerse</div><small>v0.9</small><button id="cloudBtn">登入同步</button><button id="shelf">收藏夾</button></header><style>#account4{font-size:15px}#account4 input,#account4 textarea{font:16px Arial;min-height:48px}#account4 button:disabled{opacity:.45}#cloudBtn{height:42px;font-size:14px;font-weight:bold;color:#184f48}#cloudState{font-size:12px;text-align:center}#msg4{font-weight:bold;color:#90531b}</style>
 <div id="cloudState">本機模式 · 未同步</div>
 <dialog id="account4"><h3>私人雲端同步</h3><p id="msg4"></p><p id="provider4"></p>
 <div id="unsigned"><button id="login4">使用 Google 登入</button>
@@ -109,7 +109,15 @@ dialog{max-height:88dvh;overscroll-behavior:contain}dialog button{margin-top:6px
 #spin:not(.flip) .back svg *,#spin.flip .face:first-child svg *,#pile svg *{animation-play-state:paused}
 }
 
-#stage{perspective:820px}
+#stage{perspective:820px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+#stage:active{cursor:grabbing}
+#spin[data-theme="5"] .face:before{background:radial-gradient(ellipse at var(--gx,73%) var(--gy,20%),#ffecbb61,transparent 53%),linear-gradient(115deg,transparent 46%,#fff9d52b 48%,transparent 54%)}
+#spin[data-theme="2"] .face:before{background:radial-gradient(ellipse at var(--gx,75%) var(--gy,38%),#fffbd64d,transparent 42%),repeating-linear-gradient(6deg,transparent 0 4px,#4e311107 4px 5px)}
+#spin .face{box-shadow:inset 0 0 0 1px #ffffff42,inset 0 -9px 22px -17px #0007}
+#spin[data-theme="1"] .face:before{background:linear-gradient(125deg,transparent 25%,#ffdb8b22 var(--gx,48%),transparent 77%)}
+#spin[data-theme="3"] .face:after,#spin[data-theme="7"] .face:after{background:repeating-linear-gradient(15deg,#73432208 0 1px,transparent 1px 4px);animation:none;transform:none}
+#spin[data-theme="6"] .face:before{background:repeating-linear-gradient(0deg,#14083d14 0 1px,transparent 1px 4px)}
+#spin[data-theme="4"] .face b,#spin[data-theme="0"] .face b{text-shadow:0 0 19px color-mix(in srgb,var(--accent) 45%,transparent)}
 #spin .face svg{transform:scale(1.078) translate(var(--dx,0px),var(--dy,0px))}
 #spin .near{translate:var(--tx,0px) var(--ty,0px);transition:translate .13s}
 #spin .face:before{box-shadow:inset 0 0 0 1px #ffffff6b,inset var(--sx,0px) 0 32px -22px #ffffff90}
@@ -181,7 +189,7 @@ themes.innerHTML=styles.map(([name,b,f,a,c],i)=>'<button onclick="choose('+i+')"
 function selectRole(i){if(guest)return;r=(i+4)%4;choose(choices[r])}
 function mark(el,k){Array.from(el.children).forEach((b,i)=>{b.classList.toggle('on',i===k);b.setAttribute('aria-pressed',i===k)})}
 function choose(i){
-resetFX();spin.dataset.theme=i;choices[r]=t=i;let [n,role,org,en,bio,tags]=people[r], [name,b,f]=styles[t]
+start=null;resetFX();spin.dataset.theme=i;choices[r]=t=i;let [n,role,org,en,bio,tags]=people[r], [name,b,f]=styles[t]
 mark(roles,r);mark(themes,t);spin.style.transition='none';spin.className='';spin.style.setProperty('--accent',styles[t][3]);spin.style.setProperty('--bg',b);spin.style.setProperty('--fg',f)
 spin.innerHTML='<span class="face">'+art(t)+'<em>0'+(r+1)+'　/　'+en+'</em><b>T231</b><span>'+role+'</span><span class="base">'+org+'</span></span><span class="face back"><em>T231　/　'+en+'</em><strong>'+role+'</strong><p>'+bio+'</p><span>'+tags+'</span><em>YILAN　·　TAIWAN</em></span>'
 spin.offsetWidth;spin.style.transition='';updateHint();count.textContent=name+'　0'+(t+1)+' / 08';note.textContent=''
@@ -194,40 +202,66 @@ rear.querySelector('em').textContent='0'+(i+1)+'   /   '+name+'   ·   '+en
 rear.classList.toggle('dense',data[3].length>46||data[1].length>10||data[4].length>17)
 if(!guest)try{store4.setItem("cv.theme."+r,t)}catch{}decorate();if(!guest&&location.protocol.startsWith('http'))history.replaceState(null,'','#'+r+t)
 }
-function updateHint(){if(guest){hint.textContent='收到的名片 · 點或短滑翻面';return}hint.textContent=(r+1)+' / 4　長滑換身分 · 點或短滑'+(spin.className?'回正面':'翻面')}
+function updateHint(){if(guest){hint.textContent='收到的名片 · 點或橫拖翻面';return}hint.textContent=(r+1)+' / 4　箭頭換身分 · 點或橫拖'+(spin.className?'回正面':'翻面')}
 prev.onclick=()=>selectRole(r-1);next.onclick=()=>selectRole(r+1)
 let start,block=0
 const motionOK=()=>!matchMedia('(prefers-reduced-motion:reduce)').matches
-let slideAnim,frame
+let live=null
+const clamp9=n=>Math.max(0,Math.min(1,n))
 stage.onpointerdown=e=>{
  if(!e.isPrimary||e.button!==0)return
- slideAnim?.cancel();start={x:e.clientX,y:e.clientY,id:e.pointerId,time:performance.now(),dx:0};stage.setPointerCapture(e.pointerId)
+ const rect=stage.getBoundingClientRect()
+ start={id:e.pointerId,x:e.clientX,y:e.clientY,u:clamp9((e.clientX-rect.left)/rect.width),v:clamp9((e.clientY-rect.top)/rect.height),time:e.timeStamp,prev:e.clientX,velocity:0,width:rect.width}
+ stage.setPointerCapture(e.pointerId)
 }
-stage.addEventListener('pointermove',e=>{
- if(!start||e.pointerId!==start.id||guest)return
- let x=e.clientX-start.x,y=e.clientY-start.y
- if(!start.drag&&Math.abs(x)>8&&Math.abs(x)>Math.abs(y)*1.25)start.drag=true
- if(!start.drag||!motionOK())return
- start.dx=Math.tanh(x/145)*68
- if(!frame)frame=requestAnimationFrame(()=>{frame=0;if(start)stage.style.setProperty('--slide',start.dx+'px')})
-})
-function release(e,cancel=false){
- if(!start||e.pointerId!==start.id)return
- const d=start,x=e.clientX-d.x,y=e.clientY-d.y
- start=null;cancelAnimationFrame(frame);frame=0;stage.style.removeProperty('--slide')
- const box=stage.getBoundingClientRect(),clamp=v=>Math.max(0,Math.min(1,v))
- const touch={x:clamp((d.x-box.left)/box.width),y:clamp((d.y-box.top)/box.height),dx:x,dy:Math.abs(y)>6?y:0,speed:Math.min(1,Math.hypot(x,y)/Math.max(1,performance.now()-d.time))}
- const pass=!cancel&&!guest&&Math.abs(x)>Math.abs(y)*1.2&&Math.abs(x)>Math.min(96,box.width*.28)
- block=Date.now()+400
- if(!cancel&&!pass&&(Math.hypot(x,y)<12||Math.abs(x)>Math.abs(y)*1.1))flip8(touch)
- if(pass){selectRole(r+(x<0?1:-1))}
- if((pass||d.dx)&&motionOK())slideAnim=stage.animate([{translate:(pass?-Math.sign(x)*52:d.dx)+'px 0',opacity:pass?.76:1},{translate:'0px 0',opacity:1}],{duration:225,easing:'cubic-bezier(.19,.8,.3,1)'})
+function track9(e){
+ const d=start
+ if(!d||d.id!==e.pointerId)return
+ const x=e.clientX-d.x,y=e.clientY-d.y
+ if(!d.dir){
+ if(Math.abs(x)<7||Math.abs(x)<Math.abs(y)*1.1)return
+ d.dir=Math.sign(x);d.range=Math.max(.32,d.dir>0?1-d.u:d.u)*d.width*.96
+ if(motionOK()){
+ const from=spin.classList.contains('flip')
+ resetFX()
+ const pool=pools[t]
+ if(!pool.dragged){pool.dragged=true;pool.bag=[1,2,0]}
+ pool.last=pool.bag.length?pool.bag.pop():0
+ if(!pool.bag.length)pool.bag=Math.random()<.5?[0,1,2]:[0,2,1]
+ live={from,pos:0,dir:d.dir,range:d.range}
+ turn8(pool.last,!from,{drag:true,x:d.u,y:d.v,dx:x,dy:y,speed:0})
+ }
+ }
+ const dt=e.timeStamp-d.time
+ if(e.clientX!==d.prev){
+ const v=d.dir*(e.clientX-d.prev)/Math.max(8,dt)
+ d.velocity=dt>90?v:.3*d.velocity+.7*v
+ d.prev=e.clientX;d.time=e.timeStamp
+ }
+ d.pos=clamp9(d.dir*x/d.range)
+ if(live){live.pos=d.pos;live.bend=Math.max(-1,Math.min(1,y/84))}
 }
-stage.onpointerup=e=>release(e)
-stage.onpointercancel=stage.onlostpointercapture=e=>release(e,true)
+stage.onpointermove=track9
+function end9(e,cancel=false){
+ const d=start
+ if(!d||d.id!==e.pointerId)return
+ if(!cancel)track9(e)
+ start=null;block=Date.now()+500
+ if(!d.dir){
+ if(!cancel&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<12)flip8({x:d.u,y:d.v,dx:0,dy:0,speed:0})
+ return
+ }
+ const vel=d.velocity*Math.max(0,1-(e.timeStamp-d.time)/105)
+ const finish=!cancel&&(Math.abs(vel)>.45?vel>0:d.pos+vel*115/d.range>=.5)
+ if(!live){if(finish)spin.classList.toggle('flip');updateHint();return}
+ live.goal=finish?1:0;live.rate=Math.max(-5,Math.min(5,vel*1000/d.range));live.last=performance.now()
+}
+stage.onpointerup=e=>end9(e)
+stage.onpointercancel=stage.onlostpointercapture=e=>end9(e,true)
+stage.ondragstart=e=>false
 let fxFrame=0,tiltAnim;const pools=styles.map(()=>({last:-1,bag:[]}))
 function resetFX(){
- tiltAnim?.cancel();cancelAnimationFrame(fxFrame)
+ live=null;tiltAnim?.cancel();cancelAnimationFrame(fxFrame)
  stage.querySelector('.film')?.remove()
  spin.removeAttribute('data-fx')
  for(const el of spin.children){el.style.clipPath='';el.style.zIndex='';el.style.opacity='';el.style.scale=''}
@@ -261,11 +295,24 @@ function turn8(k,back,touch){
  const list=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n,i))
  const cx=X(touch.x*w),cy=h*touch.y,crest=.17+.66*cx/w
  incoming.style.zIndex=3
+ if(touch.drag)tiltAnim.pause()
  const first=performance.now()
  function draw(now){
- const p=Math.max(0,(now-first)/duration)
- if(p>=1){resetFX();return}
- const q=p*p*(3-2*p),b=sin(PI*q),f=phase+p*6
+ let p=Math.max(0,(now-first)/duration)
+ if(touch.drag){
+ if(!live)return
+ if(live.goal!==undefined){
+ const dt=Math.max(0,Math.min(.064,(now-live.last)/1000));live.last=now
+ const delta=live.pos-live.goal,omega=16,decay=Math.exp(-omega*dt),slope=live.rate+omega*delta
+ live.pos=clamp9(live.goal+(delta+slope*dt)*decay)
+ live.rate=(live.rate-omega*slope*dt)*decay
+ if(Math.abs(live.goal-live.pos)<.003){
+ spin.classList.toggle('flip',live.goal?back:live.from);resetFX();updateHint();return
+ }
+ }
+ p=live.pos;tiltAnim.currentTime=duration*p
+ }else if(p>=1){resetFX();return}
+ const q=touch.drag?p:p*p*(3-2*p),b=sin(PI*q),drift=touch.drag?(now-first)*.001:0,f=phase+p*6+drift*1.35
  C.clearRect(0,0,w,h);C.save();C.globalAlpha=Math.min(1,b*5)
  // VFX-GLOSSARY-01: procedural matte, depth-dependent particle trails, bloom and rim light
  if(k){
@@ -378,9 +425,9 @@ function turn8(k,back,touch){
  C.beginPath();C.moveTo(-98,60);C.bezierCurveTo(-25,-128,84,-80,62,-18);C.bezierCurveTo(26,-68,5,8,64,33)
  C.strokeStyle=n%2?bg:c;C.lineWidth=n?2:14;C.stroke();C.translate(0,5)}
  C.restore()
- seeds.forEach(([u,v,l,g])=>{let age=(p*2+v)%1;dot(w*u+age*25,wave(u)-age*(1-age)*210*l,1+5*g*(1-age),'#fff9e6')})
+ seeds.forEach(([u,v,l,g])=>{let age=(p*2+v+drift*.68)%1;dot(w*u+age*25,wave(u)-age*(1-age)*210*l,1+5*g*(1-age),'#fff9e6')})
  }else{
- const edge=u=>q*w+b*(theme===7?w*slant*(u-.5)+32*sin(PI*u):theme===6?0:24*sin(u*6+f)+10*cos(u*14-f))
+ const edge=u=>q*w+b*(theme===7?w*(slant+(live?.bend||0)*.24)*(u-touch.y)+25*sin(PI*u)+3*sin(f+u*3):theme===6?0:24*sin(u*6+f)+10*cos(u*14-f))
  let line=list(52,u=>[edge(u),u*h])
  if(theme===6){
  line=[]
@@ -394,11 +441,14 @@ function turn8(k,back,touch){
  clip([[0,0],...line,[0,h]])
  const band=(l,r,col)=>stroke([...line.map(([x,y])=>[x+l,y]),...line.slice().reverse().map(([x,y])=>[x+r,y])],col,1,true)
  if(theme===7){
- let size=b*61
+ let size=b*(58+12*sin(f*.8)+14*Math.abs(live?.bend||0))
  let gradient=C.createLinearGradient(0,0,0,h);gradient.addColorStop(0,'#fffdf8');gradient.addColorStop(1,'#c5dccd')
- band(0,13*b,'#102c3030');band(-size,0,gradient)
+ for(let j=1;j<=9;j++)band(0,j*b*3,'#102c300c')
+ band(-size,0,gradient)
+ for(let j=0;j<12;j++)band(-size*(.36-j*.018),-size*(.66+j*.018),'#ffffff0d')
+ stroke(line,'#fff8df',1.5)
  for(let i=0;i<15;i++)band(-size*i/15,-size*(i+1)/15,'rgba(14,56,61,'+(.36*(i/15)**3)+')')
- const y=.2+touch.y*.62+.12*sin(phase+q*4)-.16*q
+ const y=.22+touch.y*.58+.10*sin(f*.66)-.12*q
  C.translate(edge(y),y*h);C.rotate(-.13+.29*cos(phase+q*4));C.scale(.7+.46*b,.7+.46*b)
  C.setLineDash([4,5]);stroke(list(25,u=>[-23-u*178,6+u*24*sin(u*5+f)]),'#184039',2);C.setLineDash([])
  C.shadowColor='#122b3766';C.shadowBlur=8
@@ -426,8 +476,29 @@ function turn8(k,back,touch){
  C.fillStyle=[a,c,fg,'#bcd393'][i%4];C.fill();stroke([[-11,0],[12,0]],bg);C.restore()})
  }
  }
+ C.restore();C.save()
+ C.globalCompositeOperation='screen' 
+ const lx=cx+(w*.5-cx)*q+12*sin(f),ly=cy+(h*.5-cy)*q+9*cos(f)
+ if(theme===0||theme===4){
+ for(let n=0;n<3;n++){
+ C.globalAlpha=.32*b
+ stroke(list(48,u=>[w*q+sin(f+u*8+n*.2)*26+n*5,u*h]),['#75fffb','#ff8cce','#bfbaff'][n],2)
+ }
+ }else if(theme===1){
+ for(let i=0;i<28;i++){let [u,v]=seeds[i];C.globalAlpha=b*Math.pow(Math.abs(sin(f+9*u)),6);dot(u*w,v*h,1.5,'#ffda94')}
+ }else if(theme===2){
+ C.globalAlpha=.32*b
+ for(let j=0;j<6;j++)stroke(list(36,u=>[u*w,h*(1-q)+j*10+9*sin(f+j+u*13)+6*cos(u*23-f)]),'#bafcff',1.5)
+ }else if(theme===3||theme===7){
+ C.globalCompositeOperation='multiply';C.globalAlpha=.14*b
+ for(let [u,v,l] of seeds)stroke([[u*w,v*h],[u*w+l*6,v*h+2]],'#794a29',.7)
  C.globalCompositeOperation='screen'
- const lx=cx+(w*.5-cx)*q,ly=cy+(h*.5-cy)*q
+ }else if(theme===5){
+ for(let [u,v,l] of seeds.slice(0,14)){C.globalAlpha=.18*b;dot(u*w+10*sin(f+l),v*h,4+14*l,'#ffe7ac')}
+ }else if(theme===6){
+ C.globalAlpha=.16*b;C.fillStyle=fg
+ for(let y=0;y<h;y+=5)C.fillRect(0,y,w,1)
+ }
  const glow=C.createRadialGradient(lx,ly,0,lx,ly,w*.64)
  glow.addColorStop(0,'#ffffff48');glow.addColorStop(.5,a+'20');glow.addColorStop(1,'#ffffff00')
  C.globalAlpha=b;C.fillStyle=glow;C.fillRect(0,0,w,h)
@@ -451,7 +522,7 @@ function flip8(touch){
  }
  pool.last=bag.pop();turn8(pool.last,back,touch)
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)resetFX()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden){start=null;resetFX()}})
 function init(){choices=choices.map((v,j)=>loadJSON('cv.theme.'+j,v));t=choices[r];let h=location.hash;guest=null;if(/^#[0-3][0-7](~|$)/.test(h)){r=+h[1];t=+h[2];if(h[3]==='~'){try{let x=JSON.parse(decodeURIComponent(h.slice(4)));if(!valid(x))throw Error();guest=x}catch{document.body.textContent='名片連結不完整，請向對方索取完整連結。';return}}}choose(t)}
 onhashchange=init
 const names=['姓名／暱稱','職稱','單位','自我介紹','專長／興趣','電話','Email','網站'],limits=[10,18,22,65,22,24,80,120]
@@ -472,7 +543,7 @@ front.querySelector('span').textContent=data[1];front.querySelector('.base').tex
 back.querySelector('strong').textContent=data[1];back.querySelector('p').textContent=data[3];back.querySelector('span').textContent=data[4];back.lastChild.textContent=data[0]
 if(pic){let img=new Image;img.className='avatar';img.src=pic;img.alt='';front.append(img)}
 details.textContent=data.slice(5).filter(Boolean).join(" · ");details.hidden=!details.textContent;qr.hidden=custom;edit.hidden=!!guest;roles.hidden=!!guest;roles.style.display=guest?'none':'';prev.disabled=next.disabled=!!guest
-if(guest)hint.textContent='收到的名片 · 點或短滑翻面'
+if(guest)hint.textContent='收到的名片 · 點或橫拖翻面'
 }
 function preview(){thumb.hidden=!draft;thumb.src=draft||'';clearPic.hidden=!draft}
 edit.onclick=()=>{draft=pic;preview();upload.value='';error.textContent='';controls.forEach((c,k)=>c.value=data[k]);editor.querySelector('h3').textContent='編輯 · '+people[r][0];editor.showModal();editor.scrollTop=0}
@@ -504,7 +575,7 @@ for(let [k,v] of Object.entries({sx:-22*x+'px',sy:19-13*y+'px',rx:-12*y+'deg',ry
 let sensorFrame=0,axisX=0,axisY=0;function sensor(e){if(!motionOK()||!active||e.beta==null||e.gamma==null)return;origin??=[e.gamma,e.beta];let x=(e.gamma-origin[0])/17,y=(e.beta-origin[1])/17,angle=(screen.orientation?.angle||window.orientation||0)*Math.PI/180
 axisX=x*Math.cos(angle)+y*Math.sin(angle);axisY=y*Math.cos(angle)-x*Math.sin(angle)
 if(!sensorFrame)sensorFrame=requestAnimationFrame(()=>{sensorFrame=0;if(active&&origin)tilt(axisX,axisY)})}
-stage.onpointermove=e=>{if(active&&!origin&&motionOK()){let b=stage.getBoundingClientRect();tilt(2*(e.clientX-b.left)/b.width-1,2*(e.clientY-b.top)/b.height-1)}}
+stage.addEventListener("pointermove",e=>{if(!start&&active&&!origin&&motionOK()){let b=stage.getBoundingClientRect();tilt(2*(e.clientX-b.left)/b.width-1,2*(e.clientY-b.top)/b.height-1)}})
 stage.onpointerleave=()=>{if(!origin)tilt(0,0)}
 light.onclick=async()=>{if(!motionOK()){note.textContent='裝置已開啟減少動態效果';return}active=!active;origin=null;light.setAttribute('aria-pressed',active);light.textContent=active?'關閉光影':'傾斜光影';removeEventListener('deviceorientation',sensor);tilt(0,0);note.textContent=''
 if(!active)return
@@ -2175,4 +2246,5 @@ try{let v=vault,a=await remote4(v);if(a?.rev>rev){let obj=await crypt(v.key,a.pa
 document.addEventListener('visibilitychange',pull4);window.addEventListener('focus',pull4)
 boot4()
 </script></html>
+
 
