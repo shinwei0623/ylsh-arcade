@@ -11,17 +11,32 @@
 .face.back:after{content:"";position:absolute;right:22px;bottom:24px;width:48px;height:9px;background:repeating-linear-gradient(115deg,var(--fg) 0 1px,transparent 1px 5px);opacity:.6}
 #stage{translate:var(--slide,0px) 0}
 @media(prefers-reduced-motion:reduce){#stage{transform:none}}
-#workLinks:not([hidden]){display:flex;position:relative;gap:2px;margin:8px 0 2px;border-radius:16px;overflow:hidden}
-#workLinks a{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:4px;background:var(--ink);color:var(--paper);text-decoration:none;font-size:14px;font-weight:750;padding:10px 14px;min-height:46px}
-#workLinks a:after{content:'↗';font-size:19px}
-#workLinks a:focus-visible{outline:3px solid currentColor;outline-offset:-5px}
-#workLinks:not([hidden]):has(a:nth-child(3)){flex-wrap:wrap}
-#workLinks a:nth-child(3){flex:1 0 100%;background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1px currentColor;border-radius:0 0 16px 16px;font-size:14px}
-#workLinks a:active{opacity:.78}
-#workLinks a:only-child{font-size:16px}
-@media(max-width:380px){#workLinks a{padding:9px;font-size:12px}}
+
+#stage{min-height:328px}
+#workLinks:not([hidden]){position:relative;display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:auto;z-index:4}
+#workLinks a{display:flex;align-items:center;justify-content:center;gap:4px;min-height:45px;padding:4px;font:700 clamp(12px,3.5vw,15px)/1.25 system-ui;color:var(--fg);background:var(--bg);text-decoration:none;touch-action:pan-y pinch-zoom;overflow-wrap:anywhere}
+#workLinks a:last-child{grid-column:1/-1}
+#workLinks a:after{content:'↗';font: bold 16px system-ui}
+#workLinks a:active{transform:scale(.97)}
+#spin:not(.flip):not([data-fx]) #workLinks{visibility:hidden}
+#spin .portfolio>em:last-child,#spin .portfolio:after,#spin .trio>span{display:none}
+#spin .trio{gap:6px}
+#spin .trio p{font-size:14px;line-height:1.45}
+#spin[data-theme="0"] #workLinks a{border-radius:24px;border:1px solid #a0fff6;background:linear-gradient(120deg,#15556be8,#413979ed 70%,#7055a3);box-shadow:inset 0 2px 6px #bff9ff66;backdrop-filter:blur(8px)}
+#spin[data-theme="1"] #workLinks a{border:3px double #d9b66c;background:linear-gradient(115deg,#151414,#403323,#171513);font-family:Georgia,serif;letter-spacing:1px}
+#spin[data-theme="2"] #workLinks a{border:2px solid #193951;border-radius:26px 3px;background:radial-gradient(circle at 8% 22%,#ee6548 4px,transparent 5px),repeating-radial-gradient(ellipse at bottom,#ffefca 0 5px,#eeddb8 6px 7px);box-shadow:0 3px #216582}
+#spin[data-theme="3"] #workLinks a{font-family:serif;background:linear-gradient(93deg,#dbdace,#faf9ef,#eae8dc);clip-path:polygon(3% 4%,97% 0,100% 12%,97% 40%,100% 94%,7% 100%,0 90%,2% 60%,0 13%)}
+#spin[data-theme="3"] #workLinks a:after{color:#fff;background:#ad3825;padding:1px 3px;transform:rotate(-6deg)}
+#spin[data-theme="4"] #workLinks a{background:linear-gradient(90deg,#41f7cc 5px,#08394b 5px,#09243b);clip-path:polygon(0 0,92% 0,100% 26%,100% 100%,8% 100%,0 74%);border-block:1px solid #41f7cc}
+#spin[data-theme="5"] #workLinks a{border-radius:3px 25px;background:#fdf0d8;box-shadow:0 3px #315d4b}
+#spin[data-theme="5"] #workLinks a:before{content:'';width:9px;height:16px;background:#4f8265;border-radius:100% 0;transform:rotate(20deg)}
+#spin[data-theme="6"] #workLinks a{background:#4a3079;border:3px solid #150d30;box-shadow:inset 3px 3px #b38cdb,inset -3px -3px #25144b,0 3px #ffce76}
+#spin[data-theme="6"] #workLinks a:after{content:'▶';color:#ffce76}
+#spin[data-theme="7"] #workLinks a{background:repeating-linear-gradient(#fff8df 0 18px,#c6d9cb 19px 20px);border-left:4px solid #ce673e;box-shadow:1px 3px 5px #122e3966;transform:rotate(-1deg)}
+#spin[data-theme="7"] #workLinks a:last-child{transform:rotate(1deg);border-left-color:#327560}
+#spin[data-theme="7"] #workLinks a:after{content:'➤';transform:rotate(-32deg)}
 </style>
-<header><div><i></i>CardVerse</div><small>v0.9.2</small><button id="cloudBtn">登入同步</button><button id="shelf">收藏夾</button></header><style>#account4{font-size:15px}#account4 input,#account4 textarea{font:16px Arial;min-height:48px}#account4 button:disabled{opacity:.45}#cloudBtn{height:42px;font-size:14px;font-weight:bold;color:#184f48}#cloudState{font-size:12px;text-align:center}#msg4{font-weight:bold;color:#90531b}</style>
+<header><div><i></i>CardVerse</div><small>v1.0</small><button id="cloudBtn">登入同步</button><button id="shelf">收藏夾</button></header><style>#account4{font-size:15px}#account4 input,#account4 textarea{font:16px Arial;min-height:48px}#account4 button:disabled{opacity:.45}#cloudBtn{height:42px;font-size:14px;font-weight:bold;color:#184f48}#cloudState{font-size:12px;text-align:center}#msg4{font-weight:bold;color:#90531b}</style>
 <div id="cloudState">本機模式 · 未同步</div>
 <dialog id="account4"><h3>私人雲端同步</h3><p id="msg4"></p><p id="provider4"></p>
 <div id="unsigned"><button id="login4">使用 Google 登入</button>
@@ -34,7 +49,7 @@
 <button class="soft" id="backup4">下載加密備份</button><button class="soft" id="reload4">重載雲端版本</button><button class="soft" id="exit4">離開私人空間</button></div>
 <button class="soft" onclick="account4.close()">關閉</button></dialog>
 
-<nav id="roles"></nav><button id="stage" aria-label="翻面查看個人介紹"><span id="spin"></span></button><div id="workLinks" hidden></div>
+<nav id="roles"></nav><div tabindex="0" id="stage" aria-label="翻面查看個人介紹"><span id="spin"></span></div>
 <div class="row"><button id="prev" aria-label="上一張">←</button><span id="hint"></span><button id="next" aria-label="下一張">→</button></div>
 <div class="row"><strong>名片主題</strong><small id="count"></small></div><div id="themes"></div>
 <style>
@@ -202,7 +217,7 @@ start=null;resetFX();spin.dataset.theme=i;choices[r]=t=i;let [n,role,org,en,bio,
 mark(roles,r);mark(themes,t);spin.style.transition='none';spin.className='';spin.style.setProperty('--accent',styles[t][3]);spin.style.setProperty('--bg',b);spin.style.setProperty('--fg',f)
 spin.innerHTML='<span class="face">'+art(t)+'<em>0'+(r+1)+'　/　'+en+'</em><b>T231</b><span>'+role+'</span><span class="base">'+org+'</span></span><span class="face back"><em>T231　/　'+en+'</em><strong>'+role+'</strong><p>'+bio+'</p><span>'+tags+'</span><em>YILAN　·　TAIWAN</em></span>'
 spin.offsetWidth;spin.style.transition='';updateHint();count.textContent=name+'　0'+(t+1)+' / 08';note.textContent=''
-personalize()
+personalize();updateHint()
 const rear=spin.lastChild
 const stamp=['✦','☾','波','山','◇','森','✜','蘭'][i]
 rear.insertAdjacentHTML('afterbegin','<div class="panorama" aria-hidden="true">'+art(i).replaceAll('orb','orbR').replaceAll('shade','shadeR').replaceAll('sky41','sky41R')+'</div><i class="seal" aria-hidden="true">'+stamp+'</i>')
@@ -211,17 +226,21 @@ rear.querySelector('em').textContent='0'+(i+1)+'   /   '+name+'   ·   '+en
 rear.classList.toggle('dense',data[3].length>46||data[1].length>10||data[4].length>17)
 if(!guest)try{store4.setItem("cv.theme."+r,t)}catch{}decorate();if(!guest&&location.protocol.startsWith('http'))history.replaceState(null,'','#'+r+t)
 }
-function updateHint(){if(guest){hint.textContent='收到的名片 · 點或橫拖翻面';return}hint.textContent=(r+1)+' / 4　箭頭換身分 · 點或橫拖'+(spin.className?'回正面':'翻面')}
+function updateHint(){if(spin.querySelector('.portfolio')){hint.textContent=spin.classList.contains('flip')?'點作品開啟網站 · 橫拖回正面':'點或橫拖翻面看作品';return}if(guest){hint.textContent='收到的名片 · 點或橫拖翻面';return}hint.textContent=(r+1)+' / 4　箭頭換身分 · 點或橫拖'+(spin.className?'回正面':'翻面')}
 prev.onclick=()=>selectRole(r-1);next.onclick=()=>selectRole(r+1)
 let start,block=0
 const motionOK=()=>!matchMedia('(prefers-reduced-motion:reduce)').matches
 let live=null
 const clamp9=n=>Math.max(0,Math.min(1,n))
+let blockedLink=false
+stage.onkeydown=e=>{if(e.target===stage&&['Enter',' '].includes(e.key)){e.preventDefault();stage.click()}}
 stage.onpointerdown=e=>{
  if(!e.isPrimary||e.button!==0)return
  const rect=stage.getBoundingClientRect()
  start={id:e.pointerId,x:e.clientX,y:e.clientY,u:clamp9((e.clientX-rect.left)/rect.width),v:clamp9((e.clientY-rect.top)/rect.height),time:e.timeStamp,prev:e.clientX,velocity:0,width:rect.width}
- stage.setPointerCapture(e.pointerId)
+ start.link=e.target.closest('a')
+ blockedLink=false
+ ;(start.link||stage).setPointerCapture(e.pointerId)
 }
 function track9(e){
  const d=start
@@ -255,6 +274,8 @@ function end9(e,cancel=false){
  const d=start
  if(!d||d.id!==e.pointerId)return
  if(!cancel)track9(e)
+ blockedLink=cancel||!!d.dir||Math.hypot(e.clientX-d.x,e.clientY-d.y)>=12
+ if(d.link&&!blockedLink){start=null;block=Date.now()+500;return}
  start=null;block=Date.now()+500
  if(!d.dir){
  if(!cancel&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<12)flip8({x:d.u,y:d.v,dx:0,dy:0,speed:0})
@@ -516,6 +537,7 @@ function turn8(k,back,touch){
  draw(first)
 }
 stage.onclick=e=>{
+ if(e.target.closest('a')){if((e.detail&&blockedLink)||!spin.classList.contains('flip')||spin.hasAttribute('data-fx'))e.preventDefault();return}
  if(e.detail&&Date.now()<block)return
  flip8({x:.5,y:.5,dx:0,dy:0,speed:0})
 }
@@ -545,7 +567,8 @@ if(guest){data=guest;pic=remotePic;custom=true;return}
 try{let o=JSON.parse(store4.getItem(key()));if(o&&valid(o.data)){data=o.data;pic=/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(o.pic)?o.pic:'';custom=true}}catch{}
 }
 function projectLinks(){
- const area=document.getElementById('workLinks')
+ const rear=spin.lastChild,area=rear.querySelector('#workLinks')||document.createElement('div')
+ area.id='workLinks';rear.lastChild.before(area)
  area.replaceChildren()
  const dark=[0,1,4,6].includes(t);area.style.setProperty('--ink',styles[t][dark?1:2]);area.style.setProperty('--paper',styles[t][dark?2:1])
  const targets=[
@@ -562,14 +585,16 @@ function projectLinks(){
  }catch{}
  }
  area.hidden=!area.childElementCount
+ rear.classList.toggle('portfolio',!area.hidden)
+ rear.classList.toggle('trio',area.childElementCount===3)
 }
 function personalize(){
 profile()
-projectLinks()
 let front=spin.firstChild,back=spin.lastChild,b=front.querySelector('b')
 b.textContent=data[0];if(data[0]!=='T231')b.style.cssText='font:700 '+(data[0].length>5?'23':'31')+'px/1.12 system-ui;letter-spacing:0;margin:24px 0 10px'
 front.querySelector('span').textContent=data[1];front.querySelector('.base').textContent=data[2]
 back.querySelector('strong').textContent=data[1];back.querySelector('p').textContent=data[3];back.querySelector('span').textContent=data[4];back.lastChild.textContent=data[0]
+projectLinks()
 if(pic){let img=new Image;img.className='avatar';img.src=pic;img.alt='';front.append(img)}
 details.textContent=data.slice(5).filter(Boolean).join(" · ");details.hidden=!details.textContent;qr.hidden=custom;edit.hidden=!!guest;roles.hidden=!!guest;roles.style.display=guest?'none':'';prev.disabled=next.disabled=!!guest
 if(guest)hint.textContent='收到的名片 · 點或橫拖翻面'
