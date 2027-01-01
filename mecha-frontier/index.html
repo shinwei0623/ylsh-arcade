@@ -30,12 +30,12 @@ html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;touch-
 </style><body><script src="engine.js">
 </script><header><div><small id=tag>MF–01 / V1.0</small><h1 id=title1>機甲紀元</h1></div><div><button id=look>光效 開</button> <button id=sound>音效 開</button> <button id=reset>↺ 復位</button></div></header>
 <div id=msg></div><div id=spot hidden>＋</div><div id=grip hidden></div><section id=fight hidden><div id=hud>我方 <progress id=mine max=100></progress>　<progress id=foe max=120></progress> 敵方<div id=status></div></div><div id=pad><button id=back>機庫</button><button id=again>重戰</button><br><button id=left>◀</button><button id=right>▶</button>　<button id=leap></button><button id=strike class=hot></button></div></section><section id=benchUI hidden><div id=top8><select id=chap8></select> <button id=close8>回機庫</button><div id=desc8></div></div><div id=bottom8><div id=axis9><div id=angle9></div><progress id=progress10 max=1></progress><div id=turn9></div><button id=zero10>回正</button> <button id=press10 class=hot>按住壓入</button></div><div id=ids8></div><button id=solo8>全部拆開</button> <button id=launch9>出擊</button></div></section><section id="studio" hidden>
-<div class="sheet"><div id="studioTop"><button id="returnGame">← 回機甲紀元</button><button id="showFilm">▶ 合體動畫</button></div><small>MECHA STUDIO　/　0.6</small>
+<div class="sheet"><div id="studioTop"><button id="returnGame">← 回機甲紀元</button><button id="showFilm">▶ 合體動畫</button></div><small>MECHA STUDIO　/　0.7</small>
 <h2>機甲工坊</h2>
 <div class="row"><label class="btn">＋ 選取圖紙<input hidden type=file multiple accept="image/*" id="upload"></label><button id="sample">八圖驗證</button><button id="vault">零件庫</button></div>
 <button class=hot id=demo6>看 39 件示範</button> <button id=batch>重掃板件頁</button><p id=progressLab>依圓標密度挑選圖紙。若無圈號，直接選圖分割。</p><div id="photos"></div>
-<section id=trayPanel hidden><h3 id=trayStats></h3><p>左右滑動整批旋轉，點零件檢查。橘色優先核對，藍色也需確認。依輪廓推估曲面，每件獨立縮放，未含實測卡榫。</p><button id=view6>切換機庫參照</button><p id=status6></p><canvas id=rack3D style="height:auto;touch-action:pan-y;background:linear-gradient(145deg,#15354b,#081622)"></canvas><button class=hot id=obj6>匯出草模 OBJ</button><button id=toPhoto>查看圖紙 ↓</button></section><div id="source" hidden><p>橘框為候選區，點選切換。拖框可局部重掃，細桿或天線請選保留細節。</p><button id=straight>四角校正</button> <button id=undoWarp>還原照片</button><p id=guideLab></p><canvas id="crop"></canvas><div class=row><button id=prevPart>上一件</button><span id=which></span><button id=nextPart>下一件</button><select id=strip><option value=0>保留細節</option><option value=2 selected>自動去框</option><option value=3>強力去框</option></select></div><label>明暗門檻 <input id="cut" type=range min="-90" max="90" value="0"></label><button id="clearBox">整張</button></div>
-<div id="notice"></div>
+<section id=trayPanel hidden><h3 id=trayStats></h3><p>左右滑動整批旋轉，點零件檢查。橘色優先核對，藍色也需確認。依輪廓推估曲面，每件獨立縮放，未含實測卡榫。若要更換類別，點一件後選結構、調整厚度，再按套用。</p><button id=legacy7>對照 v0.6 草模</button> <button id=view6>切換機庫參照</button><p id=status6></p><canvas id=rack3D style="height:auto;touch-action:pan-y;background:linear-gradient(145deg,#15354b,#081622)"></canvas><button class=hot id=obj6>匯出生成件 OBJ</button><button id=toPhoto>查看圖紙 ↓</button></section><div id="source" hidden><p>橘框為候選區，點選切換。拖框可局部重掃，細桿或天線請選保留細節。</p><button id=straight>四角校正</button> <button id=undoWarp>還原照片</button><p id=guideLab></p><canvas id="crop"></canvas><div class=row><button id=prevPart>上一件</button><span id=which></span><button id=nextPart>下一件</button><select id=strip><option value=0>保留細節</option><option value=2 selected>自動去框</option><option value=3>強力去框</option></select></div><label>明暗門檻 <input id="cut" type=range min="-90" max="90" value="0"></label><button id="clearBox">整張</button></div>
+<div id="notice"></div><div class=row><select id=type7 aria-label="結構類別"></select><button id=apply7>套用結構與厚度</button></div><p id=note7></p>
 <label style="display:block"><input type=checkbox id=ortho5> 正交側圖模式 · 保留分段空隙</label><div id=angles hidden><button id=switchView></button><button id=fuseExample>雙圖估深＋校厚</button></div><div class="pair"><span>獨立輪廓試件</span><span id="refName">v1.0 · B1</span></div>
 <p id=qc style="color:#ffcb76"></p><canvas id="compare"></canvas>
 <button id=rotatePart>輪廓轉 90°</button> <button id=editMask>手動修邊</button><div id=editor hidden><p id=brushNote>拖曳擦除，勾選補畫可修復斷線。筆刷大小以原圖像素計。</p><canvas id=labPad style="image-rendering:pixelated;max-height:45vh"></canvas><label><input type=checkbox id=ink>補畫</label><input type=range min=0 max=5 value=1 id=brushSize><div class=row><button id=applyEdit class=hot>套用修正</button><button id=cancelEdit>取消</button></div></div><p id="metric"></p>
@@ -48,7 +48,7 @@ html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;touch-
 <p>試裝為外掛配件，能力由插槽決定。僅存此瀏覽器，照片留在本機。請自行確認輪廓與裝備位置。</p>
 <div id="collection"></div>
 <details id="report"><summary>八張圖紙逆向驗證 · SD-EX 011</summary>
-<p>v0.6 整盤測試 · 同一張 9420 圖紙，三檔自動挑選各 39 件。對照舊版輪廓位置，命中 39、39、35 件。指定實例首選命中 31、31、29 件。舊資料曾用於調校，尚未驗證其他套件。</p><p>v0.5 基準 · 8 圖各測 3 個明暗門檻。9420 標準值前 100 個候選，事後用人工框配對 39 件。小於 16 px 的框外擴 2 px，定位 IoU 至少 50%。較暗 / 標準 / 較亮門檻分別命中 38 / 39 / 37 件。</p>
+<p>v0.7 沿用 v0.6 辨識。盔殼背面、指節與孔徑是推估，OBJ 供視覺檢查。v0.6 整盤測試 · 同一張 9420 圖紙，三檔自動挑選各 39 件。對照舊版輪廓位置，命中 39、39、35 件。指定實例首選命中 31、31、29 件。舊資料曾用於調校，尚未驗證其他套件。</p><p>v0.5 基準 · 8 圖各測 3 個明暗門檻。9420 標準值前 100 個候選，事後用人工框配對 39 件。小於 16 px 的框外擴 2 px，定位 IoU 至少 50%。較暗 / 標準 / 較亮門檻分別命中 38 / 39 / 37 件。</p>
 <p>舊版 v0.5 瀏覽器首選命中 30 / 39，灰階測試 29 / 39。比對使用舊版標記挑出對應候選，尚未排除多餘候選。圈內字形由通用字型比對，板別依鄰近編號與機庫清單推測。三檔灰階命中 28 / 29 / 28 件。指定參照四向最佳正面 IoU 平均 63.3%。點編號查看，橘色優先檢查。另 10 張分件視角沿用人工配對。三面只量輪廓，背面與正面是鏡像，無法證明背面細節。</p>
 <table><thead><tr><th>指定件</th><th>首選</th><th>正面</th><th>深度</th></tr></thead><tbody id=audit></tbody></table><details><summary>v0.4 基準 · 39 件側面檢查 · 展開逐件分數</summary><p>390 × 844 測試，單位 %。原厚度與校正均用指定參照。雙圖使用人工配對斜視圖並校厚。39 件平均 49.9 → 72.7。10 件子集單圖校厚 64.1，雙圖校厚 59.2。數值為投影重疊率，無法驗證真實尺寸。</p><table><thead><tr><th>指定件</th><th>原厚</th><th>校厚</th><th>雙圖</th></tr></thead><tbody><tr><td>A6</td><td>21.8</td><td>82.6</td><td>78</td></tr><tr><td>C1</td><td>35.9</td><td>52.7</td><td>47.5</td></tr><tr><td>A4</td><td>43</td><td>55.7</td><td>55.4</td></tr><tr><td>B1</td><td>70.7</td><td>70.7</td><td>—</td></tr><tr><td>C6</td><td>55.2</td><td>58.5</td><td>—</td></tr><tr><td>C5</td><td>29.7</td><td>75.2</td><td>—</td></tr><tr><td>A15</td><td>34.2</td><td>71.5</td><td>57.8</td></tr><tr><td>PC-C₁</td><td>80.9</td><td>90.5</td><td>—</td></tr><tr><td>PC-C₂</td><td>80.9</td><td>90.5</td><td>—</td></tr><tr><td>PC-D</td><td>80.9</td><td>90.5</td><td>—</td></tr><tr><td>PC-E</td><td>80.9</td><td>90.5</td><td>—</td></tr><tr><td>A8</td><td>66.8</td><td>85</td><td>—</td></tr><tr><td>PC-B</td><td>80.9</td><td>90.5</td><td>—</td></tr><tr><td>A10</td><td>19.2</td><td>77.7</td><td>—</td></tr><tr><td>PC-F1</td><td>74.7</td><td>72</td><td>—</td></tr><tr><td>A2</td><td>30.7</td><td>83.2</td><td>81.7</td></tr><tr><td>C4-右</td><td>15.1</td><td>61.5</td><td>—</td></tr><tr><td>A13</td><td>74.3</td><td>75</td><td>68.5</td></tr><tr><td>A3</td><td>21.2</td><td>71.6</td><td>—</td></tr><tr><td>C2</td><td>14.5</td><td>77.7</td><td>—</td></tr><tr><td>PC-F3</td><td>74.7</td><td>72</td><td>—</td></tr><tr><td>PC-F4</td><td>74.7</td><td>72</td><td>—</td></tr><tr><td>C10</td><td>54.7</td><td>66.6</td><td>56.4</td></tr><tr><td>C7</td><td>35.6</td><td>44.7</td><td>45.3</td></tr><tr><td>A7</td><td>66.8</td><td>85</td><td>—</td></tr><tr><td>PC-A</td><td>80.9</td><td>90.5</td><td>—</td></tr><tr><td>A11</td><td>22.1</td><td>86</td><td>—</td></tr><tr><td>PC-F2</td><td>74.7</td><td>72</td><td>—</td></tr><tr><td>A1</td><td>29.9</td><td>77.1</td><td>—</td></tr><tr><td>C4-左</td><td>14.9</td><td>60.7</td><td>—</td></tr><tr><td>A12</td><td>74.3</td><td>75</td><td>—</td></tr><tr><td>A5</td><td>21.2</td><td>71.6</td><td>—</td></tr><tr><td>C3</td><td>14.7</td><td>83.8</td><td>—</td></tr><tr><td>PC-F5</td><td>74.7</td><td>72</td><td>—</td></tr><tr><td>PC-F6</td><td>74.7</td><td>72</td><td>—</td></tr><tr><td>C9</td><td>50.2</td><td>62.6</td><td>55.1</td></tr><tr><td>C8</td><td>36.1</td><td>46.2</td><td>46.2</td></tr><tr><td>A9</td><td>28.8</td><td>56.1</td><td>—</td></tr><tr><td>A14</td><td>30.2</td><td>44.5</td><td>—</td></tr></tbody></table></details><p>v0.2 全頁分割基準 · 原始／去框／強力，包含文字與陰影。</p><table><tbody id=stats></tbody></table></details></div></section><footer><div id=tools><button id=labOpen>機甲工坊</button><button id=fine>逐件拆裝</button><button id=duel>鐵甲擂台</button><button id=manual>手動組裝</button><button id=dress>自由換裝</button></div><div id=rack hidden></div><button id=exit hidden>離開組裝</button><div id=info></div><nav id=bar></nav> <button id=go class=hot></button></footer>
 <script>
@@ -1043,7 +1043,7 @@ function workshop(){
  $('stats').insertRow().innerHTML='<td>'+(9417+i)+'</td><td>'+n+'</td><td>'+counts[i].join(' → ')+'</td><td>'+'候選'+'</td>'}
  catalog.forEach((o,i)=>$('ref').add(new Option(o.id+' '+o.name,i)))
  function extrude(a,depth){
- if(!a.profile&&!a.slices){let geo=shell(a,depth);geo.scale(2/1.58,2/1.58,1.25);return new T.Mesh(geo,new T.MeshStandardMaterial({color:0xffb42a,roughness:.37,metalness:.25}))}
+ if(!a.profile&&!a.slices){let geo=part7(a,depth);geo.scale(2/1.58,2/1.58,1.25);return new T.Mesh(geo,new T.MeshStandardMaterial({color:0xffb42a,roughness:.37,metalness:.25}))}
  let arr=[],unit=2/Math.max(a.w,a.h),d=depth/100
  let cube=new T.BoxGeometry().toNonIndexed().attributes.position
  for(let [x,end,y] of a.runs)for(let [center,span] of (a.slices?.[y]||[a.profile?.[y]||[0,1]]))for(let j=0;j<cube.count;j++)arr.push(((x+end-a.w)/2+cube.getX(j)*(end-x))*unit,(y+.5-a.h/2+cube.getY(j))*unit,d*(center+cube.getZ(j)*2*span))
@@ -1064,6 +1064,9 @@ function workshop(){
  }
  addEventListener('resize',resize)
  function build(){
+ if(shape){$('type7').value=kind7(shape);$('note7').textContent=shape.profile?'雙圖模式沿用輪廓估深。':classic7?'v0.6 輪廓草模':kind7(shape)+' · 結構為推估，請核對原圖。'}
+ $('apply7').disabled=!shape||!!shape.profile
+
  $('anglesScore').textContent=''
  let q=shape?matchPart(shape):[],flags=[]
  if(shape){if(Math.min(shape.w,shape.h)<16)flags.push('像素不足');if(q[0].v-q[1].v<5)flags.push('候選相近');if(q.find(e=>e.i===+$('ref').value)?.v<50)flags.push('參照差異大');if(shape.area/shape.w/shape.h<.25)flags.push('細線易斷')}
@@ -1086,7 +1089,7 @@ $("angles").hidden=true;$('editor').hidden=true;$('editMask').disabled=!shape;su
 
  $('sample').onclick=()=>{sample();$('report').open=true;$('report').scrollIntoView()}
  $('front').onclick=()=>{rot=elev=0;draw()};$('side').onclick=()=>{rot=Math.PI/2;elev=0;draw()}
- $('ref').onchange=$('thick').oninput=build
+ $('ref').onchange=build;$('thick').oninput=()=>{let pending=$('type7').value;build();$('type7').value=pending}
  let pointer
  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pointer=e}
  cv.onpointermove=e=>{if(pointer){rot+=(e.clientX-pointer.clientX)*.018;elev+=(e.clientY-pointer.clientY)*.018;pointer=e;draw()}}
@@ -1194,7 +1197,83 @@ board.add(new T.HemisphereLight(0xeafaff,0x829abc,1.9))
 let key6=new T.DirectionalLight(0xfff6e2,2.6);key6.position.set(-4,5,4);board.add(key6)
 const model6=group(board)
 let picked=[],trayDrag=null,selected6=-1
-function shell(a,d){
+const types7=['輪廓','裝甲','盔殼','軸座','球頭','開掌','握拳','焰片','天線']
+let classic7=false
+function kind7(a){
+ if(a.kind7)return a.kind7
+ if(a.guess==null)return '輪廓'
+ let o=catalog[a.guess],s=o.name
+ if(/關節/.test(s))return '球頭'
+ if(/盔/.test(s))return '盔殼'
+ if(/軸|接口/.test(s))return '軸座'
+ if(/開掌/.test(s))return '開掌'
+ if(/握拳/.test(s))return '握拳'
+ if(/火焰/.test(s))return '焰片'
+ if(/天線/.test(s))return '天線'
+ return '裝甲'
+}
+function part7(a,d){
+ let type=classic7?'輪廓':kind7(a)
+ if(!['軸座','球頭','開掌','握拳'].includes(type))return shell(a,d,type)
+ let pos=[],idx=[]
+ function add(g,x=0,y=0,z=0,angle=0){
+ g.rotateZ(angle);g.translate(x,y,z)
+ let off=pos.length/3,p=g.attributes.position;pos.push(...p.array)
+ if(g.index)for(let j of g.index.array)idx.push(off+j)
+ else for(let j=0;j<p.count;j++)idx.push(off+j)
+ g.dispose()}
+ function turn(profile,x=0,y=0,z=0,angle=0){
+ let g=new T.LatheGeometry(profile.map(([r,t])=>new T.Vector2(r,t)),32)
+ g.rotateX(Math.PI/2);add(g,x,y,z,angle)}
+ let zscale=d/42
+ if(type==='球頭'){
+ let ratio=Math.min(1,Math.max(.68,a.w/a.h))
+ let ring=[[.215,-.46],[.25,-.51],[.36,-.51]]
+ for(let j=-6;j<=6;j++){let q=j*Math.PI/20;ring.push([.69*Math.cos(q),.60*Math.sin(q)])}
+ ring.push([.36,.51],[.25,.51],[.215,.46],[.215,-.46])
+ turn(ring)
+ for(let j=0;j<pos.length;j+=3){pos[j]*=ratio;pos[j+2]*=zscale}
+ }else if(type==='軸座'){
+ turn([[.19,-.25],[.24,-.3],[.41,-.3],[.46,-.24],[.46,.24],[.41,.3],[.24,.3],[.19,.25],[.19,-.25]])
+ for(let side of [-1,1]){
+ add(new T.CylinderGeometry(.145,.145,.39,24),side*.58,0,0,Math.PI/2)
+ add(new T.CylinderGeometry(.2,.2,.08,24),side*.49,0,0,Math.PI/2)}
+ for(let j=2;j<pos.length;j+=3)pos[j]*=d/24
+ }else{
+ let open=type==='開掌',mirror=a.guess!=null&&['A1','A12'].includes(catalog[a.guess].id)?-1:1
+ function block(x,y,z,w,h,b,r=0){
+ let g=new T.BoxGeometry(w,h,b,4,4,4),p=g.attributes.position,radius=Math.min(w,h,b)*.22
+ for(let i=0;i<p.count;i++){let v=new V().fromBufferAttribute(p,i),q=new V(w/2-radius,h/2-radius,b/2-radius),c=v.clone().clamp(q.clone().negate(),q);v.sub(c).normalize().multiplyScalar(radius).add(c);p.setXYZ(i,v.x,v.y,v.z)}
+ add(g,x*mirror,y,z,r*mirror)}
+ block(0,-.18,0,.95,.64,.44)
+ block(0,-.55,0,.55,.18,.35)
+ add(new T.SphereGeometry(.16,14,10),0,-.65,0)
+ for(let i=0;i<4;i++){
+ let x=(i-1.5)*.227,angle=open?(.5-i/3)*.59:0,len=open?[.5,.62,.58,.44][i]:.36
+ for(let j=0;j<3;j++){
+ let t=(j+.5)*len/3
+ block(x-t*Math.sin(angle),.1+t*Math.cos(angle)-(open?0:j===2?.15:0),open?.018*j:.07+j*.12,.19,len/3+.013,open?.18:.265,angle)}
+ if(!open)block(x,.03,.34,.2,.29,.23)}
+ block(-.48,-.12,.15,.22,.42,.26,open?.82:.2)
+ block(open?-.68:-.31,open?.06:.015,.31,.22,.31,.21,open?.92:-1.25)
+ for(let j=2;j<pos.length;j+=3)pos[j]*=d/29
+ }
+ let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();g.center();return g
+}
+function depth7(a){return a.depth7??(a.guess==null?14:info(a.guess)[1])}
+function refresh7(){
+ for(let [i,m] of model6.children.entries()){let a=picked[i];m.geometry.dispose();m.geometry=part7(a,depth7(a))}
+ $('legacy7').textContent=classic7?'切回 v0.7 結構':'對照 v0.6 草模'
+ reference6=false;renderTray();build()
+}
+$('legacy7').onclick=()=>{classic7=!classic7;refresh7()}
+types7.forEach(t=>$('type7').add(new Option(t,t)))
+$('apply7').onclick=()=>{
+ if(!shape)return
+ shape.kind7=$('type7').value;shape.depth7=+$('thick').value
+ classic7=false;refresh7();$('note7').textContent=picked.includes(shape)?'已更新選中零件，可匯出整盤。':'已更新單件預覽。'
+}
+function shell(a,d,type='輪廓'){
  const k=Math.min(1,56/Math.max(a.w,a.h)),w=Math.ceil(a.w*k),h=Math.ceil(a.h*k),step=1.58/Math.max(w,h)
  let solid=new Uint8Array(w*h)
  for(let [l,b,y] of a.runs)solid.fill(1,Math.floor(y*k)*w+Math.floor(l*k),Math.floor(y*k)*w+Math.ceil(b*k))
@@ -1206,7 +1285,12 @@ function shell(a,d){
  let level=0
  for(let r=0;r<6;r++){if(!inside(x-r-1,y-r-1)||!inside(x+r,y+r)||!inside(x+r,y-r-1)||!inside(x-r-1,y+r))break;level++}
  let index=pos.length/3;lookup.set(id,index)
- pos.push((x-w/2)*step,(y-h/2)*step,z*d*.008*(.60+.40*Math.sin(level*Math.PI/12)))
+ let u=x/w*2-1,v=y/h*2-1,edge=Math.sin(level*Math.PI/12),depth=d*.008,zz=z*depth*(.6+.4*edge)
+ if(type==='盔殼'){let curve=Math.sqrt(Math.max(.04,1-.7*u*u-.55*v*v));zz=depth*(3.1*curve-1.75+z*.3)}
+ if(type==='裝甲')zz=depth*(.7-.78*Math.abs(u)-.32*v*v+z*(.48+.43*edge))
+ if(type==='焰片')zz=depth*(.36*Math.sin(4*u+v*2)+z*(.16+1.34*edge))
+ if(type==='天線')zz=depth*(.52*u*u+z*(.24+.96*edge))
+ pos.push((x-w/2)*step,(y-h/2)*step,zz)
  return index
  }
  function quad(a,b,c,d){idx.push(a,b,c,a,c,d)}
@@ -1237,6 +1321,7 @@ function renderTray(){
  $('view6').textContent=reference6?'切回圖紙草模':'切換機庫參照'
  $('status6').textContent=reference6?'機庫 v1.0 · 依推測編號取用，非照片生成。重複件共用參照。':'圖紙草模 · 橘色為待確認件，厚度依類別推估。'
 
+ if(!reference6)$('status6').textContent=classic7?'v0.6 · 輪廓加厚':'v0.7 · 裝甲依輪廓彎曲，手、軸座及球頭由參數生成。橘色優先確認。'
  if(!picked.length||panel.hidden)return
  let w=cv.width,h=cv.height,rows=Math.ceil(picked.length/5)
  ort.top=rows;ort.bottom=-rows;ort.updateProjectionMatrix()
@@ -1247,7 +1332,7 @@ function renderTray(){
  if(i===selected6){g.strokeStyle='#ffbc60';g.lineWidth=3;g.strokeRect(x+3,y+3,154,170)}})
  draw()
 }
-function makeTray(){reference6=false;refs6.clear();
+function makeTray(){reference6=false;classic7=false;$('legacy7').textContent='對照 v0.6 草模';refs6.clear();
  for(let m of [...model6.children]){model6.remove(m);m.geometry.dispose();m.material.dispose()}
  picked=src.hidden?found:shortlist(found)
  if(!picked.length)picked=found.filter(a=>a.runs.length<900&&a.area>90).slice(0,20)
@@ -1258,9 +1343,9 @@ function makeTray(){reference6=false;refs6.clear();
  picked.forEach((a,i)=>{
  let unknown=a.guess==null
  a.review=unknown||a.capacity>1||a.mark?.adjusted||a.mark?.score<.81||a.gap>38||Math.min(a.w,a.h)<15
- let m=new T.Mesh(shell(a,unknown?14:info(a.guess)[1]),new T.MeshStandardMaterial({color:a.review?0xe9a54c:0xa6def2,roughness:.37,metalness:.28}))
+ let m=new T.Mesh(part7(a,depth7(a)),new T.MeshStandardMaterial({color:a.review?0xe9a54c:0xa6def2,roughness:.37,metalness:.28}))
  m.position.set(i%5*2-4,rows-1-Math.floor(i/5)*2,0);m.rotation.set(-.27,.3,0);model6.add(m)})
- $('trayStats').textContent=picked.length+' 件草模 · '+picked.filter(a=>a.review).length+' 件優先核對'
+ $('trayStats').textContent=picked.length+' 件 · '+picked.filter(a=>a.review).length+' 件優先核對'
  renderTray()
 }
 tray.onpointerdown=e=>{tray.setPointerCapture(e.pointerId);trayDrag=[e.clientX,e.clientY,model6.children[0]?.rotation.y||0]}
@@ -1270,12 +1355,12 @@ tray.onpointerup=e=>{if(!trayDrag)return;let tap=Math.hypot(e.clientX-trayDrag[0
  let i=Math.floor(e.offsetY/tray.clientHeight*Math.ceil(picked.length/5))*5+Math.floor(e.offsetX/tray.clientWidth*5)
  if(!picked[i])return;selected6=i;selectPiece(found.indexOf(picked[i]));renderTray();$('notice').scrollIntoView({block:'start'})}
 $('obj6').onclick=()=>{
- let lines=['# Mecha Workshop 0.6 - normalized inferred shells'],offset=1
+ let lines=['# Mecha Workshop 0.7 - normalized inferred parts'],offset=1
  model6.children.forEach((m,i)=>{
  let g=m.geometry,p=g.attributes.position;lines.push('o part_'+(i+1)+'_'+(picked[i].mark?.code||'unknown'))
  for(let j=0;j<p.count;j++)lines.push('v '+(p.getX(j)+m.position.x).toFixed(5)+' '+(p.getY(j)+m.position.y).toFixed(5)+' '+p.getZ(j).toFixed(5))
  let a=g.index.array;for(let j=0;j<a.length;j+=3)lines.push('f '+(offset+a[j])+' '+(offset+a[j+1])+' '+(offset+a[j+2]));offset+=p.count})
- let link=document.createElement('a');link.download='workshop-06.obj';link.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)}
+ let link=document.createElement('a');link.download=classic7?'workshop-06.obj':'workshop-07.obj';link.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)}
 
 $('toPhoto').onclick=()=>src.scrollIntoView()
 let oldRegion,found=[],current=0
@@ -1284,7 +1369,7 @@ function selectPiece(i){
  current=(i+found.length)%found.length;shape=found[current]
  $('which').textContent=(current+1)+' / '+found.length
  msg.textContent='已依面積排序，青框為目前候選。可拖框重掃或點選其他區塊。'
- let hit={i:shape.guess??matchPart(shape)[0].i};$('partName').value=(shape.mark?.code||'試件')+' #'+(current+1);$('thick').value=shape.guess==null?14:info(hit.i)[1];$('ref').value=hit.i
+ let hit={i:shape.guess??matchPart(shape)[0].i};$('partName').value=(shape.mark?.code||'試件')+' #'+(current+1);$('thick').value=depth7(shape);$('ref').value=hit.i
  msg.textContent=(shape.mark?'圈內 '+shape.mark.label+' · ':'未讀到圈號 · ')+'推測 '+catalog[hit.i].id+'，請核對重複件與板別。'
  if(!src.hidden)paint();build()
 }
