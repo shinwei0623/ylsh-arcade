@@ -30,12 +30,12 @@ html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;touch-
 </style><body><script src="engine.js">
 </script><header><div><small id=tag>MF–01 / V1.0</small><h1 id=title1>機甲紀元</h1></div><div><button id=look>光效 開</button> <button id=sound>音效 開</button> <button id=reset>↺ 復位</button></div></header>
 <div id=msg></div><div id=spot hidden>＋</div><div id=grip hidden></div><section id=fight hidden><div id=hud>我方 <progress id=mine max=100></progress>　<progress id=foe max=120></progress> 敵方<div id=status></div></div><div id=pad><button id=back>機庫</button><button id=again>重戰</button><br><button id=left>◀</button><button id=right>▶</button>　<button id=leap></button><button id=strike class=hot></button></div></section><section id=benchUI hidden><div id=top8><select id=chap8></select> <button id=close8>回機庫</button><div id=desc8></div></div><div id=bottom8><div id=axis9><div id=angle9></div><progress id=progress10 max=1></progress><div id=turn9></div><button id=zero10>回正</button> <button id=press10 class=hot>按住壓入</button></div><div id=ids8></div><button id=solo8>全部拆開</button> <button id=launch9>出擊</button></div></section><section id="studio" hidden>
-<div class="sheet"><div id="studioTop"><button id="returnGame">← 回機甲紀元</button><button id="showFilm">▶ 合體動畫</button></div><small>MECHA STUDIO　/　0.7</small>
+<div class="sheet"><div id="studioTop"><button id="returnGame">← 回機甲紀元</button><button id="showFilm">▶ 合體動畫</button></div><small>MECHA STUDIO　/　0.8</small>
 <h2>機甲工坊</h2>
 <div class="row"><label class="btn">＋ 選取圖紙<input hidden type=file multiple accept="image/*" id="upload"></label><button id="sample">八圖驗證</button><button id="vault">零件庫</button></div>
 <button class=hot id=demo6>看 39 件示範</button> <button id=batch>重掃板件頁</button><p id=progressLab>依圓標密度挑選圖紙。若無圈號，直接選圖分割。</p><div id="photos"></div>
-<section id=trayPanel hidden><h3 id=trayStats></h3><p>左右滑動整批旋轉，點零件檢查。橘色優先核對，藍色也需確認。依輪廓推估曲面，每件獨立縮放，未含實測卡榫。若要更換類別，點一件後選結構、調整厚度，再按套用。</p><button id=legacy7>對照 v0.6 草模</button> <button id=view6>切換機庫參照</button><p id=status6></p><canvas id=rack3D style="height:auto;touch-action:pan-y;background:linear-gradient(145deg,#15354b,#081622)"></canvas><button class=hot id=obj6>匯出生成件 OBJ</button><button id=toPhoto>查看圖紙 ↓</button></section><div id="source" hidden><p>橘框為候選區，點選切換。拖框可局部重掃，細桿或天線請選保留細節。</p><button id=straight>四角校正</button> <button id=undoWarp>還原照片</button><p id=guideLab></p><canvas id="crop"></canvas><div class=row><button id=prevPart>上一件</button><span id=which></span><button id=nextPart>下一件</button><select id=strip><option value=0>保留細節</option><option value=2 selected>自動去框</option><option value=3>強力去框</option></select></div><label>明暗門檻 <input id="cut" type=range min="-90" max="90" value="0"></label><button id="clearBox">整張</button></div>
-<div id="notice"></div><div class=row><select id=type7 aria-label="結構類別"></select><button id=apply7>套用結構與厚度</button></div><p id=note7></p>
+<section id=trayPanel hidden><h3 id=trayStats></h3><p>左右滑動整批旋轉，點零件檢查。橘色優先核對，藍色也需確認。依輪廓推估曲面，每件獨立縮放，未含實測卡榫。若要更換類別，點一件後選結構、調整厚度，再按套用。</p><div class=row><button id=run8 class=hot>整盤自動校正</button><button hidden id=compare8>對照 v0.7</button></div><p id=summary8></p><details><summary>逐件檢查 · 正面 / 側面 / 45° %</summary><p>橘字請先核對編號與方向。數值為校正後與推測參照的投影重疊率，無法確認實物孔徑。</p><div class=row id=review8></div></details><button id=legacy7>對照 v0.6 草模</button> <button id=view6>切換機庫參照</button><p id=status6></p><canvas id=rack3D style="height:auto;touch-action:pan-y;background:linear-gradient(145deg,#15354b,#081622)"></canvas><button class=hot id=obj6>匯出生成件 OBJ</button><button id=toPhoto>查看圖紙 ↓</button></section><div id="source" hidden><p>橘框為候選區，點選切換。拖框可局部重掃，細桿或天線請選保留細節。</p><button id=straight>四角校正</button> <button id=undoWarp>還原照片</button><p id=guideLab></p><canvas id="crop"></canvas><div class=row><button id=prevPart>上一件</button><span id=which></span><button id=nextPart>下一件</button><select id=strip><option value=0>保留細節</option><option value=2 selected>自動去框</option><option value=3>強力去框</option></select></div><label>明暗門檻 <input id="cut" type=range min="-90" max="90" value="0"></label><button id="clearBox">整張</button></div>
+<div id="notice"></div><div class=row><select id=type7 aria-label="結構類別"></select><button id=apply7>套用參照、結構與厚度</button></div><p id=note7></p>
 <label style="display:block"><input type=checkbox id=ortho5> 正交側圖模式 · 保留分段空隙</label><div id=angles hidden><button id=switchView></button><button id=fuseExample>雙圖估深＋校厚</button></div><div class="pair"><span>獨立輪廓試件</span><span id="refName">v1.0 · B1</span></div>
 <p id=qc style="color:#ffcb76"></p><canvas id="compare"></canvas>
 <button id=rotatePart>輪廓轉 90°</button> <button id=editMask>手動修邊</button><div id=editor hidden><p id=brushNote>拖曳擦除，勾選補畫可修復斷線。筆刷大小以原圖像素計。</p><canvas id=labPad style="image-rendering:pixelated;max-height:45vh"></canvas><label><input type=checkbox id=ink>補畫</label><input type=range min=0 max=5 value=1 id=brushSize><div class=row><button id=applyEdit class=hot>套用修正</button><button id=cancelEdit>取消</button></div></div><p id="metric"></p>
@@ -1212,7 +1212,121 @@ function kind7(a){
  if(/天線/.test(s))return '天線'
  return '裝甲'
 }
+let use8=true,job8=0
+function alter8(g,f){
+ if(!f)return g
+ let p=g.attributes.position
+ for(let i=0;i<p.count;i++){
+ let x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+ if(f.bore){let r=Math.hypot(x,y);if(r>0&&r<.32){let s=1+f.bore*(.32-r)/.16;x*=s;y*=s}}
+ if(f.bend)z+=f.bend*(.23-x*x-y*y)
+ p.setXYZ(i,x,y,z)}
+ g.rotateZ(f.angle*Math.PI/2);g.scale(f.x,f.y,f.z);g.computeVertexNormals();return g
+}
 function part7(a,d){
+ return alter8(base7(a,d),!classic7&&use8?a.fit8:null)
+}
+// Binary orthographic rasterization at pixel centers. Both models share a fixed scale.
+function masks8(obj,N){
+ let masks=[new Uint8Array(N*N),new Uint8Array(N*N)],v=new V()
+ obj.updateMatrixWorld(true)
+ obj.traverseVisible(m=>{
+ if(!m.isMesh)return
+ let g=m.geometry,p=g.attributes.position,idx=g.index?.array,pt=new Float32Array(p.count*3)
+ for(let j=0;j<p.count;j++){
+ v.fromBufferAttribute(p,j).applyMatrix4(m.matrixWorld).multiplyScalar(N/2.6)
+ pt[j*3]=N/2+v.x;pt[j*3+1]=N/2+v.y;pt[j*3+2]=N/2+v.z}
+ for(let j=0;j<(idx?idx.length:p.count);j+=3){
+ let a=(idx?idx[j]:j)*3,b=(idx?idx[j+1]:j+1)*3,c=(idx?idx[j+2]:j+2)*3
+ if(pt[a+1]>pt[b+1])[a,b]=[b,a]
+ if(pt[b+1]>pt[c+1])[b,c]=[c,b]
+ if(pt[a+1]>pt[b+1])[a,b]=[b,a]
+ let top=pt[a+1],mid=pt[b+1],end=pt[c+1]
+ for(let y=Math.max(0,Math.ceil(top-.5));y<Math.min(N,end-.5);y++){
+ let t=y+.5,i=t<mid?a:b,k=t<mid?b:c,u=(t-top)/(end-top),q=(t-pt[i+1])/(pt[k+1]-pt[i+1])
+ for(let axis=0;axis<=2;axis+=2){
+ let l=pt[a+axis]*(1-u)+pt[c+axis]*u,r=pt[i+axis]*(1-q)+pt[k+axis]*q
+ if(l>r)[l,r]=[r,l]
+ let start=Math.max(0,Math.ceil(l-.5)),stop=Math.min(N,Math.ceil(r-.5))
+ if(stop>start)masks[axis/2].fill(1,y*N+start,y*N+stop)
+ }
+ }
+ }
+ })
+ return masks
+}
+function score8(a,b){
+ return a.map((m,i)=>{let n=0,d=0,t=b[i];for(let j=0;j<m.length;j++){n+=m[j]&t[j];d+=m[j]|t[j]}return 100*n/Math.max(1,d)})
+}
+function optimize8(a){
+ let ref=cloneCentered(catalog[a.guess]);ref.children[0].visible=true
+ let size=new T.Box3().setFromObject(ref).getSize(new V()),scale=1.58/Math.max(size.x,size.y,.001)
+ ref.scale.setScalar(scale)
+ let target=masks8(ref,40),check=masks8(ref,96)
+ let orig=base7(a,depth7(a)),test=new T.Mesh(orig),base=score8(masks8(test,40),target),before=score8(masks8(test,96),check)
+ function diagonal(o){o.rotation.y=Math.PI/4;let mask=masks8(o,80)[0];o.rotation.y=0;return mask}
+ let third=[diagonal(ref)],initial45=score8([diagonal(test)],third)[0],end45=initial45
+ let win=null,high=base[0]+base[1],best=before
+ function evaluate(f,verify=false){
+ let geo=alter8(orig.clone(),f);test.geometry=geo
+ let scores=score8(masks8(test,verify?96:40),verify?check:target);geo.dispose();return scores}
+ let candidates=[]
+ for(let angle=0;angle<4;angle++){
+ let f={angle,x:1,y:1,z:1},s=-1
+ function tryFit(next){
+ let v=evaluate(next),rank=v[0]+v[1]-Math.max(0,base[0]-v[0],base[1]-v[1])*2
+ if(v[0]>=base[0]-1&&v[1]>=base[1]-1&&v[0]+v[1]>high)candidates.push({next,v})
+ if(rank>s){s=rank;f=next}}
+ tryFit(f)
+ let extent=orig.boundingBox|| (orig.computeBoundingBox(),orig.boundingBox)
+ let sz=extent.getSize(new V())
+ if(angle%2)[sz.x,sz.y]=[sz.y,sz.x]
+ let stretch={angle}
+ for(let axis of ['x','y','z'])stretch[axis]=T.MathUtils.clamp(size[axis]*scale/Math.max(sz[axis],.01),.55,axis==='z'?3.5:1.55)
+ tryFit(stretch)
+ for(let key of ['z','x','y']){
+ let start=f[key]
+ for(let ratio of [.82,1.16])tryFit({...f,[key]:T.MathUtils.clamp(start*ratio,.45,key==='z'?3.5:1.6)})}
+ if(kind7(a)==='球頭')for(let bore of [-.35,.35])tryFit({...f,bore})
+ if(['裝甲','盔殼','焰片'].includes(kind7(a)))for(let bend of [-.12,.12])tryFit({...f,bend})
+ }
+ for(let {next} of candidates.sort((a,b)=>b.v[0]+b.v[1]-a.v[0]-a.v[1]).slice(0,6)){
+ let v=evaluate(next,true)
+ if(v[0]>=before[0]&&v[1]>=before[1]&&v[0]+v[1]>best[0]+best[1]+.1){let geo=alter8(orig.clone(),next);test.geometry=geo;let diag=score8([diagonal(test)],third)[0];geo.dispose()
+ if(diag>=initial45){win=next;best=v;end45=diag}}}
+ orig.dispose();test.material.dispose()
+ return {win,before:[...before,initial45],best:[...best,end45]}
+}
+function report8(){
+ let items=picked.filter(a=>a.audit8),review=$('review8');review.replaceChildren()
+ if(!items.length){$('summary8').textContent='比對機庫參照，正側面合計改善、三面都不退步才套用。';$('compare8').hidden=true;return}
+ let avg=(key,i)=>(items.reduce((s,a)=>s+a.audit8[key][i],0)/items.length).toFixed(1)
+ $('summary8').textContent=items.filter(a=>a.fit8).length+' / '+items.length+' 件改善 · 正面 '+avg('before',0)+' → '+avg('best',0)+'% ｜ 側面 '+avg('before',1)+' → '+avg('best',1)+'% ｜ 斜面 '+avg('before',2)+' → '+avg('best',2)+'%'
+ $('compare8').hidden=false;$('compare8').textContent=use8?'對照 v0.7':'套用 v0.8'
+ for(let [i,a] of picked.entries()){
+ let b=document.createElement('button'),s=a.audit8
+ b.textContent=(a.mark?.code||'#'+(i+1))+' · '+(s?s.best.map(x=>x.toFixed(0)).join(' / '):'待配對')
+ if(a.review||!s||Math.min(...s.best)<55)b.style.color='#ffbb63'
+ b.onclick=()=>{selected6=i;selectPiece(found.indexOf(a));renderTray();$('notice').scrollIntoView({block:'start'})}
+ review.append(b)}
+}
+$('compare8').onclick=()=>{use8=!use8;classic7=false;refresh7();report8()}
+$('run8').onclick=async()=>{
+ let id=++job8,results=[]
+ classic7=false;$('run8').disabled=true
+ try{
+ for(let [i,a] of picked.entries()){
+ $('summary8').textContent='三面檢查 '+(i+1)+' / '+picked.length
+ await new Promise(resolve=>setTimeout(resolve,0))
+ if(job8!==id||panel.hidden){report8();return}
+ if(a.guess!=null)results.push([a,optimize8(a)])}
+ for(let [a,s] of results){a.audit8=s;a.fit8=s.win}
+ use8=true;classic7=false;refresh7();report8()
+ }catch(e){$('summary8').textContent='檢查中斷，已保留原結果。';console.error(e)}
+ finally{$('run8').disabled=false}
+}
+
+function base7(a,d){
  let type=classic7?'輪廓':kind7(a)
  if(!['軸座','球頭','開掌','握拳'].includes(type))return shell(a,d,type)
  let pos=[],idx=[]
@@ -1263,13 +1377,14 @@ function part7(a,d){
 function depth7(a){return a.depth7??(a.guess==null?14:info(a.guess)[1])}
 function refresh7(){
  for(let [i,m] of model6.children.entries()){let a=picked[i];m.geometry.dispose();m.geometry=part7(a,depth7(a))}
- $('legacy7').textContent=classic7?'切回 v0.7 結構':'對照 v0.6 草模'
+ $('legacy7').textContent=classic7?'切回結構版':'對照 v0.6 草模'
  reference6=false;renderTray();build()
 }
 $('legacy7').onclick=()=>{classic7=!classic7;refresh7()}
 types7.forEach(t=>$('type7').add(new Option(t,t)))
 $('apply7').onclick=()=>{
  if(!shape)return
+ job8++;delete shape.fit8;delete shape.audit8;report8();if(picked.includes(shape)&&shape.guess!==+$('ref').value){shape.guess=+$('ref').value;shape.mark={...shape.mark,code:catalog[shape.guess].id};refs6.clear()}
  shape.kind7=$('type7').value;shape.depth7=+$('thick').value
  classic7=false;refresh7();$('note7').textContent=picked.includes(shape)?'已更新選中零件，可匯出整盤。':'已更新單件預覽。'
 }
@@ -1321,7 +1436,7 @@ function renderTray(){
  $('view6').textContent=reference6?'切回圖紙草模':'切換機庫參照'
  $('status6').textContent=reference6?'機庫 v1.0 · 依推測編號取用，非照片生成。重複件共用參照。':'圖紙草模 · 橘色為待確認件，厚度依類別推估。'
 
- if(!reference6)$('status6').textContent=classic7?'v0.6 · 輪廓加厚':'v0.7 · 裝甲依輪廓彎曲，手、軸座及球頭由參數生成。橘色優先確認。'
+ if(!reference6)$('status6').textContent=classic7?'v0.6 · 輪廓加厚':use8&&picked.some(a=>a.fit8)?'v0.8 · 三面校正，未改善件沿用 v0.7':'v0.7 · 裝甲依輪廓彎曲，手、軸座及球頭由參數生成。橘色優先確認。'
  if(!picked.length||panel.hidden)return
  let w=cv.width,h=cv.height,rows=Math.ceil(picked.length/5)
  ort.top=rows;ort.bottom=-rows;ort.updateProjectionMatrix()
@@ -1332,11 +1447,11 @@ function renderTray(){
  if(i===selected6){g.strokeStyle='#ffbc60';g.lineWidth=3;g.strokeRect(x+3,y+3,154,170)}})
  draw()
 }
-function makeTray(){reference6=false;classic7=false;$('legacy7').textContent='對照 v0.6 草模';refs6.clear();
+function makeTray(){job8++;use8=true;reference6=false;classic7=false;$('legacy7').textContent='對照 v0.6 草模';refs6.clear();
  for(let m of [...model6.children]){model6.remove(m);m.geometry.dispose();m.material.dispose()}
  picked=src.hidden?found:shortlist(found)
  if(!picked.length)picked=found.filter(a=>a.runs.length<900&&a.area>90).slice(0,20)
- $('trayPanel').hidden=!picked.length;selected6=-1
+ report8();$('trayPanel').hidden=!picked.length;selected6=-1
  if(!picked.length)return
  let rows=Math.ceil(picked.length/5)
  tray.width=800;tray.height=176*rows
@@ -1355,12 +1470,12 @@ tray.onpointerup=e=>{if(!trayDrag)return;let tap=Math.hypot(e.clientX-trayDrag[0
  let i=Math.floor(e.offsetY/tray.clientHeight*Math.ceil(picked.length/5))*5+Math.floor(e.offsetX/tray.clientWidth*5)
  if(!picked[i])return;selected6=i;selectPiece(found.indexOf(picked[i]));renderTray();$('notice').scrollIntoView({block:'start'})}
 $('obj6').onclick=()=>{
- let lines=['# Mecha Workshop 0.7 - normalized inferred parts'],offset=1
+ let lines=['# Mecha Workshop 0.8 - normalized inferred parts'],offset=1
  model6.children.forEach((m,i)=>{
  let g=m.geometry,p=g.attributes.position;lines.push('o part_'+(i+1)+'_'+(picked[i].mark?.code||'unknown'))
  for(let j=0;j<p.count;j++)lines.push('v '+(p.getX(j)+m.position.x).toFixed(5)+' '+(p.getY(j)+m.position.y).toFixed(5)+' '+p.getZ(j).toFixed(5))
  let a=g.index.array;for(let j=0;j<a.length;j+=3)lines.push('f '+(offset+a[j])+' '+(offset+a[j+1])+' '+(offset+a[j+2]));offset+=p.count})
- let link=document.createElement('a');link.download=classic7?'workshop-06.obj':'workshop-07.obj';link.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)}
+ let link=document.createElement('a');link.download=classic7?'workshop-06.obj':use8&&picked.some(a=>a.fit8)?'workshop-08.obj':'workshop-07.obj';link.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)}
 
 $('toPhoto').onclick=()=>src.scrollIntoView()
 let oldRegion,found=[],current=0
@@ -1371,6 +1486,7 @@ function selectPiece(i){
  msg.textContent='已依面積排序，青框為目前候選。可拖框重掃或點選其他區塊。'
  let hit={i:shape.guess??matchPart(shape)[0].i};$('partName').value=(shape.mark?.code||'試件')+' #'+(current+1);$('thick').value=depth7(shape);$('ref').value=hit.i
  msg.textContent=(shape.mark?'圈內 '+shape.mark.label+' · ':'未讀到圈號 · ')+'推測 '+catalog[hit.i].id+'，請核對重複件與板別。'
+ if(shape.audit8){let {before,best}=shape.audit8;msg.textContent+=' 正 / 側 / 斜 '+before.map(v=>v.toFixed(1)).join('/')+' → '+best.map(v=>v.toFixed(1)).join('/')+'%'}
  if(!src.hidden)paint();build()
 }
 $('prevPart').onclick=()=>selectPiece(current-1)
